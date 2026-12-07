@@ -84,6 +84,16 @@ describe("batchReport", () => {
     expect(batchReport(job(["a.jpg", "b.jpg"], "pptx"), merged).status.hint).toMatch(/^2 images → 1 presentation/);
   });
 
+  it("reports PDFs merged into one, with their pages", () => {
+    const merged = result({ outputs: ["/out/a_merged.pdf"], pages: 12 });
+    expect(batchReport(job(["a.pdf", "b.PDF", "c.jpg"], "pdf"), merged).status.hint).toBe("3 files → 1 PDF · 12 pages · click to show");
+    // One left out: counted as failed, the rest still merged
+    const partly = result({ outputs: ["/out/a_merged.pdf"], pages: 4, errors: ['"b.pdf" is password-protected'] });
+    const r = batchReport(job(["a.pdf", "b.pdf", "c.pdf"], "pdf"), partly);
+    expect(r.status.title).toBe("2 done, 1 failed");
+    expect(r.status.hint).toBe('"b.pdf" is password-protected');
+  });
+
   it("does not call office documents merged slides", () => {
     const r = batchReport(job(["a.docx", "b.docx"], "pptx"), result({ outputs: ["/out/a.pptx"] }));
     expect(r.status.hint).toMatch(/^1 file → Slides/);

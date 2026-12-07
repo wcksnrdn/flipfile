@@ -1,6 +1,7 @@
 import { useReducer, useState, type ReactNode } from "react";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { cls } from "../shared/cls";
+import { REDO_SHORTCUT, shortcut } from "../shared/platform";
 import Header from "./components/Header";
 import PhotoCanvas from "./components/PhotoCanvas";
 import ToolTabs, { type Tool } from "./components/ToolTabs";
@@ -154,7 +155,7 @@ export default function Workbench({ name, preview, dropping, sizes, onSaved, onC
             className="ed-icon"
             disabled={!canUndo}
             onClick={() => dispatch({ type: "undo" })}
-            title="Undo (Cmd/Ctrl+Z)"
+            title={`Undo (${shortcut("Z")})`}
           >
             <UndoIcon />
           </button>
@@ -163,7 +164,7 @@ export default function Workbench({ name, preview, dropping, sizes, onSaved, onC
             className="ed-icon"
             disabled={history.future.length === 0}
             onClick={() => dispatch({ type: "redo" })}
-            title="Redo (Shift+Cmd/Ctrl+Z)"
+            title={`Redo (${REDO_SHORTCUT})`}
           >
             <RedoIcon />
           </button>

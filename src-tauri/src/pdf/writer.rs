@@ -29,8 +29,14 @@ impl<W: Write> Write for Counting<'_, W> {
 }
 
 /// Writes the PDF to `out` page by page, so merging many photos never needs a second
-/// in-memory copy of every page.
+/// in-memory copy of every page. Each page is as large as its photo shown at 96 dpi.
 pub fn write_jpeg_pdf(pages: &[Page], out: &mut impl Write) -> io::Result<()> {
+    write_jpeg_pdf_sized(pages, |page| (page.width as f32 * 0.75, page.height as f32 * 0.75), out)
+}
+
+/// Like [`write_jpeg_pdf`], with each page's size in points (width, height) chosen by
+/// `size`; the photo fills the page.
+pub fn write_jpeg_pdf_sized(pages: &[Page], size: impl Fn(&Page) -> (f32, f32), out: &mut impl Write) -> io::Result<()> {
     // Object numbers: 1 catalog, 2 page tree, then per page: page, image, content.
     let page_obj = |i: usize| 3 + i * 3;
 
@@ -47,8 +53,7 @@ pub fn write_jpeg_pdf(pages: &[Page], out: &mut impl Write) -> io::Result<()> {
 
     for (i, page) in pages.iter().enumerate() {
         let (p, img, content_obj) = (page_obj(i), page_obj(i) + 1, page_obj(i) + 2);
-        let pw = page.width as f32 * 0.75; // pixels -> points (96 dpi)
-        let ph = page.height as f32 * 0.75;
+        let (pw, ph) = size(page);
         let content = format!("q {pw:.2} 0 0 {ph:.2} 0 0 cm /Im0 Do Q");
         let color_space = if page.gray { "DeviceGray" } else { "DeviceRGB" };
 

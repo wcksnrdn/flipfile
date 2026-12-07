@@ -76,7 +76,9 @@ export function batchReport(job: BatchJob, result: BatchResult): BatchReport {
     : sizes
       ? `${note ? `${note} · ` : bytes_after >= bytes_before ? "Already compact · " : ""}${formatBytes(bytes_before)} → ${formatBytes(bytes_after)}`
       : merged
-        ? `${plural(succeeded, "image")} → 1 PDF${presetLabel}`
+        ? paths.some((p) => /\.pdf$/i.test(p)) && pages > 0
+          ? `${plural(succeeded, "file")} → 1 PDF · ${plural(pages, "page")}${presetLabel}`
+          : `${plural(succeeded, "image")} → 1 PDF${presetLabel}`
         : mergedGif
           ? `${plural(succeeded, "image")} → GIF${presetLabel}`
           : mergedSlides
