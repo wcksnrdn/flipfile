@@ -16,6 +16,7 @@ No uploads. No accounts. No waiting.
 [![Homebrew](https://img.shields.io/badge/Homebrew-wcksnrdn%2Ftap-f5f5f7?logo=homebrew&logoColor=1d1d1f&style=for-the-badge)](https://github.com/wcksnrdn/homebrew-tap)
 [![Winget](https://img.shields.io/badge/Winget-wcksnrdn.flipfile-f5f5f7?logo=windows&logoColor=0078d4&style=for-the-badge)](https://github.com/microsoft/winget-pkgs/pull/471276)
 [![License: MIT](https://img.shields.io/badge/license-MIT-6e6e73?style=for-the-badge)](LICENSE)
+[![Featured in Open Source macOS Apps](https://img.shields.io/badge/featured%20in-Open%20Source%20macOS%20Apps-f5f5f7?logo=awesomelists&logoColor=fc60a8&style=for-the-badge)](https://github.com/serhii-londar/open-source-mac-os-apps)
 
 ![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon%20%26%20Intel-f5f5f7?logo=apple&logoColor=1d1d1f)
 ![Windows](https://img.shields.io/badge/Windows-10%20%26%2011-f5f5f7?logo=windows&logoColor=0078d4)
@@ -29,21 +30,22 @@ No uploads. No accounts. No waiting.
 
 <br>
 
-[**Download**](#download) &nbsp;·&nbsp; [What's new](#whats-new-in-012) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [How to use](#how-to-use) &nbsp;·&nbsp; [Formats](#supported-formats) &nbsp;·&nbsp; [Privacy](#privacy--security) &nbsp;·&nbsp; [FAQ](#faq) &nbsp;·&nbsp; [Website](https://flipfile.satria.cloud)
+[**Download**](#download) &nbsp;·&nbsp; [What's new](#whats-new-in-013) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [How to use](#how-to-use) &nbsp;·&nbsp; [Formats](#supported-formats) &nbsp;·&nbsp; [Privacy](#privacy--security) &nbsp;·&nbsp; [FAQ](#faq) &nbsp;·&nbsp; [Website](https://flipfile.satria.cloud)
 
 </div>
 
 <br>
 
-## What's new in 0.12
+## What's new in 0.13
 
 > [!TIP]
-> **Edit a photo without leaving flipfile.** Drop it on **Edit** (*Photo* ring) and a Photo Editor slides out beside the circle: adjust the light and colour, pick a look, crop, turn, resize, then **Save**. The original is never changed.
+> **Upscale is now three tools, each made for what you drop.** **Photo** makes a photo larger *and* better, in its own colours. **Text** retypes the words of documents, screenshots and chats so they come out crisp instead of garbled. **Plain** only makes it larger. And **Colorize** brings colour to black-and-white photos.
 
-- **Photo Editor**: brightness, contrast, saturation and warmth, nine one-tap looks, crop to any shape, rotate and flip, resize to an exact size, undo and redo, hold <kbd>\\</kbd> to compare. It saves `photo_edited.jpg` next to the original, in full resolution and its own format (HEIC opens too; camera RAW and PSD, on macOS and Windows, are saved as JPG). [More ↓](#photo-editor)
-- **Smoother panels**: the Ring Workshop and the Photo Editor slide out from the circle and back, and the circle stays exactly where it is. Size them with **S · M · L** or the corner grip.
-- **Text stays put**: labels can no longer be selected or dragged out of the window by accident.
-- Since 0.11: **compress Word, Excel, PowerPoint, OpenDocument and EPUB files**, animated GIFs that stay animated, and camera RAW. [More ↓](#compress-levels)
+- **Upscale › Photo**: a new upscaler (Real-ESRGAN x4plus blended with 4xNomos8kSC) keeps the crispness, with leaves, fabric and skin that still look like a photo when you zoom in. The colours stay the photo's own, just a little fresher. Faces in HD as before. [More ↓](#ai-upscale)
+- **Upscale › Text**: every word read with certainty is typed again in the closest font, size, weight and colour, on the picture's own background. Doubtful words keep their own pixels: no word is ever invented. On macOS and Windows.
+- **Upscale › Plain**: larger only, the colours exactly as they are.
+- **Colorize** (*Photo → Tools*): a black-and-white or sepia photo coloured by DDColor, keeping its own light, shade and detail.
+- Since 0.12: the **Photo Editor**: adjust, nine looks, crop, rotate, resize. [More ↓](#photo-editor)
 
 Full details in the [CHANGELOG](CHANGELOG.md).
 
@@ -76,7 +78,7 @@ No upload, no queue, no "your download will start in 30 seconds". Drag onto the 
 <td width="33%" valign="top">
 
 ### ✦ AI on your machine
-**Transcribe** (Whisper), **AI Upscale** (Real-ESRGAN + face restoration) and **AI Summary** (Apple Intelligence) run locally. No credits, no cloud, no watermark.
+**Transcribe** (Whisper), **AI Upscale** (Real-ESRGAN-based + face restoration) and **AI Summary** (Apple Intelligence) run locally. No credits, no cloud, no watermark.
 
 </td>
 <td width="33%" valign="top">
@@ -178,7 +180,7 @@ MIT-licensed, built in public by GitHub Actions, with checksums and signed build
 |---|---|---|---|
 | 🗜️ | [**Compress levels**](#compress-levels) | Photos, PDFs, Word/Excel/PowerPoint, OpenDocument, EPUB, GIFs, videos and recordings, four levels, size shown before the drop | macOS · Windows *(Linux: tray presets)* |
 | 🎙️ | [**Transcribe**](#transcribe) | Recordings and videos → SRT/VTT subtitles or TXT, Word, Markdown transcripts, 99 languages | macOS · Windows · Linux |
-| 🔍 | [**AI Upscale**](#ai-upscale) | Small, blurry or old photos redrawn 2× or 4×, every face in HD | macOS · Windows · Linux |
+| 🔍 | [**AI Upscale**](#ai-upscale) | Photos 2× or 4× with real texture and faces in HD, their own colours; documents and screenshots with crisp retyped text; black-and-white photos coloured | macOS · Windows · Linux |
 | ✦ | [**AI Summary**](#ai-summary) | Any document or recording explained: headline, key points, figures, to-dos; ask it questions | macOS 26 with Apple Intelligence |
 | 📄 | [**Office**](#office-word-excel-powerpoint) | Word ⇄ PDF, Excel → PDF, PowerPoint ⇄ PDF/Word/images, anything → slides | macOS · Windows · Linux |
 | 🔤 | [**WORD OCR**](#office-word-excel-powerpoint) | Scans and photos of documents → editable Word | macOS · Windows |
@@ -225,15 +227,22 @@ Drop a lecture, a meeting, a WhatsApp voice note or a video on **Music → Trans
 
 ### AI Upscale
 
-Drop a small, blurry or old photo on **Upscale 2×** or **Upscale 4×** (*Photo → Tools*) and flipfile redraws it two or four times larger. Faces get their own AI, so people keep their own face.
+Drop a picture on **Upscale** (*Photo → Tools*) and pick what it is. Photos and writing need opposite things: a photo wants detail drawn, writing wants no letter invented. So there are three:
 
-- **Faces in HD**: each face is found (Vision on the Mac, [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) elsewhere) and drawn by [4xFaceUpSharpLDAT](https://github.com/Phhofm/models/releases/tag/4xFaceUpDAT_Series), an upscaler trained on faces: sharp eyes, lashes, brows, hair and skin, while glasses, jewellery and features stay as they are. Small or damaged faces are first restored by [RestoreFormer++](https://github.com/wzhouxiff/RestoreFormerPlusPlus).
-- **Everything else, sharper**: [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) brings back natural detail; edges and text come out crisp, JPEG blocks and noise disappear.
-- **Old photos too**: a picture that is large but blurry is recognised and read at the size its detail really has, so it comes back sharper, not just bigger.
-- **Your format**: `photo_2x.jpg` stays a JPG, `logo_4x.png` keeps its transparency. Results up to **200 MP** (a 50 MP photo at 2×, a 12.5 MP one at 4×).
-- **On your hardware**: the Neural Engine on a Mac, any DirectX 12 GPU on Windows (DirectML), the processor on Linux. flipfile measures how quick your computer is and picks the detailed model only where it finishes in reasonable time.
+- **Photo 2× · 4×**: a photo made larger *and* better, in its own colours.
+  - **Its own colours, a little fresher**: the colours stay the photo's; dull ones get a little more life and the picture a touch more clarity, never a different hue.
+  - **Crisp and natural up close**: [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) x4plus blended with [4xNomos8kSC](https://github.com/Phhofm/models/releases/tag/4xNomos8kSC) (x4plus trained further on real photos): leaves, fabric and skin stay sharp and still look like a photo when you zoom in, JPEG compression is cleaned and slightly blurry photos are sharpened.
+  - **Faces in HD**: each face is found (Vision on the Mac, [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) elsewhere) and drawn by [4xFaceUpSharpLDAT](https://github.com/Phhofm/models/releases/tag/4xFaceUpDAT_Series): sharp eyes, lashes, brows, hair and skin, while glasses, jewellery and features stay as they are. Small or damaged faces are first restored by [RestoreFormer++](https://github.com/wzhouxiff/RestoreFormerPlusPlus).
+- **Text 2× · 4×**: documents, screenshots, chats and posters. The writing is read (Vision on the Mac, Windows' own OCR) and every word read with certainty is **typed again**, crisp, in the closest font, size, weight and ink colour, on the picture's own background (a blue table row stays blue). JPEG speckle is cleaned first ([FBCNN](https://github.com/jiaxi-jiang/FBCNN)); shapes and rules are enlarged faithfully. A word is retyped only when two readings agree and it is a real word (or a number, date, address); doubtful words, styled lettering and very small text keep their own pixels, sharpened. No word is ever invented.
+- **Plain 2× · 4×**: larger only, with texture and faces, the colours exactly as they are.
 
-It draws plausible detail rather than recovering what the camera never captured.
+To colour a black-and-white or sepia photo, drop it on **Colorize** (*Photo → Tools*): [DDColor](https://github.com/piddnad/DDColor) adds the colours and the photo keeps its own light, shade and detail. A photo already in colour is left alone.
+
+Same format as the original (`photo_2x.jpg` stays a JPG, `logo_4x.png` keeps its transparency), results up to **200 MP**. It runs on your hardware: the Neural Engine and GPU on a Mac, any DirectX 12 GPU on Windows (DirectML), the processor on Linux.
+
+Upscale Photo draws plausible detail rather than recovering what the camera never captured; Upscale Text retypes words, so the font is the closest open or system font, not always the original.
+
+<sub>Upscale Text retypes words on macOS and Windows; on Linux (no system OCR yet) it enlarges writing faithfully and cleans it.</sub>
 
 ### AI Summary
 
@@ -366,7 +375,7 @@ Hold <kbd>⌥ Option</kbd> / <kbd>Alt</kbd> while dragging for the **compress le
 | **Photo** | JPG · PNG · WEBP · HEIC · PDF · **Edit** *(Photo Editor)* · **Formats •••** · **Tools ✦** · Back ‹ |
 | **Photo → Formats** | AVIF · TIFF · GIF · BMP · ICO *(multi)* · ICNS *(macOS)* · **Pro / 3D •••** · Back ‹ |
 | **Photo → Formats → Pro / 3D** | JPEG · TGA *(game)* · EXR *(32f HDR)* · HDR *(RGBE)* · QOI *(fast)* · PPM *(netpbm)* · SVG *(embed)* · Back ‹ |
-| **Photo → Tools** | **Compress** *(target size)* · **Remove BG** *(macOS)* · **Upscale 2×** · **Upscale 4×** · **Transform** · **Square 1:1** · **GIF anim** · **Slides** *(pptx)* · **Clean EXIF** · Back ‹ |
+| **Photo → Tools** | **Compress** *(target size)* · **Remove BG** *(macOS)* · **Upscale** *(Photo · Text · Plain, 2× / 4×)* · **Colorize** *(B&W)* · **Transform** · **Square 1:1** · **GIF anim** · **Slides** *(pptx)* · **Clean EXIF** · Back ‹ |
 | **Photo → Tools → Compress** | Auto · 1 MB max · 500 KB max · 200 KB max · 100 KB max · Lossless · Back ‹ |
 | **Photo → Tools → Transform** | Rotate 90° › · Rotate ‹ 90° · Rotate 180° · Flip horiz · Flip vert · B&W gray · Back ‹ |
 | **Office** | PDF · WORD *(docx)* · **WORD OCR** · EXCEL *(xlsx)* · **SLIDES** *(pptx)* · CSV · **Docs •••** · **Data •••** · Back ‹ |
@@ -474,7 +483,8 @@ Over **100 formats, tools and conversions**, all processed on your machine.
 | **Compress levels** | ⌥ / Alt ring | Light · Balanced · Strong · Extreme, with the size shown before the drop |
 | **Target-size compress** | `1 MB` · `500 KB` · `200 KB` · `100 KB` | Fits strictly under the size, lowering quality and then resolution as needed |
 | **Lossless / Auto** | `Lossless` · `Auto` | `oxipng` / lossless WebP / Deflate without changing a pixel, or an automatic smaller file |
-| **AI Upscale** | `Upscale 2×` · `Upscale 4×` | Real-ESRGAN with face restoration, same format, up to 200 MP |
+| **AI Upscale** | `Upscale ›` `Photo` · `Text` · `Plain` (2× / 4×) | Photo: texture and faces, its own colours a little fresher; Text: writing read and retyped crisp; Plain: larger only. Same format, up to 200 MP |
+| **AI Colorize** | `Colorize` | A black-and-white or sepia photo coloured (DDColor), same size and format |
 | **Remove background** | `Remove BG` *(macOS 14+)* | Subject on a transparent PNG via macOS Vision |
 | **Transform** | `Rotate` · `Flip` · `B&W` | Rotate 90°/180°, flip, grayscale, in the file's own format |
 | **Square 1:1** | `Square 1:1` | Pads to a square without cropping (white behind JPG/BMP, transparent otherwise) |
@@ -566,7 +576,8 @@ flipfile **never overwrites** a file. If a name is taken, `_2`, `_3`, … is app
 | Remove BG | macOS 14+ | — | — |
 | WORD OCR | Vision | Windows.Media.Ocr | — |
 | AI Summary | macOS 26 + Apple Intelligence | — | — |
-| AI Upscale | Neural Engine | DirectX 12 GPU (DirectML) | CPU |
+| AI Upscale | Neural Engine + GPU | DirectX 12 GPU (DirectML) | CPU |
+| Upscale Text retyping | Vision OCR | Windows.Media.Ocr | — (enlarged faithfully) |
 | Transcribe | GPU on Apple silicon | CPU | CPU (AVX2) |
 | Glass effect | Native Liquid Glass (macOS 26+), blur before | CSS glass | CSS glass |
 
@@ -716,7 +727,7 @@ PDFIUM_PLATFORM=mac-x64 npm run fetch-pdfium
 npm run tauri build
 ```
 
-The installers end up in `src-tauri/target/release/bundle/` (`.app`/`.dmg` on macOS, `.msi`/`.exe` on Windows, `.AppImage`/`.deb`/`.rpm` on Linux). Most of their size is the bundled models: Whisper `small` for transcription (`ggml-small-q5_1.bin`, 190 MB, from the whisper.cpp project on Hugging Face), Silero VAD (about 1 MB), and the upscaling and face models (about 140 MB, from this repo's `models-2` release: Core ML on macOS, ONNX elsewhere; `scripts/upscale-model/` rebuilds them from the original weights). On Windows and Linux, `npm run fetch-onnxruntime` also downloads Microsoft's ONNX Runtime 1.24.4 (with DirectML on Windows) into `src-tauri/onnxruntime/`. To test that engine on a Mac, run with `FLIPFILE_ONNX=1`. Licences are in `src-tauri/models/LICENSES.md`.
+The installers end up in `src-tauri/target/release/bundle/` (`.app`/`.dmg` on macOS, `.msi`/`.exe` on Windows, `.AppImage`/`.deb`/`.rpm` on Linux). Most of their size is the bundled models: Whisper `small` for transcription (`ggml-small-q5_1.bin`, 190 MB, from the whisper.cpp project on Hugging Face), Silero VAD (about 1 MB), the upscaling and face models (about 140 MB, from this repo's `models-2` release) and the Upscale Photo / Text and Colorize models (about 300 MB: the photo upscaler from the `models-4` release; RealESRNet, FBCNN and DDColor from `models-3`, with the open fonts and word list Upscale Text uses) — Core ML on macOS, ONNX elsewhere; `scripts/upscale-model/` rebuilds them from the original weights. On Windows and Linux, `npm run fetch-onnxruntime` also downloads Microsoft's ONNX Runtime 1.24.4 (with DirectML on Windows) into `src-tauri/onnxruntime/`. To test that engine on a Mac, run with `FLIPFILE_ONNX=1`. Licences are in `src-tauri/models/LICENSES.md`.
 
 ### App icon
 
@@ -792,7 +803,7 @@ Shows a red dot where flipfile thinks the cursor is, with the raw Tauri position
 │   ├── fetch-pdfium.mjs       # downloads & SHA-256-verifies PDFium
 │   ├── fetch-models.mjs       # downloads & SHA-256-verifies the AI models (upscaling, Whisper, VAD)
 │   ├── fetch-onnxruntime.mjs  # downloads & SHA-256-verifies ONNX Runtime (Windows, Linux)
-│   ├── upscale-model/         # builds the upscaling models (Real-ESRGAN, RestoreFormer++, FaceUp DAT)
+│   ├── upscale-model/         # builds the upscaling models (Real-ESRGAN, Nomos8kSC, FBCNN, DDColor, RestoreFormer++, FaceUp DAT)
 │   ├── install.sh             # one-line installer for macOS & Linux
 │   └── install.ps1            # one-line installer for Windows PowerShell
 ├── src/                       # UI (React + TypeScript)
