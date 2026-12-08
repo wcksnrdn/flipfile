@@ -8,5 +8,5 @@ export const clipboardName = (d = new Date()) => {
   return `Clipboard ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} at ${p(d.getHours())}.${p(d.getMinutes())}.${p(d.getSeconds())}`;
 };
 
-// Several *images* dropped on PDF are merged into one; Word documents become one PDF each
+// Several images and PDFs dropped on PDF are merged into one; Word documents become one PDF each
 export const isMergeable = (paths: string[]) => paths.length > 1 && paths.every((path) => !OFFICE_FILE.test(path));

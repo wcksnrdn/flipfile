@@ -2,6 +2,7 @@ import { type FormEvent, type MouseEvent, type ReactNode } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { cls } from "../../shared/cls";
+import { shortcut } from "../../shared/platform";
 import { badgeOf, languageName, metaOf, otherLanguage, readingMinutes, type Doc } from "../summary";
 import type { Flash } from "../hooks/useDocumentExport";
 import {
@@ -44,10 +45,10 @@ export function PanelHeader(props: {
         </div>
       </div>
       <div className="sp-head-actions">
-        <button className="sp-icon-button" title="Copy as text (⌘C)" disabled={!finished} onClick={onCopy}>
+        <button className="sp-icon-button" title={`Copy as text (${shortcut("C")})`} disabled={!finished} onClick={onCopy}>
           {flash === "copied" ? <CheckIcon /> : <CopyIcon />}
         </button>
-        <button className="sp-icon-button" title="Save next to the file (⌘S)" disabled={!finished} onClick={onSave}>
+        <button className="sp-icon-button" title={`Save next to the file (${shortcut("S")})`} disabled={!finished} onClick={onSave}>
           {flash === "saved" ? <CheckIcon /> : <SaveIcon />}
         </button>
         <button className="sp-icon-button" title="Close (Esc)" onClick={onClose}>

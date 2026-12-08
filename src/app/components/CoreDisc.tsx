@@ -1,4 +1,5 @@
 import type { MouseEvent, RefObject } from "react";
+import { shortcut } from "../../shared/platform";
 import { PROGRESS_LEN, PROGRESS_R } from "../lib/constants";
 import type { CoreText } from "../lib/coreText";
 
@@ -70,7 +71,7 @@ export default function CoreDisc({
               e.stopPropagation();
               onOpenWorkshop();
             }}
-            title="Open Ring Workshop (Cmd+,)"
+            title={`Open Ring Workshop (${shortcut(",")})`}
           >
             {badge}
           </button>

@@ -81,7 +81,8 @@ pub fn page_info(path: &Path) -> Result<PageInfo, String> {
     Ok(PageInfo { pages: pages.len() as usize, largest_bitmap })
 }
 
-fn open(path: &Path) -> Result<PdfDocument<'static>, String> {
+/// Opens a PDF, saying in the error whether it is password-protected or not a PDF at all
+pub(crate) fn open(path: &Path) -> Result<PdfDocument<'static>, String> {
     let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("PDF");
     pdfium()?.load_pdf_from_file(path, None).map_err(|e| {
         if format!("{e:?}").contains("Password") {

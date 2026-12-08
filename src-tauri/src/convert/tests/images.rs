@@ -100,6 +100,106 @@ fn merges_images_into_one_pdf() {
     assert_eq!(text.matches("/Type /Page ").count(), 3);
 }
 
+/// Width and height in points of every page
+fn page_sizes(path: &str) -> Vec<(f32, f32)> {
+    let doc = crate::pdf::render::pdfium().unwrap().load_pdf_from_file(path, None).unwrap();
+    doc.pages().iter().map(|p| (p.width().value, p.height().value)).collect()
+}
+
+fn close(a: (f32, f32), b: (f32, f32)) -> bool {
+    (a.0 - b.0).abs() < 1.0 && (a.1 - b.1).abs() < 1.0
+}
+
+/// A two-page PDF of photos, 300 x 200 then 200 x 300 px (225 x 150 and 150 x 225 pt)
+fn photo_pdf(path: &Path) {
+    let page = |w, h| pdf_page(&sample(w, h), 90).unwrap();
+    fs::write(path, jpeg_pages_to_pdf(&[page(300, 200), page(200, 300)])).unwrap();
+}
+
+#[test]
+fn merges_pdfs_and_photos_in_the_order_dropped() {
+    let dir = temp_dir("merge-pdfs");
+    // A real document: pages of text with embedded fonts, typeset by flipfile
+    let report = dir.join("report.pdf");
+    fs::write(&report, crate::office::docx_to_pdf_builtin(&fs::read(sample_docx(&dir)).unwrap()).unwrap()).unwrap();
+    let (report_pages, _) = pdf_text(report.to_str().unwrap());
+    assert!(report_pages >= 2);
+    let photo = dir.join("photo.png");
+    sample(400, 200).save(&photo).unwrap(); // landscape, 2:1
+    let scans = dir.join("scans.pdf");
+    photo_pdf(&scans);
+
+    let paths: Vec<String> = [&report, &photo, &scans].iter().map(|p| p.to_string_lossy().into_owned()).collect();
+    let result = merge_to_pdf(&paths, &Channel::new(|_| Ok(())), None, &Options::default()).unwrap();
+    assert!(result.errors.is_empty(), "{:?}", result.errors);
+    assert_eq!(result.outputs.len(), 1);
+    assert!(result.outputs[0].ends_with("report_merged.pdf"), "{}", result.outputs[0]);
+    assert_eq!(result.pages, report_pages + 3);
+
+    let (pages, text) = pdf_text(&result.outputs[0]);
+    assert_eq!(pages, report_pages + 3);
+    // The document's text is still text: its pages are copied, not turned into pictures
+    assert!(text.contains("Revenue grew by twelve percent"), "{text}");
+
+    // In the order dropped: the report's pages, the photo, then the two scans
+    let sizes = page_sizes(&result.outputs[0]);
+    let paper = sizes[0];
+    assert!(sizes[..report_pages].iter().all(|&s| close(s, paper)), "{sizes:?}");
+    // The photo fills landscape paper of the same size, keeping its 2:1 shape
+    let photo_page = sizes[report_pages];
+    assert!((photo_page.0 - paper.0.max(paper.1)).abs() < 1.0, "{sizes:?}");
+    assert!((photo_page.1 - photo_page.0 / 2.0).abs() < 1.0, "{sizes:?}");
+    // The PDF's own pages keep their own sizes
+    assert!(close(sizes[report_pages + 1], (225.0, 150.0)), "{sizes:?}");
+    assert!(close(sizes[report_pages + 2], (150.0, 225.0)), "{sizes:?}");
+}
+
+#[test]
+fn a_pdf_that_cannot_be_merged_is_left_out() {
+    let dir = temp_dir("merge-broken");
+    let scans = dir.join("scans.pdf");
+    photo_pdf(&scans);
+    let broken = dir.join("broken.pdf");
+    fs::write(&broken, b"%PDF-1.7\nthis is not really a PDF").unwrap();
+    let photo = dir.join("photo.jpg");
+    sample(120, 160).save(&photo).unwrap();
+
+    let paths: Vec<String> = [&scans, &broken, &photo].iter().map(|p| p.to_string_lossy().into_owned()).collect();
+    let result = merge_to_pdf(&paths, &Channel::new(|_| Ok(())), None, &Options::default()).unwrap();
+    assert_eq!(result.errors.len(), 1, "{:?}", result.errors);
+    assert!(result.errors[0].contains("broken.pdf"), "{:?}", result.errors);
+    assert_eq!(result.outputs.len(), 1);
+    assert!(result.outputs[0].ends_with("scans_merged.pdf"));
+    assert_eq!(result.pages, 3);
+    assert_eq!(page_sizes(&result.outputs[0]).len(), 3);
+
+    // Nothing that can be merged: no file is left behind
+    let other = dir.join("other.pdf");
+    fs::write(&other, b"%PDF-1.4 also broken").unwrap();
+    let paths: Vec<String> = [&broken, &other].iter().map(|p| p.to_string_lossy().into_owned()).collect();
+    let result = merge_to_pdf(&paths, &Channel::new(|_| Ok(())), None, &Options::default()).unwrap();
+    assert!(result.outputs.is_empty());
+    assert_eq!(result.errors.len(), 2);
+    assert!(!dir.join("broken_merged.pdf").exists());
+}
+
+#[test]
+fn several_pdfs_become_one() {
+    let dir = temp_dir("merge-only-pdfs");
+    let (a, b) = (dir.join("a.pdf"), dir.join("b.pdf"));
+    photo_pdf(&a);
+    photo_pdf(&b);
+    // Through the whole batch, as a drop on the PDF slice runs it
+    let paths: Vec<String> = [&a, &b].iter().map(|p| p.to_string_lossy().into_owned()).collect();
+    let result = run_batch(&paths, "pdf", None, &Options::default(), "converted", &Channel::new(|_| Ok(()))).unwrap();
+    assert!(result.errors.is_empty(), "{:?}", result.errors);
+    assert_eq!(result.outputs.len(), 1);
+    assert!(result.outputs[0].ends_with("a_merged.pdf"));
+    assert_eq!(result.pages, 4);
+    let sizes = page_sizes(&result.outputs[0]);
+    assert!(close(sizes[0], (225.0, 150.0)) && close(sizes[3], (150.0, 225.0)), "{sizes:?}");
+}
+
 #[test]
 fn out_dir_uses_plain_names() {
     let dir = temp_dir("outdir");

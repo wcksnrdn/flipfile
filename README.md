@@ -263,6 +263,7 @@ No time to read a 40-page report? Drop it on **AI ✦** in the lobby. A glass pa
 - **Word → PDF** that paginates like Word, **PDF → Word** you can edit (real tables, columns, headers and footers, live page numbers).
 - **Excel → PDF** the way Excel prints it: page setup, repeated title rows, merged cells, logos, and **numbers exactly as Excel shows them**, including accounting and Rupiah formats, in your region's separators.
 - **PowerPoint → PDF / images / Word handout** with speaker notes, and **anything → PowerPoint**: PDFs, photos, documents and tables become slides.
+- **Merge PDFs**: drop several PDFs (and photos, if you like) on **PDF** and they become one PDF, in the order you dropped them. Pages are copied as they are, so text stays text; photos get pages the size of the documents around them.
 - **WORD OCR**: scans and photos of documents become editable Word, read by your computer's own text recognition, with the scan kept behind the text so stamps and signatures stay.
 - **Documents and data**: Markdown, TXT, HTML, RTF, EPUB, ODT; Excel, CSV, TSV, JSON, YAML, XML, SQL and Markdown tables, in any direction.
 
@@ -498,7 +499,7 @@ Over **100 formats, tools and conversions**, all processed on your machine.
 
 | Format | Extensions | Read | Write | Notes |
 |---|---|:---:|:---:|---|
-| **PDF** | `.pdf` | ✓ | ✓ | Built-in Typst & PDFium; → editable Word, slides or images (200 dpi) |
+| **PDF** | `.pdf` | ✓ | ✓ | Built-in Typst & PDFium; → editable Word, slides or images (200 dpi); several PDFs and photos → one merged PDF |
 | **Word** | `.docx` | ✓ | ✓ | Layout, tables, styles, images; → PDF, PPTX, MD, TXT, HTML, RTF, EPUB, ODT |
 | **WORD OCR** | scans & photos → `.docx` | ✓ | ✓ | macOS Vision / Windows OCR, scan kept as background |
 | **Legacy Word** | `.doc`, `.dot` | ✓ | — | Via Word or LibreOffice when installed |
@@ -546,7 +547,7 @@ flipfile **never overwrites** a file. If a name is taken, `_2`, `_3`, … is app
 | Action | Result |
 |---|---|
 | Convert `photo.png` to JPG | `photo_converted.jpg` (next to the original) |
-| Several images → PDF / PowerPoint | `firstimage_merged.pdf` / `firstimage_merged.pptx` |
+| Several images or PDFs → PDF / several images → PowerPoint | `firstfile_merged.pdf` / `firstimage_merged.pptx` |
 | Word / Excel / PowerPoint → PDF | `report_converted.pdf` |
 | PDF → Word | `report_converted.docx` |
 | Multi-page PDF or Word → PNG | folder `document_pages/` with `page-01.png`, … |

@@ -6,6 +6,20 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Merge PDFs**: drop several PDFs on **PDF** and they become one, `firstfile_merged.pdf`,
+  in the order they were dropped. PDFs and photos can be mixed: each photo becomes a page
+  the size of the documents around it (a landscape photo on landscape paper). Pages are
+  copied as they are, so their text stays selectable and searchable. A PDF that can't be
+  added (password-protected or damaged) is reported, and the others are merged without it.
+  The circle says what came of it: "3 files → 1 PDF · 12 pages".
+
+### Fixed
+
+- **Windows and Linux**: tooltips named Mac keys. The badge under the circle said
+  "Open Ring Workshop (Cmd+,)"; it now says Ctrl+, there (and ⌘, on a Mac). The Photo
+  Editor's Undo and Redo now show Ctrl+Z and Ctrl+Y instead of "Cmd/Ctrl+Z".
 ## [0.13.0] - 2026-11-25
 
 ### Added
