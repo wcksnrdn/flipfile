@@ -20,6 +20,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - **Windows and Linux**: tooltips named Mac keys. The badge under the circle said
   "Open Ring Workshop (Cmd+,)"; it now says Ctrl+, there (and ⌘, on a Mac). The Photo
   Editor's Undo and Redo now show Ctrl+Z and Ctrl+Y instead of "Cmd/Ctrl+Z".
+- **Windows**: an image whose header claims an absurd size (a "decompression bomb", such as
+  100 000 × 100 000 pixels) closed flipfile: when the built-in decoders refused it, the
+  Windows decoder tried to set aside 40 GB for its pixels. Images over 250 megapixels are
+  now refused before anything is allocated, and running out of memory is reported as an
+  error instead of ending the app (on macOS too).
 
 ## [0.13.0] - 2026-11-25
 
