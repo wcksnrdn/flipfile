@@ -24,6 +24,28 @@ pub fn is_heif_family(header: &[u8]) -> bool {
     )
 }
 
+/// More than any camera takes (Phase One IQ4: 151 MP) or a stitched panorama someone
+/// opens by hand. A file claiming more is refused before its pixels are allocated: a
+/// "decompression bomb" of 100 000 × 100 000 px would need 40 GB, and an allocation
+/// that fails ends the whole app, which `isolate` cannot catch.
+#[cfg(any(target_os = "macos", windows))]
+const MAX_PIXELS: u64 = 250_000_000;
+
+/// A zeroed buffer for `w` × `h` pixels of `channels` bytes each, or an error when the
+/// image is too large or the memory is not there.
+#[cfg(any(target_os = "macos", windows))]
+fn pixel_buffer(w: u64, h: u64, channels: u64) -> Result<Vec<u8>, String> {
+    let pixels = w.saturating_mul(h);
+    if pixels > MAX_PIXELS {
+        return Err(format!("This image is too large to open ({w} × {h} pixels)"));
+    }
+    let len = usize::try_from(pixels * channels).map_err(|_| "This image is too large to open".to_string())?;
+    let mut buffer = Vec::new();
+    buffer.try_reserve_exact(len).map_err(|_| "There is not enough memory to open this image".to_string())?;
+    buffer.resize(len, 0);
+    Ok(buffer)
+}
+
 #[cfg(target_os = "macos")]
 pub fn decode(path: &Path) -> Result<DynamicImage, String> {
     // Conversions run on worker threads, which have no autorelease pool of their own
@@ -67,7 +89,7 @@ fn srgb_pixels(image: &objc2_core_graphics::CGImage) -> Option<DynamicImage> {
     let (w, h) = (CGImage::width(Some(image)), CGImage::height(Some(image)));
     let (width, height) = (u32::try_from(w).ok()?, u32::try_from(h).ok()?);
     let srgb = CGColorSpace::with_name(Some(unsafe { kCGColorSpaceSRGB }))?;
-    let mut pixels = vec![0u8; w.checked_mul(h)?.checked_mul(4)?];
+    let mut pixels = pixel_buffer(w as u64, h as u64, 4).ok()?;
     // R, G, B, A, with premultiplied alpha: the only kind a bitmap context draws into
     let format = CGImageAlphaInfo::PremultipliedLast.0 | CGImageByteOrderInfo::Order32Big.0;
     let context = unsafe { CGBitmapContextCreate(pixels.as_mut_ptr().cast(), w, h, 8, w * 4, Some(&srgb), format) }?;
@@ -182,7 +204,7 @@ pub fn decode(path: &Path) -> Result<DynamicImage, String> {
             .map_err(failed)?;
         let (mut w, mut h) = (0u32, 0u32);
         converter.GetSize(&mut w, &mut h).map_err(failed)?;
-        let mut pixels = vec![0u8; w as usize * h as usize * 4];
+        let mut pixels = pixel_buffer(u64::from(w), u64::from(h), 4)?;
         converter.CopyPixels(std::ptr::null(), w * 4, &mut pixels).map_err(failed)?;
         let mut img = DynamicImage::ImageRgba8(RgbaImage::from_raw(w, h, pixels).ok_or("Image data is damaged")?);
 
@@ -280,6 +302,21 @@ fn encode_with_imageio(img: &DynamicImage, uti: &'static str, quality: f64) -> O
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(any(target_os = "macos", windows))]
+    #[test]
+    fn huge_images_are_refused_before_allocating() {
+        // A decompression bomb: 40 GB, refused without trying
+        let err = pixel_buffer(100_000, 100_000, 4).unwrap_err();
+        assert!(err.contains("too large") && err.contains("100000 × 100000"), "{err}");
+        // Sizes that would overflow are refused, not wrapped around to a small buffer
+        assert!(pixel_buffer(u64::MAX, u64::MAX, 4).is_err());
+        assert!(pixel_buffer(1 << 33, 1 << 33, 4).is_err());
+        // Real photos are fine, up to the limit
+        assert_eq!(pixel_buffer(64, 32, 4).unwrap().len(), 64 * 32 * 4);
+        assert!(pixel_buffer(25_000, 10_000, 1).is_ok());
+        assert!(pixel_buffer(25_001, 10_000, 1).is_err());
+    }
 
     #[test]
     fn detects_heif_family() {
