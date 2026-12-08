@@ -153,10 +153,8 @@ impl Model {
         let environment = environment()?;
         let failed = |e: &dyn std::fmt::Display| format!("an AI model could not be loaded ({e})");
         #[cfg(windows)]
-        if gpu {
-            if let Ok(session) = load_on_gpu(environment, &path) {
-                return Ok((session, Device::Gpu));
-            }
+        if gpu && let Ok(session) = load_on_gpu(environment, &path) {
+            return Ok((session, Device::Gpu));
         }
         let _ = gpu;
         // Without ONNX Runtime's memory arena, which keeps every allocation's peak to reuse

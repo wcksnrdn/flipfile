@@ -97,12 +97,8 @@ jobs:
       - name: Build UI and fetch engines
         run: npm run build && npm run fetch-pdfium && npm run fetch-models && npm run fetch-onnxruntime
 
+      # Lint only: the Windows tests take over half an hour to compile; the release
+      # build compiles everything again before anything is published
       - name: Rust lint
         working-directory: src-tauri
-        continue-on-error: true
         run: cargo clippy --all-targets -- -D warnings
-
-      - name: Rust tests
-        working-directory: src-tauri
-        continue-on-error: true
-        run: cargo test

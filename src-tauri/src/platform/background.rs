@@ -94,6 +94,7 @@ pub fn remove_background(_image: &RgbaImage) -> Result<RgbaImage, String> {
 }
 
 /// Multiplies the image's own alpha by the mask (scaled to the image if needed).
+#[cfg(any(target_os = "macos", test))]
 pub fn apply_mask(image: &RgbaImage, mask: &image::GrayImage) -> RgbaImage {
     let scaled;
     let mask = if mask.dimensions() != image.dimensions() {
