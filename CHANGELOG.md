@@ -6,6 +6,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-08
+
 ### Added
 
 - **Merge PDFs**: drop several PDFs on **PDF** and they become one, `firstfile_merged.pdf`,
@@ -561,7 +563,8 @@ First public release.
 - Clipboard paste, menu bar / tray with recent conversions and undo, global shortcut.
 - Native glass look on macOS.
 
-[Unreleased]: https://github.com/wcksnrdn/flipfile/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/wcksnrdn/flipfile/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/wcksnrdn/flipfile/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/wcksnrdn/flipfile/compare/v0.12.1...v0.13.0
 [0.12.1]: https://github.com/wcksnrdn/flipfile/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/wcksnrdn/flipfile/compare/v0.11.0...v0.12.0

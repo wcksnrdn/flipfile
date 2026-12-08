@@ -30,22 +30,21 @@ No uploads. No accounts. No waiting.
 
 <br>
 
-[**Download**](#download) &nbsp;·&nbsp; [What's new](#whats-new-in-013) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [How to use](#how-to-use) &nbsp;·&nbsp; [Formats](#supported-formats) &nbsp;·&nbsp; [Privacy](#privacy--security) &nbsp;·&nbsp; [FAQ](#faq) &nbsp;·&nbsp; [Website](https://flipfile.satria.cloud)
+[**Download**](#download) &nbsp;·&nbsp; [What's new](#whats-new-in-014) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [How to use](#how-to-use) &nbsp;·&nbsp; [Formats](#supported-formats) &nbsp;·&nbsp; [Privacy](#privacy--security) &nbsp;·&nbsp; [FAQ](#faq) &nbsp;·&nbsp; [Website](https://flipfile.satria.cloud)
 
 </div>
 
 <br>
 
-## What's new in 0.13
+## What's new in 0.14
 
 > [!TIP]
-> **Upscale is now three tools, each made for what you drop.** **Photo** makes a photo larger *and* better, in its own colours. **Text** retypes the words of documents, screenshots and chats so they come out crisp instead of garbled. **Plain** only makes it larger. And **Colorize** brings colour to black-and-white photos.
+> **Merge PDFs.** Drop several PDFs on **PDF**, with photos if you like, and they become one PDF in the order you dropped them. Pages are copied as they are, so text stays text.
 
-- **Upscale › Photo**: a new upscaler (Real-ESRGAN x4plus blended with 4xNomos8kSC) keeps the crispness, with leaves, fabric and skin that still look like a photo when you zoom in. The colours stay the photo's own, just a little fresher. Faces in HD as before. [More ↓](#ai-upscale)
-- **Upscale › Text**: every word read with certainty is typed again in the closest font, size, weight and colour, on the picture's own background. Doubtful words keep their own pixels: no word is ever invented. On macOS and Windows.
-- **Upscale › Plain**: larger only, the colours exactly as they are.
-- **Colorize** (*Photo → Tools*): a black-and-white or sepia photo coloured by DDColor, keeping its own light, shade and detail.
-- Since 0.12: the **Photo Editor**: adjust, nine looks, crop, rotate, resize. [More ↓](#photo-editor)
+- **Merge PDFs**: photos get pages the size of the documents around them (a landscape photo on landscape paper). A PDF that can't be added (password-protected or damaged) is reported, and the rest are merged without it. [More ↓](#office-word-excel-powerpoint)
+- **Windows and Linux**: tooltips now name the keys you actually press, such as `Ctrl+,` instead of "Cmd+,".
+- **Windows**: an image claiming an absurd size no longer closes flipfile; it is refused with a message.
+- Since 0.13: **Upscale** for photos, for text and plain, and **Colorize** for black-and-white photos. [More ↓](#ai-upscale)
 
 Full details in the [CHANGELOG](CHANGELOG.md).
 
