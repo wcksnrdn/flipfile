@@ -20,6 +20,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - **Windows and Linux**: tooltips named Mac keys. The badge under the circle said
   "Open Ring Workshop (Cmd+,)"; it now says Ctrl+, there (and ⌘, on a Mac). The Photo
   Editor's Undo and Redo now show Ctrl+Z and Ctrl+Y instead of "Cmd/Ctrl+Z".
+
 ## [0.13.0] - 2026-11-25
 
 ### Added
