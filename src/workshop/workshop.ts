@@ -75,6 +75,7 @@ export const EDITABLE_RINGS: { id: RingId; label: string; group: string }[] = [
   { id: "video-transcribe", label: "Video Subtitles", group: "Video" },
   { id: "files", label: "Files Main", group: "Files" },
   { id: "files-more", label: "Files More", group: "Files" },
+  { id: "files-fonts", label: "Files Fonts", group: "Files" },
 ];
 
 export const CATALOG: CatalogEntry[] = [
@@ -198,6 +199,9 @@ export const CATALOG: CatalogEntry[] = [
   { id: "tar-bz2", label: "TAR.BZ2", title: "Bzip2 TAR (.tar.bz2)", category: "files" },
   { id: "tar", label: "TAR", sub: "plain", title: "Plain TAR (.tar)", category: "files" },
   { id: "extract", label: "Extract", sub: "unzip", title: "Extract Any Archive (ZIP, 7Z, RAR, TAR, ISO…)", category: "files" },
+  { id: "font-desktop", label: "TTF/OTF", sub: "desktop", title: "Font → Desktop TTF/OTF (from WOFF/WOFF2)", category: "files" },
+  { id: "woff", label: "WOFF", sub: "web", title: "Font → WOFF Web Font", category: "files" },
+  { id: "woff2", label: "WOFF2", sub: "web, small", title: "Font → WOFF2 Web Font (smallest)", category: "files" },
 
   // ─── Room & Sub-Ring Navigation Shortcuts ─────────────────────────────────
   { id: "cat-photo", label: "Photo", nav: "photo", title: "Open Photo Room", category: "nav" },
@@ -218,6 +222,7 @@ export const CATALOG: CatalogEntry[] = [
   { id: "music-transcribe-nav", label: "Transcribe", sub: "✦", nav: "music-transcribe", title: "Open Transcribe Ring", category: "nav" },
   { id: "video-transcribe-nav", label: "Subtitles", sub: "✦", nav: "video-transcribe", title: "Open Video Subtitles Ring", category: "nav" },
   { id: "files-more-nav", label: "More", sub: "•••", nav: "files-more", title: "Open More Archives Ring", category: "nav" },
+  { id: "files-fonts-nav", label: "Fonts", sub: "Aa", nav: "files-fonts", title: "Open Fonts Ring", category: "nav" },
 ];
 
 const CATALOG_MAP = new Map<string, CatalogEntry>(CATALOG.map((item) => [item.id, item]));
@@ -249,8 +254,9 @@ export const DEFAULT_ROOM_SLOTS: Record<RingId, string[]> = {
   "music-more": ["aiff", "opus", "aac", "caf", "alac", "wma"],
   "music-transcribe": ["tr-lrc", "tr-srt", "tr-vtt", "tr-ass", "tr-txt", "tr-docx", "tr-md"],
   "video-transcribe": ["tr-srt", "tr-vtt", "tr-ass", "tr-lrc", "tr-txt", "tr-docx", "tr-md"],
-  files: ["zip", "7z", "tar-gz", "extract", "files-more-nav"],
+  files: ["zip", "7z", "tar-gz", "extract", "files-more-nav", "files-fonts-nav"],
   "files-more": ["tar", "tar-xz", "tar-zst", "tar-bz2"],
+  "files-fonts": ["font-desktop", "woff", "woff2"],
   size: [],
 };
 
@@ -453,6 +459,7 @@ export function buildWorkspaceRings(ws: WorkspaceConfig): BuiltWorkspaceRings {
   const musicTranscribe = makeSub("music-transcribe", music, "music");
   const videoTranscribe = makeSub("video-transcribe", videoTools, "video-tools");
   const filesMore = makeSub("files-more", files, "files");
+  const filesFonts = makeSub("files-fonts", files, "files");
 
   const rings: Record<RingId, Ring> = {
     category,
@@ -475,6 +482,7 @@ export function buildWorkspaceRings(ws: WorkspaceConfig): BuiltWorkspaceRings {
     "video-transcribe": videoTranscribe,
     files,
     "files-more": filesMore,
+    "files-fonts": filesFonts,
     size: BASE_RINGS.size,
   };
 

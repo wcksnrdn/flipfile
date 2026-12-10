@@ -189,3 +189,13 @@ describe("subtitle files on Transcribe", () => {
     expect(done.status.hint).toBe("1 file → Subtitles (ASS) · 120 subtitles · click to show");
   });
 });
+
+describe("fonts", () => {
+  it("shows the conversion and the sizes", () => {
+    const done = batchReport(
+      { paths: ["/a/Brand.ttf"], format: "woff2", preset: null },
+      result({ outputs: ["/a/Brand.woff2"], note: "TTF → WOFF2", bytes_before: 400_000, bytes_after: 140_000 })
+    );
+    expect(done.status.hint).toMatch(/^TTF → WOFF2 · .+ → .+ · click to show$/);
+  });
+});

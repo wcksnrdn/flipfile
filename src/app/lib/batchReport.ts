@@ -19,6 +19,7 @@ const labelsOf = ({ format, preset }: BatchJob) => {
 // The Files room (src-tauri/src/convert/archive)
 export const ARCHIVE_FORMATS = ["zip", "7z", "tar", "tar-gz", "tar-xz", "tar-zst", "tar-bz2"];
 export const EXTRACT = "extract";
+const FONT_FORMATS = ["font-desktop", "woff", "woff2"];
 const ARCHIVE_FILE =
   /\.(zip|zipx|7z|tar|tgz|taz|gz|gzip|tbz2?|tb2|bz2|bzip2|txz|xz|tzst|zstd?|lz|tlz|rar|cab|iso|xar|cpio|lha|lzh|deb|z)$/i;
 
@@ -120,6 +121,14 @@ export function batchReport(job: BatchJob, result: BatchResult): BatchReport {
 
   // A note (e.g. which Word engine was used) is shown unless it is already part of `done`
   const archive = format === EXTRACT || ARCHIVE_FORMATS.includes(format);
+  // Fonts: the sizes say more than "TTF → WOFF2" next to "→ WOFF2"
+  if (FONT_FORMATS.includes(format) && bytes_before > 0 && outputs.length === 1 && errors.length === 0) {
+    return {
+      status: { title: "✓ Done", hint: `${note ?? label} · ${formatBytes(bytes_before)} → ${formatBytes(bytes_after)} · click to show`, tone: "ok", outputs },
+      clearAfterMs: STATUS_CLEAR_MS.result,
+      toast: null,
+    };
+  }
   const extra = note && !sizes && !archive ? ` · ${note}` : "";
   const status: Status =
     errors.length === 0

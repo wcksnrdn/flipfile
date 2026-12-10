@@ -25,6 +25,7 @@ export type RingId =
   | "video-transcribe"
   | "files"
   | "files-more"
+  | "files-fonts"
   | "size";
 
 export type Item = {
@@ -356,6 +357,7 @@ const FILES = ring(
     { id: "tar-gz", label: "TAR.GZ" },
     { id: "extract", label: "Extract", sub: "unzip" },
     { id: "files-more-nav", label: "More", sub: "•••", nav: "files-more" },
+    { id: "files-fonts-nav", label: "Fonts", sub: "Aa", nav: "files-fonts" },
     { id: "back", label: "Back", sub: "‹", nav: "category" },
   ],
   -Math.PI / 2
@@ -372,6 +374,21 @@ const FILES_MORE = alignedSubRing(
   ],
   FILES,
   "files-more",
+  "files"
+);
+
+// TTF/OTF <-> WOFF <-> WOFF2 (src-tauri/src/convert/fonts.rs); the desktop format
+// follows the font's outlines (TrueType .ttf, PostScript .otf)
+const FILES_FONTS = alignedSubRing(
+  "files-fonts",
+  [
+    { id: "font-desktop", label: "TTF/OTF", sub: "desktop" },
+    { id: "woff", label: "WOFF", sub: "web" },
+    { id: "woff2", label: "WOFF2", sub: "web, small" },
+    { id: "back", label: "Back", sub: "‹", nav: "files" },
+  ],
+  FILES,
+  "files-fonts",
   "files"
 );
 
@@ -417,6 +434,7 @@ export const RINGS: Record<RingId, Ring> = {
   "video-transcribe": VIDEO_TRANSCRIBE,
   files: FILES,
   "files-more": FILES_MORE,
+  "files-fonts": FILES_FONTS,
   size: SIZE,
 };
 
@@ -473,6 +491,7 @@ const CUSTOM_LABELS: Record<string, string> = {
   "tar-zst": "TAR.ZST",
   "tar-bz2": "TAR.BZ2",
   extract: "Extract",
+  "font-desktop": "TTF/OTF",
 };
 
 export function labelOf(id: string): string | undefined {

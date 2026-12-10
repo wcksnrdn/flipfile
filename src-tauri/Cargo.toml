@@ -52,6 +52,10 @@ bzip2 = "0.6"
 # Subtitle files in UTF-16 or old Windows code pages (src/convert/subtitles.rs); already part
 # of the build
 encoding_rs = "0.8"
+# Fonts: WOFF and WOFF2 read in pure Rust (src/convert/fonts.rs); WOFF2 is written with
+# brotli, already part of the build
+wuff = "0.2"
+brotli = "9"
 roxmltree = "0.21.1"
 typst-layout = "0.15"
 # Font metrics (Word line heights); already part of the build through Typst

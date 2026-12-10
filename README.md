@@ -180,6 +180,7 @@ MIT-licensed, built in public by GitHub Actions, with checksums and signed build
 | 🗜️ | [**Compress levels**](#compress-levels) | Photos, PDFs, Word/Excel/PowerPoint, OpenDocument, EPUB, GIFs, videos and recordings, four levels, size shown before the drop | macOS · Windows *(Linux: tray presets)* |
 | 🎙️ | [**Transcribe**](#transcribe) | Recordings and videos → SRT/VTT/ASS subtitles, LRC synced lyrics or TXT, Word, Markdown transcripts, 99 languages; subtitle files converted between formats | macOS · Windows · Linux |
 | 🗂️ | [**Archives**](#archives) | Files and folders → ZIP, 7Z, TAR.GZ, TAR.XZ, TAR.ZST, TAR.BZ2; extract ZIP, 7Z, RAR, TAR, GZ, ISO and more; convert one archive format to another | macOS · Windows · Linux |
+| 🔤 | [**Fonts**](#fonts) | TTF/OTF ⇄ WOFF ⇄ WOFF2, every table kept | macOS · Windows · Linux |
 | 🔍 | [**AI Upscale**](#ai-upscale) | Photos 2× or 4× with real texture and faces in HD, their own colours; documents and screenshots with crisp retyped text; black-and-white photos coloured | macOS · Windows · Linux |
 | ✦ | [**AI Summary**](#ai-summary) | Any document or recording explained: headline, key points, figures, to-dos; ask it questions | macOS 26 with Apple Intelligence |
 | 📄 | [**Office**](#office-word-excel-powerpoint) | Word ⇄ PDF, Excel → PDF, PowerPoint ⇄ PDF/Word/images, anything → slides | macOS · Windows · Linux |
@@ -309,6 +310,10 @@ Drop files or whole folders on **Files** in the lobby.
 - **Convert**: drop an archive on another archive format and it is converted with the same contents (`photos.rar` → `photos.zip`).
 - **Safe with any download**: nothing is written outside the destination folder (no "zip slip"), links pointing outside it are dropped, an archive that would fill the disk is stopped, and nothing half-extracted is left behind if it fails. Password-protected archives are reported as such.
 
+### Fonts
+
+**Files → Fonts** turns a desktop font into a web font and back: **WOFF2** (smallest, for websites), **WOFF**, or **TTF/OTF** for installing. TrueType outlines are rewritten the way WOFF2 is designed for (the same transform Google's encoder uses), so a 400 KB TTF typically becomes about 140 KB. Every table comes back unchanged, so hinting, kerning, variable axes and colour glyphs survive. The desktop format follows the font's outlines: TrueType gives `.ttf`, PostScript (CFF) gives `.otf`. Font collections (`.ttc`) aren't converted.
+
 ### Make it yours
 
 - **Ring Workshop** (<kbd>⌘ ,</kbd> / <kbd>Ctrl ,</kbd>): reorder every ring, or switch to a **Direct Ring** of 3–10 slots that opens right away. Built-in profiles (*Designer & Web*, *Developer & Data*, *Office & Docs*, *Creator & Media*) and your own.
@@ -397,8 +402,9 @@ Hold <kbd>⌥ Option</kbd> / <kbd>Alt</kbd> while dragging for the **compress le
 | **Music** | MP3 · WAV · M4A *(AAC)* · FLAC · OGG · **More •••** · **Transcribe ✦** · Back ‹ |
 | **Music → More** | AIFF · OPUS · AAC · CAF · ALAC *(lossless)* · WMA · Back ‹ |
 | **Transcribe** / **Subtitles** | SRT *(subtitles)* · VTT *(web subs)* · LRC *(lyrics)* · ASS *(styled)* · TXT *(transcript)* · WORD *(transcript)* · MD *(notes)* · Back ‹ |
-| **Files** | ZIP · 7Z *(smallest)* · TAR.GZ · **Extract** *(unzip)* · **More •••** · Back ‹ |
+| **Files** | ZIP · 7Z *(smallest)* · TAR.GZ · **Extract** *(unzip)* · **More •••** · **Fonts** · Back ‹ |
 | **Files → More** | TAR *(plain)* · TAR.XZ *(small)* · TAR.ZST *(fast)* · TAR.BZ2 · Back ‹ |
+| **Files → Fonts** | TTF/OTF *(desktop)* · WOFF *(web)* · WOFF2 *(web, small)* · Back ‹ |
 | **⌥ / Alt ring** | **Light** · **Balanced** · **Strong** · **Extreme** · 50% · 1080p · 720p · Original |
 
 The ring only switches when you *enter* a slice, so it never flips back and forth while you hold still.
@@ -564,6 +570,7 @@ Over **100 formats, tools and conversions**, all processed on your machine.
 | **TAR.GZ / .XZ / .ZST / .BZ2 / .LZ** | `.tar.gz`, `.tgz`, `.tar.xz`, `.txz`, `.tar.zst`, `.tar.bz2`, `.tar.lz` | ✓ | ✓ *(not LZ)* | XZ and Zstandard on every core |
 | **Single compressed files** | `.gz`, `.xz`, `.zst`, `.bz2`, `.lz` | ✓ | — | `server.log.gz` → `server.log` |
 | **RAR, ISO, CAB, XAR, CPIO, DEB, .Z** | `.rar`, `.iso`, `.cab`, … | ✓ | — | Through the system's own archiver (bsdtar); RAR on macOS and Windows 11 |
+| **Fonts** | `.ttf`, `.otf`, `.woff`, `.woff2` | ✓ | ✓ | WOFF2 with the glyf transform; tables kept as they are |
 
 </details>
 
@@ -589,6 +596,7 @@ flipfile **never overwrites** a file. If a name is taken, `_2`, `_3`, … is app
 | AI Summary | `report_summary.md` |
 | Files → ZIP / 7Z / TAR.GZ | `Photos.zip` (a folder) · `report.zip` (a file) · `Archive.zip` (several) |
 | Extract | the file or folder the archive holds, or a folder named after the archive |
+| Font → WOFF2 / WOFF / TTF | `Brand.woff2` · `Brand.woff` · `Brand.ttf` (same name, next to it) |
 | Subtitle file → another format | `film.vtt` · `film.ass` · `film.lrc` · `film_transcript.txt` |
 | Pasted clipboard image | `~/Downloads/Clipboard 2026-10-20 at 14.03.12.png` |
 

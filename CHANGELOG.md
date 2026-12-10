@@ -24,6 +24,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
   Video → Tools → Subtitles is converted to the format picked instead of being transcribed.
   Line breaks and italics are kept; UTF-16 and old Windows encodings are read.
 - **Transcribe** writes **LRC** synced lyrics and styled **ASS** subtitles too.
+- **Fonts** (Files → Fonts): TTF/OTF to WOFF2 or WOFF for websites, and back. WOFF2 uses
+  the glyf transform, so fonts come out about a third of their size; every table is kept.
 
 ## [0.14.1] - 2026-12-10
 

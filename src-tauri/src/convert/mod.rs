@@ -11,6 +11,7 @@
 // - tools:  background removal, transforms, square pad, target-size compress, animated GIF
 // - transcribe: the speech in a recording or video as subtitles or a transcript
 // - subtitles: subtitle files from one format to another (SRT, VTT, ASS, LRC, SBV)
+// - fonts:  TTF/OTF, WOFF and WOFF2
 // - compress: the Option/Alt ring's levels (Light to Extreme) for photos, PDFs, video, audio
 // - edit:   the Photo Editor's open / save (src/editor)
 // - archive: the Files room: ZIP, 7Z, TAR archives, extracting and converting them
@@ -25,6 +26,7 @@ pub mod compress;
 pub mod edit;
 mod encode;
 mod faces;
+mod fonts;
 mod input;
 mod media;
 mod memory;
@@ -314,6 +316,9 @@ fn convert(
     }
     if compress::Level::from_format(format).is_some() {
         return compress::compress_file(input, format, out_dir, on_page);
+    }
+    if fonts::is_font_target(format) {
+        return fonts::convert_font(input, format, out_dir);
     }
     if is_media_target(format) {
         return convert_media(input, format, out_dir);
