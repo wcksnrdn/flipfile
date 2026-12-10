@@ -115,23 +115,28 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let quality_menu = Submenu::with_items(app, "Quality", true, &quality_refs)?;
     let quit = MenuItem::with_id(app, "quit", "Quit flipfile", true, Some("CmdOrCtrl+Q"))?;
     let check_update = MenuItem::with_id(app, "check-update", "Check for Updates…", true, None::<&str>)?;
+    let separators = [
+        PredefinedMenuItem::separator(app)?,
+        PredefinedMenuItem::separator(app)?,
+        PredefinedMenuItem::separator(app)?,
+    ];
 
-    Menu::with_items(
-        app,
-        &[
-            &toggle,
-            &workshop,
-            &check_update,
-            &PredefinedMenuItem::separator(app)?,
-            &recent_menu,
-            &undo,
-            &PredefinedMenuItem::separator(app)?,
-            &resize_menu,
-            &quality_menu,
-            &PredefinedMenuItem::separator(app)?,
-            &quit,
-        ],
-    )
+    let mut items: Vec<&dyn IsMenuItem<Wry>> = vec![&toggle, &workshop];
+    // The Microsoft Store install is updated by the Store, never by the app
+    if !crate::platform::store::is_store_install() {
+        items.push(&check_update);
+    }
+    items.extend([
+        &separators[0] as &dyn IsMenuItem<Wry>,
+        &recent_menu,
+        &undo,
+        &separators[1],
+        &resize_menu,
+        &quality_menu,
+        &separators[2],
+        &quit,
+    ]);
+    Menu::with_items(app, &items)
 }
 
 /// Rebuilds the menu after the history changed.

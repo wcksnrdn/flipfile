@@ -1,3 +1,4 @@
+import { invoke } from "@tauri-apps/api/core";
 import { check, type Update } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
 
@@ -9,6 +10,11 @@ export type UpdateState =
   | { status: "ready" }
   | { status: "up-to-date" }
   | { status: "error"; message: string };
+
+/** The Microsoft Store install is updated by the Store, never by the app itself */
+export function isStoreInstall(): Promise<boolean> {
+  return invoke<boolean>("store_install").catch(() => false);
+}
 
 export async function checkForUpdate(): Promise<Update | null> {
   try {

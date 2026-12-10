@@ -155,6 +155,8 @@ windows = { version = "0.62", features = [
   "Media_MediaProperties", "Media_Transcoding", "Storage", "Storage_Search",
   # Loading the bundled DirectML for AI upscaling (src/platform/onnx.rs)
   "Win32_System_LibraryLoader",
+  # Whether this is the Microsoft Store (MSIX) install (src/platform/store.rs)
+  "Win32_Storage_Packaging_Appx",
 ] }
 # AI upscaling on the GPU (src/platform/onnx.rs)
 ort = { version = "=2.0.0-rc.15", default-features = false, features = ["directml"] }
