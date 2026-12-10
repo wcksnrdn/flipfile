@@ -41,6 +41,12 @@ pub enum Level {
 
 pub const LEVELS: [Level; 4] = [Level::Light, Level::Balanced, Level::Strong, Level::Extreme];
 
+/// An animated GIF stored as only what changes between frames, every pixel kept (the
+/// Light level), for animations converted to GIF (src/convert/animated.rs)
+pub(crate) fn optimize_gif(data: &[u8]) -> Result<Vec<u8>, String> {
+    animation::encode_level(data, Level::Light)
+}
+
 impl Level {
     pub fn from_format(format: &str) -> Option<Level> {
         match format {

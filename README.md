@@ -280,6 +280,7 @@ Microsoft Office or LibreOffice are used when installed; otherwise flipfile's ow
 - **20 formats**, read and write: JPG, PNG, WebP, HEIC, AVIF, JPEG XL, TIFF, BMP, GIF, ICO, ICNS, TGA, EXR, HDR, QOI, PPM, SVG; read PSD, JPEG 2000 and camera RAW.
 - **Remove BG** *(macOS 14+)*: the subject cut out to a transparent PNG by macOS Vision, offline.
 - **Compress to a target** (1 MB · 500 KB · 200 KB · 100 KB) or **losslessly**, **transform** (rotate, flip, grayscale), **Square 1:1** (white behind JPG/BMP, transparent otherwise), **animated GIF** from several photos, **Slides** from photos, **Clean EXIF** (GPS and camera data removed, losslessly for JPG and PNG).
+- **Animations stay animated**: an animated GIF, WebP or PNG converted to GIF, WEBP or PNG keeps every frame and its timing (an animated GIF as WebP is usually a fraction of its size; PNG becomes APNG).
 - **Colours stay right**: Display P3 photos (iPhone, Mac screenshots) are converted to sRGB so they look the same everywhere.
 
 ### Photo Editor

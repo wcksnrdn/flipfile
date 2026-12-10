@@ -29,6 +29,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
   that opens without a password but forbids printing or copying.
 - **JPEG XL**: `.jxl` photos open on every system and convert to any format; Photo →
   Formats → Pro / 3D → **JXL** writes lossless JPEG XL.
+- **Animations stay animated**: an animated GIF, WebP or PNG converted to GIF, WEBP or PNG
+  keeps every frame and its timing (before, only the first frame was kept). PNG output is
+  APNG.
 - **Fonts** (Files → Fonts): TTF/OTF to WOFF2 or WOFF for websites, and back. WOFF2 uses
   the glyf transform, so fonts come out about a third of their size; every table is kept.
 

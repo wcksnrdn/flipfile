@@ -15,10 +15,12 @@
 // - fonts:  TTF/OTF, WOFF and WOFF2
 // - compress: the Option/Alt ring's levels (Light to Extreme) for photos, PDFs, video, audio
 // - edit:   the Photo Editor's open / save (src/editor)
+// - animated: animated GIF, WebP and PNG kept animated when converted between them
 // - archive: the Files room: ZIP, 7Z, TAR archives, extracting and converting them
 // - output: unique output paths
 // - memory: the memory budget that decides how many files convert at once
 
+mod animated;
 mod archive;
 #[cfg(test)]
 mod bench;
@@ -386,6 +388,9 @@ fn convert(
         return pdf_to_images(input, input, ext, out_dir, options, on_page);
     }
 
+    if animated::keeps_animation(input, ext) {
+        return animated::convert(input, ext, out_dir, options, suffix);
+    }
     let (img, _) = open_oriented(input)?;
     let img = resize(img, options.resize);
     let output = unique_output_path(input, out_dir, suffix, ext);
