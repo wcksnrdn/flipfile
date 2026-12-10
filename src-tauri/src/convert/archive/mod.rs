@@ -186,7 +186,9 @@ fn hidden_folder(dir: &Path, stem: &str) -> PathBuf {
     static NEXT: AtomicUsize = AtomicUsize::new(0);
     loop {
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
-        let candidate = dir.join(format!(".{stem}.flipfile-{}-{n}", std::process::id()));
+        // Names are limited to 255 bytes; the archive's own may already be that long
+        let short: String = stem.chars().take(64).collect();
+        let candidate = dir.join(format!(".{short}.flipfile-{}-{n}", std::process::id()));
         if !candidate.exists() {
             return candidate;
         }

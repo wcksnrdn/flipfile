@@ -396,3 +396,28 @@ fn names_sort_like_finder() {
     names.sort_by(|a, b| write::natural_cmp(a, b));
     assert_eq!(names, vec!["a", "File1.csv", "file1.csv", "file2.csv", "file02.csv", "file10.csv"]);
 }
+
+#[cfg(unix)]
+#[test]
+fn a_dropped_link_packs_what_it_points_to() {
+    let dir = temp_dir("dropped-link");
+    fs::create_dir_all(dir.join("real")).unwrap();
+    fs::write(dir.join("real/inside.txt"), "content").unwrap();
+    std::os::unix::fs::symlink(dir.join("real"), dir.join("shortcut")).unwrap();
+    let packed = drop_on(&[&dir.join("shortcut")], "zip");
+    let out = PathBuf::from(&drop_on(&[Path::new(&packed.outputs[0])], EXTRACT).outputs[0]);
+    assert_eq!(out, dir.join("shortcut_2"));
+    assert_eq!(fs::read_to_string(out.join("inside.txt")).unwrap(), "content");
+}
+
+#[test]
+fn very_long_names_still_extract() {
+    let dir = temp_dir("long-name");
+    let long = format!("{}.txt", "x".repeat(240));
+    fs::write(dir.join(&long), "long").unwrap();
+    let packed = drop_on(&[&dir.join(&long)], "zip");
+    fs::remove_file(dir.join(&long)).unwrap();
+    let out = drop_on(&[Path::new(&packed.outputs[0])], EXTRACT);
+    assert!(out.errors.is_empty(), "{:?}", out.errors);
+    assert_eq!(fs::read_to_string(dir.join(&long)).unwrap(), "long");
+}

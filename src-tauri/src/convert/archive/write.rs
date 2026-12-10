@@ -90,7 +90,13 @@ pub(crate) fn collect(roots: &[PathBuf]) -> Result<Vec<Item>, String> {
             };
             n += 1;
         }
-        walk(root, name, &mut items)?;
+        // A link dropped on its own stands for what it points to
+        let root = if root.symlink_metadata().is_ok_and(|m| m.file_type().is_symlink()) {
+            fs::canonicalize(root).unwrap_or_else(|_| root.clone())
+        } else {
+            root.clone()
+        };
+        walk(&root, name, &mut items)?;
     }
     Ok(items)
 }
