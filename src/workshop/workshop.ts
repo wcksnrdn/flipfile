@@ -96,6 +96,7 @@ export const CATALOG: CatalogEntry[] = [
   { id: "exr", label: "EXR", sub: "32f HDR", title: "OpenEXR 32-bit HDR", category: "photo" },
   { id: "hdr", label: "HDR", sub: "RGBE", title: "Radiance HDR", category: "photo" },
   { id: "qoi", label: "QOI", sub: "fast", title: "Quite OK Image (QOI)", category: "photo" },
+  { id: "jxl", label: "JXL", sub: "lossless", title: "JPEG XL, lossless (.jxl)", category: "photo" },
   { id: "ppm", label: "PPM", sub: "netpbm", title: "Netpbm PPM", category: "photo" },
   { id: "jpeg", label: "JPEG", title: "JPEG (.jpeg ext)", category: "photo" },
 
@@ -246,7 +247,7 @@ export const DEFAULT_ROOM_SLOTS: Record<RingId, string[]> = {
   custom: ["png", "jpg", "webp", "nobg", "pdf", "docx", "xlsx", "mp4"],
   photo: ["jpg", "png", "webp", "heic", "pdf", PHOTO_EDITOR, "photo-formats-nav", "photo-tools-nav"],
   "photo-formats": ["avif", "tiff", "gif", "bmp", "ico", "icns", "photo-pro-nav"],
-  "photo-pro": ["jpeg", "tga", "exr", "hdr", "qoi", "ppm", "svg"],
+  "photo-pro": ["jpeg", "tga", "exr", "hdr", "qoi", "jxl", "ppm", "svg"],
   "photo-tools": ["photo-compress-nav", "nobg", "photo-upscale-nav", "colorize", "photo-transform-nav", "square", "gif-anim", "clean"],
   "photo-compress": ["cmp-auto", "cmp-1m", "cmp-500k", "cmp-200k", "cmp-100k", "cmp-lossless"],
   "photo-upscale": ["up-2x", "up-4x", "up-text-2x", "up-text-4x", "up-plain-2x", "up-plain-4x"],

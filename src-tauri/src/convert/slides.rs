@@ -54,7 +54,7 @@ fn engine_note(engine: apps::Engine) -> &'static str {
     }
 }
 
-const IMAGE_TARGETS: &[&str] = &["jpg", "jpeg", "png", "webp", "heic", "bmp", "tiff", "gif", "ico", "icns", "avif", "tga", "qoi", "exr", "hdr", "ppm", "svg"];
+const IMAGE_TARGETS: &[&str] = &["jpg", "jpeg", "png", "webp", "heic", "bmp", "tiff", "gif", "ico", "icns", "avif", "tga", "qoi", "jxl", "exr", "hdr", "ppm", "svg"];
 
 /// A presentation -> PDF, images (one per slide), a Word handout or an outline
 pub(super) fn from_slides(

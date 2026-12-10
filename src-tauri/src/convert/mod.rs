@@ -377,7 +377,7 @@ fn convert(
     let (ext, suffix) = match format {
         SAME_FORMAT => (same_format_ext(input)?, suffix),
         "jpg" | "jpeg" | "png" | "webp" | "heic" | "bmp" | "pdf" | "tiff" | "gif" | "ico" | "icns" | "avif"
-        | "tga" | "qoi" | "exr" | "hdr" | "ppm" | "svg" => (format.to_string(), "converted"),
+        | "tga" | "qoi" | "jxl" | "exr" | "hdr" | "ppm" | "svg" => (format.to_string(), "converted"),
         _ => return Err("This format is not supported yet".into()),
     };
     let ext = ext.as_str();

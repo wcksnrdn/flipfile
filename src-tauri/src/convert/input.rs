@@ -15,6 +15,7 @@ pub(super) fn file_name(path: &Path) -> &str {
 /// Decodes an image and applies its EXIF orientation, so phone photos are not
 /// saved sideways once the orientation tag is gone.
 pub(super) fn open_oriented(path: &Path) -> Result<(DynamicImage, Orientation), String> {
+    register_codecs();
     let not_image = || format!("\"{}\" is not a supported image", file_name(path));
 
     // HEIC (iPhone photos) and AVIF are decoded by the OS, already upright.
@@ -119,6 +120,20 @@ fn transform_in_place<V: Copy + Default>(transform: impl Fn(&[V], &mut [V]) -> b
     }
 }
 
+/// Teaches the `image` crate formats it doesn't read itself: JPEG XL (jxl-oxide). Once
+/// per run; every `ImageReader` then recognises them.
+pub(super) fn register_codecs() {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| {
+        jxl_oxide::integration::register_image_decoding_hook();
+    });
+}
+
+/// JPEG XL: a bare codestream or the ISO BMFF container
+pub(super) fn is_jxl(head: &[u8]) -> bool {
+    head.starts_with(&[0xFF, 0x0A]) || head.starts_with(b"\0\0\0\x0CJXL \r\n\x87\n")
+}
+
 pub(super) fn header(path: &Path) -> [u8; 12] {
     let mut header = [0u8; 12];
     let _ = File::open(path).and_then(|mut f| std::io::Read::read(&mut f, &mut header));
@@ -165,6 +180,9 @@ pub(super) fn same_format_ext(input: &Path) -> Result<String, String> {
             return Ok("avif".into());
         }
         return Ok(if cfg!(target_os = "macos") { "heic" } else { "jpg" }.into());
+    }
+    if is_jxl(&head) {
+        return Ok("jxl".into());
     }
     let own = input.extension().and_then(|e| e.to_str()).map(str::to_lowercase);
     let format = ImageReader::open(input)

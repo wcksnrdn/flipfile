@@ -252,6 +252,24 @@ pub(super) fn encode_png_oxipng_bytes(img: &DynamicImage) -> Result<Vec<u8>, Str
     raw.create_optimized_png(&opts).map_err(save_err)
 }
 
+/// Lossless JPEG XL (zune-jpegxl): the exact pixels, usually well under PNG's size for
+/// photos
+pub(super) fn encode_jxl(img: &DynamicImage) -> Result<Vec<u8>, String> {
+    use zune_core::{bit_depth::BitDepth, colorspace::ColorSpace, options::EncoderOptions};
+    let pixels = keep_gray(img);
+    let (space, data): (ColorSpace, &[u8]) = match &*pixels {
+        DynamicImage::ImageLuma8(p) => (ColorSpace::Luma, p.as_raw()),
+        DynamicImage::ImageLumaA8(p) => (ColorSpace::LumaA, p.as_raw()),
+        DynamicImage::ImageRgb8(p) => (ColorSpace::RGB, p.as_raw()),
+        DynamicImage::ImageRgba8(p) => (ColorSpace::RGBA, p.as_raw()),
+        _ => unreachable!("keep_gray returns 8-bit gray or RGB(A)"),
+    };
+    let options = EncoderOptions::new(img.width() as usize, img.height() as usize, space, BitDepth::Eight);
+    let mut out = Vec::new();
+    zune_jpegxl::JxlSimpleEncoder::new(data, options).encode(&mut out).map_err(|e| save_err(format!("{e:?}")))?;
+    Ok(out)
+}
+
 /// Multi-resolution Windows `.ico` file containing standard icon sizes up to 256×256.
 pub(super) fn write_ico_multisize(img: &DynamicImage, output: &Path) -> Result<(), String> {
     let base = square_icon(img);
@@ -448,6 +466,7 @@ fn encode_file(img: &DynamicImage, ext: &str, output: &Path, quality: u8) -> Res
         "icns" => write_icns(img, output),
         "tga" => keep_gray(img).save_with_format(output, ImageFormat::Tga).map_err(save_err),
         "qoi" => drop_opaque_alpha(img).save_with_format(output, ImageFormat::Qoi).map_err(save_err),
+        "jxl" => fs::write(output, encode_jxl(img)?).map_err(save_err),
         "exr" => DynamicImage::ImageRgba32F(img.to_rgba32f())
             .save_with_format(output, ImageFormat::OpenExr)
             .map_err(save_err),

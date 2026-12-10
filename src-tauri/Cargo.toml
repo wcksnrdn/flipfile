@@ -55,6 +55,11 @@ encoding_rs = "0.8"
 # Fonts: WOFF and WOFF2 read in pure Rust (src/convert/fonts.rs); WOFF2 is written with
 # brotli, already part of the build
 wuff = "0.2"
+# JPEG XL photos as input, on every system (src/convert/input.rs), pure Rust
+jxl-oxide = { version = "0.12", default-features = false, features = ["image", "rayon"] }
+# JPEG XL output, lossless (src/convert/encode.rs), pure Rust
+zune-jpegxl = "0.5"
+zune-core = "0.5"
 brotli = "9"
 roxmltree = "0.21.1"
 typst-layout = "0.15"

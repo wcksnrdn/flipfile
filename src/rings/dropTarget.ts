@@ -121,6 +121,7 @@ const PHOTO_PRO = alignedSubRing(
     { id: "exr", label: "EXR", sub: "32f HDR" },
     { id: "hdr", label: "HDR", sub: "RGBE" },
     { id: "qoi", label: "QOI", sub: "fast" },
+    { id: "jxl", label: "JXL", sub: "lossless" },
     { id: "ppm", label: "PPM", sub: "netpbm" },
     { id: "svg", label: "SVG", sub: "embed" },
     { id: "back", label: "Back", sub: "‹", nav: "photo-formats" },

@@ -186,7 +186,7 @@ MIT-licensed, built in public by GitHub Actions, with checksums and signed build
 | 📄 | [**Office**](#office-word-excel-powerpoint) | Word ⇄ PDF, Excel → PDF, PowerPoint ⇄ PDF/Word/images, anything → slides | macOS · Windows · Linux |
 | 🔤 | [**WORD OCR**](#office-word-excel-powerpoint) | Scans and photos of documents → editable Word | macOS · Windows |
 | 🎨 | [**Photo Editor**](#photo-editor) | Adjust, looks, crop, rotate, flip and resize a photo beside the circle, saved in full resolution | macOS · Windows · Linux |
-| 🖼️ | [**Photos**](#photos) | 19 image formats incl. HEIC, AVIF, EXR, RAW; remove background, transform, square, GIF, ICO/ICNS | macOS · Windows · Linux |
+| 🖼️ | [**Photos**](#photos) | 20 image formats incl. HEIC, AVIF, JPEG XL, EXR, RAW; remove background, transform, square, GIF, ICO/ICNS | macOS · Windows · Linux |
 | 🎬 | [**Video & audio**](#video--audio) | MP4, MOV, WEBM, MKV, AVI, FLV, GIF clips; mute, extract audio, 1080p/720p; 11 audio formats | macOS · Windows · Linux *(some need `ffmpeg`)* |
 | 🧩 | [**Ring Workshop**](#make-it-yours) | Rearrange the rings, build your own, switch workspace profiles | macOS · Windows · Linux |
 
@@ -277,7 +277,7 @@ Microsoft Office or LibreOffice are used when installed; otherwise flipfile's ow
 
 ### Photos
 
-- **19 formats**, read and write: JPG, PNG, WebP, HEIC, AVIF, TIFF, BMP, GIF, ICO, ICNS, TGA, EXR, HDR, QOI, PPM, SVG; read PSD, JPEG 2000 and camera RAW.
+- **20 formats**, read and write: JPG, PNG, WebP, HEIC, AVIF, JPEG XL, TIFF, BMP, GIF, ICO, ICNS, TGA, EXR, HDR, QOI, PPM, SVG; read PSD, JPEG 2000 and camera RAW.
 - **Remove BG** *(macOS 14+)*: the subject cut out to a transparent PNG by macOS Vision, offline.
 - **Compress to a target** (1 MB · 500 KB · 200 KB · 100 KB) or **losslessly**, **transform** (rotate, flip, grayscale), **Square 1:1** (white behind JPG/BMP, transparent otherwise), **animated GIF** from several photos, **Slides** from photos, **Clean EXIF** (GPS and camera data removed, losslessly for JPG and PNG).
 - **Colours stay right**: Display P3 photos (iPhone, Mac screenshots) are converted to sRGB so they look the same everywhere.
@@ -391,7 +391,7 @@ Hold <kbd>⌥ Option</kbd> / <kbd>Alt</kbd> while dragging for the **compress le
 | **Lobby** | **Photo** · **Office** · **Video** · **Music** · **Files** · **AI ✦** *(summary, macOS)* |
 | **Photo** | JPG · PNG · WEBP · HEIC · PDF · **Edit** *(Photo Editor)* · **Formats •••** · **Tools ✦** · Back ‹ |
 | **Photo → Formats** | AVIF · TIFF · GIF · BMP · ICO *(multi)* · ICNS *(macOS)* · **Pro / 3D •••** · Back ‹ |
-| **Photo → Formats → Pro / 3D** | JPEG · TGA *(game)* · EXR *(32f HDR)* · HDR *(RGBE)* · QOI *(fast)* · PPM *(netpbm)* · SVG *(embed)* · Back ‹ |
+| **Photo → Formats → Pro / 3D** | JPEG · TGA *(game)* · EXR *(32f HDR)* · HDR *(RGBE)* · QOI *(fast)* · JXL *(lossless)* · PPM *(netpbm)* · SVG *(embed)* · Back ‹ |
 | **Photo → Tools** | **Compress** *(target size)* · **Remove BG** *(macOS)* · **Upscale** *(Photo · Text · Plain, 2× / 4×)* · **Colorize** *(B&W)* · **Transform** · **Square 1:1** · **GIF anim** · **Slides** *(pptx)* · **Clean EXIF** · Back ‹ |
 | **Photo → Tools → Compress** | Auto · 1 MB max · 500 KB max · 200 KB max · 100 KB max · Lossless · Back ‹ |
 | **Photo → Tools → Transform** | Rotate 90° › · Rotate ‹ 90° · Rotate 180° · Flip horiz · Flip vert · B&W gray · Back ‹ |
@@ -489,6 +489,7 @@ Over **100 formats, tools and conversions**, all processed on your machine.
 | **OpenEXR** | `.exr` | ✓ | ✓ | 32-bit float HDR |
 | **Radiance HDR** | `.hdr` | ✓ | ✓ | RGBE HDR |
 | **QOI** | `.qoi` | ✓ | ✓ | Fast lossless |
+| **JPEG XL** | `.jxl` | ✓ | ✓ | Read lossy and lossless on every system; written lossless |
 | **Netpbm PPM** | `.ppm` | ✓ | ✓ | Portable Pixmap |
 | **Photoshop PSD** | `.psd` | ✓ *(OS codec)* | — | Flattened image |
 | **JPEG 2000** | `.jp2`, `.j2k` | ✓ *(OS codec)* | — | |

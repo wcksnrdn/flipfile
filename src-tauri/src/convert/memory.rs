@@ -72,6 +72,7 @@ pub(super) fn cost(path: &str, format: &str) -> u64 {
         return 384 * MB;
     }
     let size = std::fs::metadata(path).map(|m| m.len()).unwrap_or(0);
+    super::input::register_codecs();
     let pixels = image::ImageReader::open(path)
         .and_then(|r| r.with_guessed_format())
         .ok()
