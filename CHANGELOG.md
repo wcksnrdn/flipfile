@@ -6,6 +6,25 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Files room** in the lobby, for archives. Drop files or folders on **ZIP**, **7Z** or
+  **TAR.GZ** (and TAR, TAR.XZ, TAR.ZST, TAR.BZ2 under More) and they go into one archive
+  next to them, with their folders, times, permissions and links. ZIP compresses on every
+  core and stores already compressed files (photos, videos) as they are; 7Z and TAR.XZ use
+  LZMA2 on every core.
+- **Extract** opens ZIP, 7Z, TAR and its compressed forms, and single `.gz`, `.xz`, `.zst`,
+  `.bz2` and `.lz` files. RAR, ISO, CAB, XAR, CPIO and DEB are opened with the archiver the
+  system already has. An archive holding one file or folder gives back that file or folder.
+  Nothing is written outside the destination, links pointing outside it are dropped, an
+  archive that would fill the disk is stopped, and a failed extraction leaves nothing behind.
+- **Archive conversion**: an archive dropped on another archive format is converted with the
+  same contents (`photos.rar` → `photos.zip`).
+- **Subtitle conversion**: an SRT, VTT, ASS/SSA, LRC or SBV file dropped on Transcribe or
+  Video → Tools → Subtitles is converted to the format picked instead of being transcribed.
+  Line breaks and italics are kept; UTF-16 and old Windows encodings are read.
+- **Transcribe** writes **LRC** synced lyrics and styled **ASS** subtitles too.
+
 ## [0.14.1] - 2026-12-10
 
 ### Added

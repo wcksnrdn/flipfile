@@ -178,7 +178,8 @@ MIT-licensed, built in public by GitHub Actions, with checksums and signed build
 | | Feature | What it does | Runs on |
 |---|---|---|---|
 | 🗜️ | [**Compress levels**](#compress-levels) | Photos, PDFs, Word/Excel/PowerPoint, OpenDocument, EPUB, GIFs, videos and recordings, four levels, size shown before the drop | macOS · Windows *(Linux: tray presets)* |
-| 🎙️ | [**Transcribe**](#transcribe) | Recordings and videos → SRT/VTT subtitles or TXT, Word, Markdown transcripts, 99 languages | macOS · Windows · Linux |
+| 🎙️ | [**Transcribe**](#transcribe) | Recordings and videos → SRT/VTT/ASS subtitles, LRC synced lyrics or TXT, Word, Markdown transcripts, 99 languages; subtitle files converted between formats | macOS · Windows · Linux |
+| 🗂️ | [**Archives**](#archives) | Files and folders → ZIP, 7Z, TAR.GZ, TAR.XZ, TAR.ZST, TAR.BZ2; extract ZIP, 7Z, RAR, TAR, GZ, ISO and more; convert one archive format to another | macOS · Windows · Linux |
 | 🔍 | [**AI Upscale**](#ai-upscale) | Photos 2× or 4× with real texture and faces in HD, their own colours; documents and screenshots with crisp retyped text; black-and-white photos coloured | macOS · Windows · Linux |
 | ✦ | [**AI Summary**](#ai-summary) | Any document or recording explained: headline, key points, figures, to-dos; ask it questions | macOS 26 with Apple Intelligence |
 | 📄 | [**Office**](#office-word-excel-powerpoint) | Word ⇄ PDF, Excel → PDF, PowerPoint ⇄ PDF/Word/images, anything → slides | macOS · Windows · Linux |
@@ -214,7 +215,9 @@ Hold <kbd>⌥ Option</kbd> (macOS) or <kbd>Alt</kbd> (Windows) while dragging. T
 
 Drop a lecture, a meeting, a WhatsApp voice note or a video on **Music → Transcribe** (or **Video → Tools → Subtitles**) and flipfile writes down what is said, in the language it was said in.
 
-- **Subtitles**: **SRT** or **VTT**, named after the video (`lecture.mp4` → `lecture.srt`) so players pick them up straight away. A cue per sentence, long ones cut after a comma, never more than two lines and seven seconds.
+- **Subtitles**: **SRT**, **VTT** or **ASS**, named after the video (`lecture.mp4` → `lecture.srt`) so players pick them up straight away. A cue per sentence, long ones cut after a comma, never more than two lines and seven seconds.
+- **Synced lyrics**: **LRC** for music players, a line per sentence (`song.mp3` → `song.lrc`).
+- **Subtitle files too**: drop an `.srt`, `.vtt`, `.ass`, `.ssa`, `.lrc` or YouTube `.sbv` file on the same ring and it is converted instead of transcribed, keeping line breaks and italics. UTF-8, UTF-16 and old Windows encodings are read.
 - **Transcripts**: **TXT**, **Word** or **Markdown**, in short paragraphs with a timestamp that points within about a third of a second of each paragraph's first word (`meeting_transcript.docx`).
 - **Only the speech**: silence, music and noise are cut out first (Silero VAD), so a quiet minute or a song never turns into made-up sentences.
 - **Any recording**: MP3, M4A, WAV, FLAC, OGG and Opus voice notes, AIFF, CAF, and the sound of MP4, MOV, MKV and WebM, read by flipfile itself; other formats through the system or `ffmpeg`. Up to 5 hours.
@@ -297,6 +300,15 @@ The preview is computed with the same arithmetic as the saved photo, so what you
 - **Audio**: MP3, WAV, M4A (AAC), FLAC, OGG, AIFF, OPUS, AAC, CAF, ALAC, WMA; drop a video on any audio format to pull out its soundtrack.
 - **Built in where the system allows**: `ffmpeg` is used when present (every format and tool). Without it, macOS converts WAV, M4A, AAC, ALAC, FLAC, AIFF, CAF, MP4 and MOV and does Mute, 1080p, 720p and Compress by itself; Windows does MP4, Mute, 1080p, 720p and Compress. Other audio conversions on Windows, and video and audio on Linux, need `ffmpeg`.
 
+### Archives
+
+Drop files or whole folders on **Files** in the lobby.
+
+- **Pack**: **ZIP**, **7Z**, **TAR.GZ**, and under **More** TAR, TAR.XZ, TAR.ZST and TAR.BZ2. Everything dropped goes into one archive next to it: `Photos.zip` for a folder, `report.zip` for a file, `Archive.zip` for several. Folders keep their structure, modification times, permissions and links; `.DS_Store` and `Thumbs.db` are left out. ZIP compresses every file on its own core and stores photos, videos and other already compressed files as they are; 7Z uses LZMA2 on every core.
+- **Extract**: ZIP (including Deflate64, BZip2, LZMA, XZ, Zstandard), 7Z, TAR, TAR.GZ, TAR.XZ, TAR.ZST, TAR.BZ2, TAR.LZ and single `.gz`, `.xz`, `.zst`, `.bz2` files, read by flipfile itself. RAR, ISO, CAB, XAR, CPIO and DEB are opened with the archiver the system already has (macOS, and Windows 11 for RAR). An archive that holds one file or folder gives you that file or folder; otherwise a folder named after the archive.
+- **Convert**: drop an archive on another archive format and it is converted with the same contents (`photos.rar` → `photos.zip`).
+- **Safe with any download**: nothing is written outside the destination folder (no "zip slip"), links pointing outside it are dropped, an archive that would fill the disk is stopped, and nothing half-extracted is left behind if it fails. Password-protected archives are reported as such.
+
 ### Make it yours
 
 - **Ring Workshop** (<kbd>⌘ ,</kbd> / <kbd>Ctrl ,</kbd>): reorder every ring, or switch to a **Direct Ring** of 3–10 slots that opens right away. Built-in profiles (*Designer & Web*, *Developer & Data*, *Office & Docs*, *Creator & Media*) and your own.
@@ -359,7 +371,7 @@ Details in [SECURITY.md](SECURITY.md#verify-your-download).
 
 ## How to use
 
-1. **Drag** files onto the glass circle. The **lobby** opens around it: **Photo · Office · Video · Music** (and **AI ✦** on Macs with Apple Intelligence).
+1. **Drag** files onto the glass circle. The **lobby** opens around it: **Photo · Office · Video · Music · Files** (and **AI ✦** on Macs with Apple Intelligence).
 2. **Point** toward a room to enter it, then toward a format or tool. Each **Back ‹** slice sits right where you came in, so going back is one small move.
 3. **Let go.** The result appears next to the original. Click the circle to show it.
 
@@ -370,7 +382,7 @@ Hold <kbd>⌥ Option</kbd> / <kbd>Alt</kbd> while dragging for the **compress le
 
 | Ring | Slices |
 |---|---|
-| **Lobby** | **Photo** · **Office** · **Video** · **Music** · **AI ✦** *(summary, macOS)* |
+| **Lobby** | **Photo** · **Office** · **Video** · **Music** · **Files** · **AI ✦** *(summary, macOS)* |
 | **Photo** | JPG · PNG · WEBP · HEIC · PDF · **Edit** *(Photo Editor)* · **Formats •••** · **Tools ✦** · Back ‹ |
 | **Photo → Formats** | AVIF · TIFF · GIF · BMP · ICO *(multi)* · ICNS *(macOS)* · **Pro / 3D •••** · Back ‹ |
 | **Photo → Formats → Pro / 3D** | JPEG · TGA *(game)* · EXR *(32f HDR)* · HDR *(RGBE)* · QOI *(fast)* · PPM *(netpbm)* · SVG *(embed)* · Back ‹ |
@@ -384,7 +396,9 @@ Hold <kbd>⌥ Option</kbd> / <kbd>Alt</kbd> while dragging for the **compress le
 | **Video → Tools** | **Compress** · **Mute** · **Audio** *(extract)* · **1080p** · **720p** · FLV · **Subtitles ✦** · Back ‹ |
 | **Music** | MP3 · WAV · M4A *(AAC)* · FLAC · OGG · **More •••** · **Transcribe ✦** · Back ‹ |
 | **Music → More** | AIFF · OPUS · AAC · CAF · ALAC *(lossless)* · WMA · Back ‹ |
-| **Transcribe** / **Subtitles** | SRT *(subtitles)* · VTT *(web subs)* · TXT *(transcript)* · WORD *(transcript)* · MD *(notes)* · Back ‹ |
+| **Transcribe** / **Subtitles** | SRT *(subtitles)* · VTT *(web subs)* · LRC *(lyrics)* · ASS *(styled)* · TXT *(transcript)* · WORD *(transcript)* · MD *(notes)* · Back ‹ |
+| **Files** | ZIP · 7Z *(smallest)* · TAR.GZ · **Extract** *(unzip)* · **More •••** · Back ‹ |
+| **Files → More** | TAR *(plain)* · TAR.XZ *(small)* · TAR.ZST *(fast)* · TAR.BZ2 · Back ‹ |
 | **⌥ / Alt ring** | **Light** · **Balanced** · **Strong** · **Extreme** · 50% · 1080p · 720p · Original |
 
 The ring only switches when you *enter* a slice, so it never flips back and forth while you hold still.
@@ -532,9 +546,24 @@ Over **100 formats, tools and conversions**, all processed on your machine.
 | **GIF clip** | ✓ | ✓ | 12 fps, Lanczos-scaled |
 | **Compress** (levels or Video → Tools), **Mute**, **Audio extract**, **1080p**, **720p** | ✓ | ✓ | Mute and Compress built in on macOS and Windows |
 | **MP3**, **WAV**, **M4A (AAC)**, **FLAC**, **OGG**, **AIFF**, **OPUS**, **AAC**, **CAF**, **ALAC**, **WMA** | ✓ | ✓ | Drop a video to extract its soundtrack |
-| **Subtitles / transcripts** | recordings & videos | SRT · VTT · TXT · DOCX · MD | Whisper `small`, 99 languages |
+| **Subtitles / transcripts** | recordings & videos | SRT · VTT · ASS · LRC · SBV · TXT · DOCX · MD | Whisper `small`, 99 languages |
+| **Subtitle files** | SRT · VTT · ASS/SSA · LRC · SBV | SRT · VTT · ASS · LRC · SBV · TXT · DOCX · MD | Converted, not transcribed |
 
 *`ffmpeg` is used when installed (every format and tool). Without it: macOS handles WAV, M4A, AAC, ALAC, FLAC, AIFF, CAF, MP4, MOV, Mute, 1080p, 720p and Compress; Windows handles MP4, Mute, 1080p, 720p and Compress; Linux needs `ffmpeg` for video and audio. Subtitles and transcripts read the sound themselves on every system.*
+
+</details>
+
+<details>
+<summary><b>🗂️ Archives</b></summary>
+
+| Format | Extensions | Read | Write | Notes |
+|---|---|:---:|:---:|---|
+| **ZIP** | `.zip`, `.zipx` | ✓ | ✓ | Deflate on every core; reads Deflate64, BZip2, LZMA, XZ, Zstandard, PPMd |
+| **7-Zip** | `.7z` | ✓ | ✓ | LZMA2, solid, on every core; reads LZMA, BZip2, Deflate, PPMd, Zstandard |
+| **TAR** | `.tar` | ✓ | ✓ | GNU and POSIX, long names, links |
+| **TAR.GZ / .XZ / .ZST / .BZ2 / .LZ** | `.tar.gz`, `.tgz`, `.tar.xz`, `.txz`, `.tar.zst`, `.tar.bz2`, `.tar.lz` | ✓ | ✓ *(not LZ)* | XZ and Zstandard on every core |
+| **Single compressed files** | `.gz`, `.xz`, `.zst`, `.bz2`, `.lz` | ✓ | — | `server.log.gz` → `server.log` |
+| **RAR, ISO, CAB, XAR, CPIO, DEB, .Z** | `.rar`, `.iso`, `.cab`, … | ✓ | — | Through the system's own archiver (bsdtar); RAR on macOS and Windows 11 |
 
 </details>
 
@@ -558,6 +587,9 @@ flipfile **never overwrites** a file. If a name is taken, `_2`, `_3`, … is app
 | Video → GIF / Mute / 1080p | `clip_animated.gif` · `clip_muted.mp4` · `clip_1080p.mp4` |
 | Transcribe → SRT / VTT / TXT / Word / MD | `clip.srt` · `clip.vtt` · `clip_transcript.txt` · `clip_transcript.docx` · `clip_transcript.md` |
 | AI Summary | `report_summary.md` |
+| Files → ZIP / 7Z / TAR.GZ | `Photos.zip` (a folder) · `report.zip` (a file) · `Archive.zip` (several) |
+| Extract | the file or folder the archive holds, or a folder named after the archive |
+| Subtitle file → another format | `film.vtt` · `film.ass` · `film.lrc` · `film_transcript.txt` |
 | Pasted clipboard image | `~/Downloads/Clipboard 2026-10-20 at 14.03.12.png` |
 
 </details>

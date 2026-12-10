@@ -10,11 +10,14 @@
 // - text:   the readable text of any document, for AI summaries (src/summary)
 // - tools:  background removal, transforms, square pad, target-size compress, animated GIF
 // - transcribe: the speech in a recording or video as subtitles or a transcript
+// - subtitles: subtitle files from one format to another (SRT, VTT, ASS, LRC, SBV)
 // - compress: the Option/Alt ring's levels (Light to Extreme) for photos, PDFs, video, audio
 // - edit:   the Photo Editor's open / save (src/editor)
+// - archive: the Files room: ZIP, 7Z, TAR archives, extracting and converting them
 // - output: unique output paths
 // - memory: the memory budget that decides how many files convert at once
 
+mod archive;
 #[cfg(test)]
 mod bench;
 mod clean;
@@ -32,6 +35,7 @@ mod slides;
 #[cfg(test)]
 mod stress;
 mod strip;
+mod subtitles;
 pub mod text;
 mod tools;
 pub mod transcribe;
@@ -189,6 +193,9 @@ fn run_batch(
     on_progress: &Channel<Progress>,
 ) -> Result<BatchResult, String> {
     let _names = Reservations::start();
+    if archive::is_archive_target(format) {
+        return archive::run(paths, format, out_dir, on_progress);
+    }
     let all_images = paths.iter().all(|p| {
         let path = Path::new(p);
         word_kind(path).is_none() && sheet_kind(path).is_none() && !is_extra_office_input(path)
@@ -299,6 +306,10 @@ fn convert(
     let input = Path::new(path);
     let name = file_name(input);
     if is_transcribe_target(format) {
+        // A subtitle file dropped on Subtitles/Transcribe is converted, not listened to
+        if subtitles::is_subtitle(input) {
+            return subtitles::convert_subtitles(input, format, out_dir);
+        }
         return transcribe_file(input, format, out_dir, on_page);
     }
     if compress::Level::from_format(format).is_some() {

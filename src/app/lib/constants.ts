@@ -53,4 +53,6 @@ export const CATEGORY_LABELS: Partial<Record<RingId, string>> = {
   "music-more": "More Audio",
   "music-transcribe": "Transcribe",
   "video-transcribe": "Subtitles",
+  files: "Files",
+  "files-more": "More",
 };

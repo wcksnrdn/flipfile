@@ -23,6 +23,8 @@ export type RingId =
   | "music-more"
   | "music-transcribe"
   | "video-transcribe"
+  | "files"
+  | "files-more"
   | "size";
 
 export type Item = {
@@ -68,6 +70,7 @@ const CATEGORY = ring(
     { id: "cat-office", label: "Office", nav: "office" },
     { id: "cat-video", label: "Video", nav: "video" },
     { id: "cat-music", label: "Music", nav: "music" },
+    { id: "cat-files", label: "Files", nav: "files" },
   ],
   -Math.PI / 2 // first category sits straight up
 );
@@ -315,9 +318,12 @@ const MUSIC_MORE = alignedSubRing(
 );
 
 // ─── Music > Transcribe, Video > Tools > Subtitles (speech to text) ─────
+// A subtitle file dropped here is converted instead (src-tauri/src/convert/subtitles.rs)
 const TRANSCRIBE_ITEMS: Item[] = [
   { id: "tr-srt", label: "SRT", sub: "subtitles" },
   { id: "tr-vtt", label: "VTT", sub: "web subs" },
+  { id: "tr-lrc", label: "LRC", sub: "lyrics" },
+  { id: "tr-ass", label: "ASS", sub: "styled" },
   { id: "tr-txt", label: "TXT", sub: "transcript" },
   { id: "tr-docx", label: "WORD", sub: "transcript" },
   { id: "tr-md", label: "MD", sub: "notes" },
@@ -337,6 +343,36 @@ const VIDEO_TRANSCRIBE = alignedSubRing(
   VIDEO_TOOLS,
   "video-transcribe",
   "video-tools"
+);
+
+// ─── Files room: archives (src-tauri/src/convert/archive) ─────────────────
+// Everything dropped goes into one archive; an archive dropped on another format is
+// converted; Extract opens any archive (RAR, ISO and more with the system's archiver)
+const FILES = ring(
+  "files",
+  [
+    { id: "zip", label: "ZIP" },
+    { id: "7z", label: "7Z", sub: "smallest" },
+    { id: "tar-gz", label: "TAR.GZ" },
+    { id: "extract", label: "Extract", sub: "unzip" },
+    { id: "files-more-nav", label: "More", sub: "•••", nav: "files-more" },
+    { id: "back", label: "Back", sub: "‹", nav: "category" },
+  ],
+  -Math.PI / 2
+);
+
+const FILES_MORE = alignedSubRing(
+  "files-more",
+  [
+    { id: "tar", label: "TAR", sub: "plain" },
+    { id: "tar-xz", label: "TAR.XZ", sub: "small" },
+    { id: "tar-zst", label: "TAR.ZST", sub: "fast" },
+    { id: "tar-bz2", label: "TAR.BZ2" },
+    { id: "back", label: "Back", sub: "‹", nav: "files" },
+  ],
+  FILES,
+  "files-more",
+  "files"
 );
 
 // ─── Option/Alt ring: compress levels and size presets ───────────────────
@@ -379,6 +415,8 @@ export const RINGS: Record<RingId, Ring> = {
   "music-more": MUSIC_MORE,
   "music-transcribe": MUSIC_TRANSCRIBE,
   "video-transcribe": VIDEO_TRANSCRIBE,
+  files: FILES,
+  "files-more": FILES_MORE,
   size: SIZE,
 };
 
@@ -427,6 +465,14 @@ const CUSTOM_LABELS: Record<string, string> = {
   "tr-txt": "Transcript",
   "tr-docx": "Transcript (Word)",
   "tr-md": "Transcript (MD)",
+  "tr-lrc": "Lyrics (LRC)",
+  "tr-ass": "Subtitles (ASS)",
+  "tr-sbv": "Subtitles (SBV)",
+  "tar-gz": "TAR.GZ",
+  "tar-xz": "TAR.XZ",
+  "tar-zst": "TAR.ZST",
+  "tar-bz2": "TAR.BZ2",
+  extract: "Extract",
 };
 
 export function labelOf(id: string): string | undefined {

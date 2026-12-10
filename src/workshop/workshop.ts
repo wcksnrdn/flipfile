@@ -17,7 +17,7 @@ export const AI_SUMMARY = "ai-summary";
 export const PHOTO_EDITOR = "photo-edit";
 
 // Whether this computer can write AI summaries: assumed on macOS until the backend says.
-// Without it the lobby keeps its four rooms and other rings show Summary greyed out.
+// Without it the lobby keeps its five rooms and other rings show Summary greyed out.
 let aiSupport = IS_MAC;
 export function setAiSupport(supported: boolean) {
   aiSupport = supported;
@@ -27,7 +27,17 @@ export const hasAiSupport = () => aiSupport;
 export const MIN_RING_SLOTS = 2;
 export const MAX_RING_SLOTS = 10;
 
-export type CatalogCategory = "photo" | "photo-tools" | "compress" | "office" | "data" | "video" | "music" | "speech" | "nav";
+export type CatalogCategory =
+  | "photo"
+  | "photo-tools"
+  | "compress"
+  | "office"
+  | "data"
+  | "video"
+  | "music"
+  | "speech"
+  | "files"
+  | "nav";
 
 export type CatalogEntry = Item & {
   title: string;
@@ -44,6 +54,7 @@ export const CATALOG_CATEGORIES: { id: "all" | CatalogCategory; label: string }[
   { id: "video", label: "Video" },
   { id: "music", label: "Music" },
   { id: "speech", label: "Transcribe" },
+  { id: "files", label: "Archives" },
   { id: "nav", label: "Sub-Rings" },
 ];
 
@@ -62,6 +73,8 @@ export const EDITABLE_RINGS: { id: RingId; label: string; group: string }[] = [
   { id: "music-more", label: "Music More", group: "Music" },
   { id: "music-transcribe", label: "Music Transcribe", group: "Music" },
   { id: "video-transcribe", label: "Video Subtitles", group: "Video" },
+  { id: "files", label: "Files Main", group: "Files" },
+  { id: "files-more", label: "Files More", group: "Files" },
 ];
 
 export const CATALOG: CatalogEntry[] = [
@@ -169,15 +182,29 @@ export const CATALOG: CatalogEntry[] = [
   // ─── Transcribe (speech to text, on this computer) ───────────────────────
   { id: "tr-srt", label: "SRT", sub: "subtitles", title: "Transcribe → Subtitles (.srt)", category: "speech" },
   { id: "tr-vtt", label: "VTT", sub: "web subs", title: "Transcribe → Web Subtitles (.vtt)", category: "speech" },
+  { id: "tr-lrc", label: "LRC", sub: "lyrics", title: "Transcribe → Synced Lyrics (.lrc)", category: "speech" },
+  { id: "tr-ass", label: "ASS", sub: "styled", title: "Transcribe → Styled Subtitles (.ass)", category: "speech" },
+  { id: "tr-sbv", label: "SBV", sub: "YouTube", title: "Transcribe → YouTube Subtitles (.sbv)", category: "speech" },
   { id: "tr-txt", label: "TXT", sub: "transcript", title: "Transcribe → Plain Text (.txt)", category: "speech" },
   { id: "tr-docx", label: "WORD", sub: "transcript", title: "Transcribe → Word Document (.docx)", category: "speech" },
   { id: "tr-md", label: "MD", sub: "notes", title: "Transcribe → Markdown Notes (.md)", category: "speech" },
+
+  // ─── Archives (Files room) ───────────────────────────────────────────────
+  { id: "zip", label: "ZIP", title: "ZIP Archive (files & folders → one .zip)", category: "files" },
+  { id: "7z", label: "7Z", sub: "smallest", title: "7-Zip Archive (.7z, smallest)", category: "files" },
+  { id: "tar-gz", label: "TAR.GZ", title: "Gzipped TAR (.tar.gz)", category: "files" },
+  { id: "tar-xz", label: "TAR.XZ", sub: "small", title: "XZ TAR (.tar.xz)", category: "files" },
+  { id: "tar-zst", label: "TAR.ZST", sub: "fast", title: "Zstandard TAR (.tar.zst)", category: "files" },
+  { id: "tar-bz2", label: "TAR.BZ2", title: "Bzip2 TAR (.tar.bz2)", category: "files" },
+  { id: "tar", label: "TAR", sub: "plain", title: "Plain TAR (.tar)", category: "files" },
+  { id: "extract", label: "Extract", sub: "unzip", title: "Extract Any Archive (ZIP, 7Z, RAR, TAR, ISO…)", category: "files" },
 
   // ─── Room & Sub-Ring Navigation Shortcuts ─────────────────────────────────
   { id: "cat-photo", label: "Photo", nav: "photo", title: "Open Photo Room", category: "nav" },
   { id: "cat-office", label: "Office", nav: "office", title: "Open Office Room", category: "nav" },
   { id: "cat-video", label: "Video", nav: "video", title: "Open Video Room", category: "nav" },
   { id: "cat-music", label: "Music", nav: "music", title: "Open Music Room", category: "nav" },
+  { id: "cat-files", label: "Files", nav: "files", title: "Open Files Room (Archives)", category: "nav" },
   { id: "photo-formats-nav", label: "Formats", sub: "•••", nav: "photo-formats", title: "Open Photo Formats Ring", category: "nav" },
   { id: "photo-pro-nav", label: "Pro / 3D", sub: "•••", nav: "photo-pro", title: "Open Photo Pro / 3D Ring", category: "nav" },
   { id: "photo-tools-nav", label: "Tools", sub: "✦", nav: "photo-tools", title: "Open Photo Tools Ring", category: "nav" },
@@ -190,6 +217,7 @@ export const CATALOG: CatalogEntry[] = [
   { id: "music-more-nav", label: "More", sub: "•••", nav: "music-more", title: "Open More Audio Ring", category: "nav" },
   { id: "music-transcribe-nav", label: "Transcribe", sub: "✦", nav: "music-transcribe", title: "Open Transcribe Ring", category: "nav" },
   { id: "video-transcribe-nav", label: "Subtitles", sub: "✦", nav: "video-transcribe", title: "Open Video Subtitles Ring", category: "nav" },
+  { id: "files-more-nav", label: "More", sub: "•••", nav: "files-more", title: "Open More Archives Ring", category: "nav" },
 ];
 
 const CATALOG_MAP = new Map<string, CatalogEntry>(CATALOG.map((item) => [item.id, item]));
@@ -201,7 +229,9 @@ export function getCatalogItem(id: string): CatalogEntry | undefined {
 // Default slot IDs for each editable ring (excluding the automatic "back" item on sub-rings)
 export const DEFAULT_ROOM_SLOTS: Record<RingId, string[]> = {
   // Summary sits right in the lobby: drop a document on it, no room to enter first
-  category: IS_MAC ? ["cat-photo", "cat-office", "cat-video", "cat-music", AI_SUMMARY] : ["cat-photo", "cat-office", "cat-video", "cat-music"],
+  category: IS_MAC
+    ? ["cat-photo", "cat-office", "cat-video", "cat-music", "cat-files", AI_SUMMARY]
+    : ["cat-photo", "cat-office", "cat-video", "cat-music", "cat-files"],
   custom: ["png", "jpg", "webp", "nobg", "pdf", "docx", "xlsx", "mp4"],
   photo: ["jpg", "png", "webp", "heic", "pdf", PHOTO_EDITOR, "photo-formats-nav", "photo-tools-nav"],
   "photo-formats": ["avif", "tiff", "gif", "bmp", "ico", "icns", "photo-pro-nav"],
@@ -217,8 +247,10 @@ export const DEFAULT_ROOM_SLOTS: Record<RingId, string[]> = {
   "video-tools": ["vid-compress", "vid-mute", "vid-mp3", "vid-1080p", "vid-720p", "flv", "video-transcribe-nav"],
   music: ["mp3", "wav", "m4a", "flac", "ogg", "music-more-nav", "music-transcribe-nav"],
   "music-more": ["aiff", "opus", "aac", "caf", "alac", "wma"],
-  "music-transcribe": ["tr-srt", "tr-vtt", "tr-txt", "tr-docx", "tr-md"],
-  "video-transcribe": ["tr-srt", "tr-vtt", "tr-txt", "tr-docx", "tr-md"],
+  "music-transcribe": ["tr-lrc", "tr-srt", "tr-vtt", "tr-ass", "tr-txt", "tr-docx", "tr-md"],
+  "video-transcribe": ["tr-srt", "tr-vtt", "tr-ass", "tr-lrc", "tr-txt", "tr-docx", "tr-md"],
+  files: ["zip", "7z", "tar-gz", "extract", "files-more-nav"],
+  "files-more": ["tar", "tar-xz", "tar-zst", "tar-bz2"],
   size: [],
 };
 
@@ -244,7 +276,7 @@ const STORAGE_KEY = "flipfile.workspaces.v1";
 export const DEFAULT_WORKSPACES: WorkspaceConfig[] = [
   {
     id: "all-rooms",
-    name: "4 Rooms (Default)",
+    name: "All Rooms (Default)",
     mode: "rooms",
     customSlots: [...DEFAULT_ROOM_SLOTS.custom],
     roomSlots: {},
@@ -399,6 +431,7 @@ export function buildWorkspaceRings(ws: WorkspaceConfig): BuiltWorkspaceRings {
   const office = makeTopRoom("office");
   const video = makeTopRoom("video");
   const music = makeTopRoom("music");
+  const files = makeTopRoom("files");
 
   // Sub-rings align their "Back" segment with the parent segment that opened them
   const makeSub = (id: RingId, parent: Ring, parentId: RingId): Ring => {
@@ -419,6 +452,7 @@ export function buildWorkspaceRings(ws: WorkspaceConfig): BuiltWorkspaceRings {
   const musicMore = makeSub("music-more", music, "music");
   const musicTranscribe = makeSub("music-transcribe", music, "music");
   const videoTranscribe = makeSub("video-transcribe", videoTools, "video-tools");
+  const filesMore = makeSub("files-more", files, "files");
 
   const rings: Record<RingId, Ring> = {
     category,
@@ -439,6 +473,8 @@ export function buildWorkspaceRings(ws: WorkspaceConfig): BuiltWorkspaceRings {
     "music-more": musicMore,
     "music-transcribe": musicTranscribe,
     "video-transcribe": videoTranscribe,
+    files,
+    "files-more": filesMore,
     size: BASE_RINGS.size,
   };
 
