@@ -17,6 +17,7 @@ export type RingId =
   | "office"
   | "office-docs"
   | "office-data"
+  | "office-pdf"
   | "video"
   | "video-tools"
   | "music"
@@ -212,6 +213,7 @@ const OFFICE = ring(
     { id: "csv", label: "CSV" },
     { id: "office-docs-nav", label: "Docs", sub: "•••", nav: "office-docs" },
     { id: "office-data-nav", label: "Data", sub: "•••", nav: "office-data" },
+    { id: "office-pdf-nav", label: "PDF", sub: "tools ✦", nav: "office-pdf" },
     { id: "back", label: "Back", sub: "‹", nav: "category" },
   ],
   -Math.PI / 2
@@ -248,6 +250,21 @@ const OFFICE_DATA = alignedSubRing(
   ],
   OFFICE,
   "office-data",
+  "office"
+);
+
+// ─── Office > PDF Tools (src-tauri/src/convert/pdf_tools.rs) ─────────────
+const OFFICE_PDF = alignedSubRing(
+  "office-pdf",
+  [
+    { id: "pdf-split", label: "Split", sub: "pages" },
+    { id: "pdf-rotate", label: "Rotate", sub: "90° ›" },
+    { id: "pdf-images", label: "Images", sub: "extract" },
+    { id: "pdf-unlock", label: "Unlock", sub: "no limits" },
+    { id: "back", label: "Back", sub: "‹", nav: "office" },
+  ],
+  OFFICE,
+  "office-pdf",
   "office"
 );
 
@@ -426,6 +443,7 @@ export const RINGS: Record<RingId, Ring> = {
   office: OFFICE,
   "office-docs": OFFICE_DOCS,
   "office-data": OFFICE_DATA,
+  "office-pdf": OFFICE_PDF,
   video: VIDEO,
   "video-tools": VIDEO_TOOLS,
   music: MUSIC,
@@ -492,6 +510,10 @@ const CUSTOM_LABELS: Record<string, string> = {
   "tar-bz2": "TAR.BZ2",
   extract: "Extract",
   "font-desktop": "TTF/OTF",
+  "pdf-split": "Split PDF",
+  "pdf-rotate": "Rotate PDF",
+  "pdf-images": "PDF Images",
+  "pdf-unlock": "Unlock PDF",
 };
 
 export function labelOf(id: string): string | undefined {

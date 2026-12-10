@@ -67,6 +67,7 @@ export const EDITABLE_RINGS: { id: RingId; label: string; group: string }[] = [
   { id: "office", label: "Office Main", group: "Office" },
   { id: "office-docs", label: "Office Docs", group: "Office" },
   { id: "office-data", label: "Office Data", group: "Office" },
+  { id: "office-pdf", label: "Office PDF Tools", group: "Office" },
   { id: "video", label: "Video Main", group: "Video" },
   { id: "video-tools", label: "Video Tools", group: "Video" },
   { id: "music", label: "Music Main", group: "Music" },
@@ -141,6 +142,10 @@ export const CATALOG: CatalogEntry[] = [
   { id: "rtf", label: "RTF", sub: "rich text", title: "Rich Text Format (.rtf)", category: "office" },
   { id: "epub", label: "EPUB", sub: "e-book", title: "EPUB E-Book (.epub)", category: "office" },
   { id: "odt", label: "ODT", sub: "open doc", title: "OpenDocument Text (.odt)", category: "office" },
+  { id: "pdf-split", label: "Split", sub: "pages", title: "Split PDF (every page its own PDF)", category: "office" },
+  { id: "pdf-rotate", label: "Rotate", sub: "90° ›", title: "Rotate PDF Pages 90° Clockwise", category: "office" },
+  { id: "pdf-images", label: "Images", sub: "extract", title: "Extract Pictures from a PDF", category: "office" },
+  { id: "pdf-unlock", label: "Unlock", sub: "no limits", title: "Remove PDF Restrictions (print, copy, edit)", category: "office" },
   { id: AI_SUMMARY, label: "AI ✦", sub: "summary", title: "AI Summary (Apple Intelligence, on this Mac)", category: "office", disabled: !IS_MAC },
 
   // ─── Spreadsheets & Developer Data ────────────────────────────────────────
@@ -217,6 +222,7 @@ export const CATALOG: CatalogEntry[] = [
   { id: "photo-transform-nav", label: "Transform", sub: "↻", nav: "photo-transform", title: "Open Photo Transform Ring", category: "nav" },
   { id: "office-docs-nav", label: "Docs", sub: "•••", nav: "office-docs", title: "Open Office Docs Ring", category: "nav" },
   { id: "office-data-nav", label: "Data", sub: "•••", nav: "office-data", title: "Open Office Data Ring", category: "nav" },
+  { id: "office-pdf-nav", label: "PDF", sub: "tools ✦", nav: "office-pdf", title: "Open PDF Tools Ring", category: "nav" },
   { id: "video-tools-nav", label: "Tools", sub: "✦", nav: "video-tools", title: "Open Video Tools Ring", category: "nav" },
   { id: "music-more-nav", label: "More", sub: "•••", nav: "music-more", title: "Open More Audio Ring", category: "nav" },
   { id: "music-transcribe-nav", label: "Transcribe", sub: "✦", nav: "music-transcribe", title: "Open Transcribe Ring", category: "nav" },
@@ -245,9 +251,10 @@ export const DEFAULT_ROOM_SLOTS: Record<RingId, string[]> = {
   "photo-compress": ["cmp-auto", "cmp-1m", "cmp-500k", "cmp-200k", "cmp-100k", "cmp-lossless"],
   "photo-upscale": ["up-2x", "up-4x", "up-text-2x", "up-text-4x", "up-plain-2x", "up-plain-4x"],
   "photo-transform": ["rot-r", "rot-l", "rot-180", "flip-h", "flip-v", "grayscale"],
-  office: ["pdf", "docx", "docx-ocr", "xlsx", "pptx", "csv", "office-docs-nav", "office-data-nav"],
+  office: ["pdf", "docx", "docx-ocr", "xlsx", "pptx", "csv", "office-docs-nav", "office-data-nav", "office-pdf-nav"],
   "office-docs": ["md", "txt", "html", "rtf", "epub", "odt"],
   "office-data": ["json", "tsv", "yaml", "xml", "sql", "md-table"],
+  "office-pdf": ["pdf-split", "pdf-rotate", "pdf-images", "pdf-unlock"],
   video: ["mp4", "mov", "webm", "mkv", "avi", "vid-gif", "video-tools-nav"],
   "video-tools": ["vid-compress", "vid-mute", "vid-mp3", "vid-1080p", "vid-720p", "flv", "video-transcribe-nav"],
   music: ["mp3", "wav", "m4a", "flac", "ogg", "music-more-nav", "music-transcribe-nav"],
@@ -454,6 +461,7 @@ export function buildWorkspaceRings(ws: WorkspaceConfig): BuiltWorkspaceRings {
 
   const officeDocs = makeSub("office-docs", office, "office");
   const officeData = makeSub("office-data", office, "office");
+  const officePdf = makeSub("office-pdf", office, "office");
   const videoTools = makeSub("video-tools", video, "video");
   const musicMore = makeSub("music-more", music, "music");
   const musicTranscribe = makeSub("music-transcribe", music, "music");
@@ -474,6 +482,7 @@ export function buildWorkspaceRings(ws: WorkspaceConfig): BuiltWorkspaceRings {
     office,
     "office-docs": officeDocs,
     "office-data": officeData,
+    "office-pdf": officePdf,
     video,
     "video-tools": videoTools,
     music,

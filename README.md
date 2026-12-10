@@ -269,6 +269,7 @@ No time to read a 40-page report? Drop it on **AI ✦** in the lobby. A glass pa
 - **Merge PDFs**: drop several PDFs (and photos, if you like) on **PDF** and they become one PDF, in the order you dropped them. Pages are copied as they are, so text stays text; photos get pages the size of the documents around them.
 - **WORD OCR**: scans and photos of documents become editable Word, read by your computer's own text recognition, with the scan kept behind the text so stamps and signatures stay.
 - **Documents and data**: Markdown, TXT, HTML, RTF, EPUB, ODT; Excel, CSV, TSV, JSON, YAML, XML, SQL and Markdown tables, in any direction.
+- **PDF tools** (Office → PDF): **Split** every page into its own PDF, **Rotate** all pages a quarter turn (nothing else in the file changes), pull out the **Images** inside (photos come out as the exact JPEG stored in the PDF, a logo on every page once), and **Unlock** a PDF that opens freely but forbids printing or copying. PDFs that need a password to open stay locked. Several PDFs dropped on **PDF** are merged.
 
 Microsoft Office or LibreOffice are used when installed; otherwise flipfile's own engine (built on [Typst](https://typst.app) and PDFium) does it. **Nothing to install either way.** [Engine details ↓](#office-in-detail)
 
@@ -394,9 +395,10 @@ Hold <kbd>⌥ Option</kbd> / <kbd>Alt</kbd> while dragging for the **compress le
 | **Photo → Tools** | **Compress** *(target size)* · **Remove BG** *(macOS)* · **Upscale** *(Photo · Text · Plain, 2× / 4×)* · **Colorize** *(B&W)* · **Transform** · **Square 1:1** · **GIF anim** · **Slides** *(pptx)* · **Clean EXIF** · Back ‹ |
 | **Photo → Tools → Compress** | Auto · 1 MB max · 500 KB max · 200 KB max · 100 KB max · Lossless · Back ‹ |
 | **Photo → Tools → Transform** | Rotate 90° › · Rotate ‹ 90° · Rotate 180° · Flip horiz · Flip vert · B&W gray · Back ‹ |
-| **Office** | PDF · WORD *(docx)* · **WORD OCR** · EXCEL *(xlsx)* · **SLIDES** *(pptx)* · CSV · **Docs •••** · **Data •••** · Back ‹ |
+| **Office** | PDF · WORD *(docx)* · **WORD OCR** · EXCEL *(xlsx)* · **SLIDES** *(pptx)* · CSV · **Docs •••** · **Data •••** · **PDF Tools ✦** · Back ‹ |
 | **Office → Docs** | MD · TXT · HTML · RTF · EPUB · ODT · Back ‹ |
 | **Office → Data** | JSON · TSV · YAML · XML · SQL *(insert)* · MD *(table)* · Back ‹ |
+| **Office → PDF Tools** | Split *(pages)* · Rotate *(90° ›)* · Images *(extract)* · Unlock *(no limits)* · Back ‹ |
 | **Video** | MP4 · MOV · WEBM · MKV · AVI · **GIF** *(clip)* · **Tools ✦** · Back ‹ |
 | **Video → Tools** | **Compress** · **Mute** · **Audio** *(extract)* · **1080p** · **720p** · FLV · **Subtitles ✦** · Back ‹ |
 | **Music** | MP3 · WAV · M4A *(AAC)* · FLAC · OGG · **More •••** · **Transcribe ✦** · Back ‹ |
@@ -596,6 +598,7 @@ flipfile **never overwrites** a file. If a name is taken, `_2`, `_3`, … is app
 | AI Summary | `report_summary.md` |
 | Files → ZIP / 7Z / TAR.GZ | `Photos.zip` (a folder) · `report.zip` (a file) · `Archive.zip` (several) |
 | Extract | the file or folder the archive holds, or a folder named after the archive |
+| PDF → Split / Rotate / Images / Unlock | folder `report_pages/` · `report_rotated.pdf` · folder `report_images/` · `report_unlocked.pdf` |
 | Font → WOFF2 / WOFF / TTF | `Brand.woff2` · `Brand.woff` · `Brand.ttf` (same name, next to it) |
 | Subtitle file → another format | `film.vtt` · `film.ass` · `film.lrc` · `film_transcript.txt` |
 | Pasted clipboard image | `~/Downloads/Clipboard 2026-10-20 at 14.03.12.png` |

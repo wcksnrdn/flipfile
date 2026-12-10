@@ -129,5 +129,6 @@ fn sample_deck(dir: &Path) -> PathBuf {
 mod audio;
 mod documents;
 mod images;
+mod pdf_tools;
 mod pro_3d;
 mod slides;

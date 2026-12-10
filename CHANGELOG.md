@@ -24,6 +24,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
   Video → Tools → Subtitles is converted to the format picked instead of being transcribed.
   Line breaks and italics are kept; UTF-16 and old Windows encodings are read.
 - **Transcribe** writes **LRC** synced lyrics and styled **ASS** subtitles too.
+- **PDF Tools** (Office → PDF): Split every page into its own PDF, Rotate all pages, pull
+  out the Images inside (JPEG photos byte for byte, repeated logos once), and Unlock a PDF
+  that opens without a password but forbids printing or copying.
 - **Fonts** (Files → Fonts): TTF/OTF to WOFF2 or WOFF for websites, and back. WOFF2 uses
   the glyf transform, so fonts come out about a third of their size; every table is kept.
 

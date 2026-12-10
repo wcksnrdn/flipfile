@@ -47,6 +47,7 @@ export const CATEGORY_LABELS: Partial<Record<RingId, string>> = {
   office: "Office",
   "office-docs": "Docs",
   "office-data": "Data",
+  "office-pdf": "PDF Tools",
   video: "Video",
   "video-tools": "Video Tools",
   music: "Music",

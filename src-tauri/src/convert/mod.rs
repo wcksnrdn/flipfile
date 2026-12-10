@@ -4,6 +4,7 @@
 // - input:  inspecting and decoding input files
 // - encode: resizing and writing every image format
 // - pdf:    PDF -> images, images -> one merged PDF
+// - pdf_tools: split, rotate, extract pictures, unlock
 // - word:   Word and Excel -> PDF/images, OCR -> Word
 // - slides: PowerPoint -> PDF/images/Word/outline, anything -> PowerPoint
 // - clean:  lossless metadata removal (with strip)
@@ -33,6 +34,7 @@ mod memory;
 mod office_extra;
 mod output;
 mod pdf;
+mod pdf_tools;
 mod slides;
 #[cfg(test)]
 mod stress;
@@ -319,6 +321,9 @@ fn convert(
     }
     if fonts::is_font_target(format) {
         return fonts::convert_font(input, format, out_dir);
+    }
+    if pdf_tools::is_pdf_tool(format) {
+        return pdf_tools::run_pdf_tool(input, format, out_dir, on_page);
     }
     if is_media_target(format) {
         return convert_media(input, format, out_dir);
