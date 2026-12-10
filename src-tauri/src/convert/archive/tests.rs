@@ -1,7 +1,6 @@
 use super::*;
 use std::fs::File;
 use std::io::{Read, Write};
-use std::process::Command;
 use std::time::{Duration, UNIX_EPOCH};
 
 fn temp_dir(name: &str) -> PathBuf {
@@ -319,6 +318,7 @@ fn archive_names() {
 #[cfg(target_os = "macos")]
 #[test]
 fn other_tools_read_what_flipfile_writes() {
+    use std::process::Command;
     let dir = temp_dir("interop");
     let folder = sample_folder(&dir);
     let zip = PathBuf::from(&drop_on(&[&folder], "zip").outputs[0]);
@@ -342,6 +342,7 @@ fn other_tools_read_what_flipfile_writes() {
 #[cfg(target_os = "macos")]
 #[test]
 fn system_formats_extract() {
+    use std::process::Command;
     let dir = temp_dir("system");
     let src = dir.join("disc");
     fs::create_dir_all(src.join("folder")).unwrap();

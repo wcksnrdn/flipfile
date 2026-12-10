@@ -10,7 +10,7 @@
 // - size: what is written is counted against the free disk space, so a "zip bomb"
 //   stops with an error instead of filling the disk.
 
-use std::fs::{self, File, OpenOptions};
+use std::fs::{self, OpenOptions};
 use std::io::{self, BufWriter, Read, Write};
 use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
@@ -340,7 +340,7 @@ impl Staging {
         self.dir_times.sort_by_key(|(p, _)| std::cmp::Reverse(p.components().count()));
         #[cfg(unix)]
         for (dir, time) in std::mem::take(&mut self.dir_times) {
-            if let Ok(f) = File::open(&dir) {
+            if let Ok(f) = fs::File::open(&dir) {
                 let _ = f.set_modified(time);
             }
         }
