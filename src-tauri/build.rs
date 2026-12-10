@@ -20,6 +20,7 @@ fn main() {
             "read_clipboard",
             "option_key_down",
             "settings_summary",
+            "store_install",
             "set_glass",
             "set_workshop_window",
             "quit_app",

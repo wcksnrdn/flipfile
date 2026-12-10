@@ -12,6 +12,7 @@
     "fetch-pdfium": "node scripts/fetch-pdfium.mjs",
     "fetch-models": "node scripts/fetch-models.mjs",
     "fetch-onnxruntime": "node scripts/fetch-onnxruntime.mjs",
+    "package-msix": "node scripts/package-msix.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "lint:rust": "cd src-tauri && cargo clippy --all-targets -- -D warnings",

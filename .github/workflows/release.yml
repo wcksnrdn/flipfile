@@ -87,6 +87,20 @@ jobs:
           codesign -d --entitlements - --xml "$app" | grep -q disable-library-validation
           test -f "$app/Contents/Resources/pdfium/libpdfium.dylib"
 
+      # The Microsoft Store package, made from the same flipfile.exe as the installers.
+      # Kept off the GitHub Release (it is unsigned until Partner Center signs it):
+      # download it from this run's artifacts and upload it in Partner Center.
+      - name: Package for the Microsoft Store (Windows)
+        if: runner.os == 'Windows'
+        run: node scripts/package-msix.mjs ${{ matrix.target }}
+
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'Windows'
+        with:
+          name: flipfile-msix
+          path: src-tauri/target/${{ matrix.target }}/release/bundle/msix/*.msix
+          if-no-files-found: error
+
       # Proves each installer was built here, from this commit of the public repo.
       # Anyone can check a download with:
       #   gh attestation verify <file> --repo wcksnrdn/flipfile
