@@ -95,6 +95,8 @@ pub fn run() {
             // The notification bubble stays by the circle
             tauri::WindowEvent::Moved(_) if window.label() == "main" => toast::follow(window.app_handle()),
             // "Keep on Top": Windows may have refused it while flipfile was not in front
+            // (only there: elsewhere it would restack the window on every focus)
+            #[cfg(windows)]
             tauri::WindowEvent::Focused(true) => tray::refresh_keep_on_top(window),
             _ => {}
         })

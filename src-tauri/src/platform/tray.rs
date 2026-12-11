@@ -62,6 +62,7 @@ pub fn apply_keep_on_top(app: &AppHandle) {
 /// Asks again for "on top" when one of flipfile's windows comes to the front. Windows can
 /// turn the request down for an app that was started or kept in the background, and Tauri
 /// skips a request that matches what it already set, so it is turned off and on again.
+#[cfg(windows)]
 pub fn refresh_keep_on_top(window: &tauri::Window) {
     if window.label() == crate::toast::LABEL || !keep_on_top(window.app_handle()) {
         return;
