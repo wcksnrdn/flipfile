@@ -38,6 +38,7 @@ mod office_extra;
 mod output;
 mod pdf;
 mod pdf_tools;
+mod searchable;
 mod slides;
 #[cfg(test)]
 mod stress;
@@ -336,6 +337,10 @@ fn convert(
     }
     if fonts::is_font_target(format) {
         return fonts::convert_font(input, format, out_dir);
+    }
+    // Scanned PDFs and photos of documents alike
+    if format == "pdf-ocr" {
+        return searchable::searchable(input, out_dir, on_page);
     }
     if pdf_tools::is_pdf_tool(format) {
         return pdf_tools::run_pdf_tool(input, format, out_dir, on_page);

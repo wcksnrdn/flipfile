@@ -59,6 +59,7 @@ const ACTION_HINTS: { when: (id: string, hand: Hand) => boolean; does: string }[
   { when: startsWith("cmp-"), does: "to compress file size" },
   { when: (id) => startsWith("rot-", "flip-")(id) || id === "grayscale", does: "to transform photo" },
   { when: is("docx-ocr"), does: "to read scanned text into Word" },
+  { when: is("pdf-ocr"), does: "to make scanned text searchable" },
   { when: is(AI_SUMMARY), does: "to explain it with AI" },
   { when: is("vid-compress"), does: "to shrink video file size" },
   { when: is("vid-mute"), does: "to strip audio track" },

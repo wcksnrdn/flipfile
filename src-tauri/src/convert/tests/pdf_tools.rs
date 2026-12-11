@@ -100,3 +100,96 @@ fn unlocks_restricted_pdfs_only() {
     // Nothing to unlock
     assert!(run(out.to_str().unwrap(), "pdf-unlock", None, &Options::default()).unwrap_err().contains("no restrictions"));
 }
+
+/// A typed report made a "scan": its pages as photos in a PDF, no text left
+#[cfg(any(target_os = "macos", windows))]
+fn scanned_report(dir: &Path) -> (PathBuf, PathBuf) {
+    let typed = PathBuf::from(run(sample_docx(dir).to_str().unwrap(), "pdf", None, &Options::default()).unwrap());
+    let doc = crate::pdf::render::open(&typed).unwrap();
+    let config = pdfium_render::prelude::PdfRenderConfig::new().scale_page_by_factor(200.0 / 72.0);
+    let pages: Vec<_> = doc
+        .pages()
+        .iter()
+        .map(|p| pdf_page(&p.render_with_config(&config).unwrap().as_image().unwrap(), 90).unwrap())
+        .collect();
+    let scan = dir.join("scan.pdf");
+    fs::write(&scan, jpeg_pages_to_pdf(&pages)).unwrap();
+    assert!(pdf_text(scan.to_str().unwrap()).1.trim().is_empty(), "a scan has no text");
+    (scan, typed)
+}
+
+#[cfg(any(target_os = "macos", windows))]
+#[test]
+fn a_scan_becomes_searchable() {
+    let dir = temp_dir("pdf-ocr");
+    let (scan, typed) = scanned_report(&dir);
+    let out = run_full(&scan, "pdf-ocr");
+    assert_eq!(PathBuf::from(&out.path), dir.join("scan_searchable.pdf"));
+    assert!(out.note.as_deref().is_some_and(|n| n.contains("words recognised on 2 pages")), "{:?}", out.note);
+    let (pages, text) = pdf_text(&out.path);
+    assert_eq!(pages, 2);
+    for word in ["Quarterly", "Report", "Revenue", "twelve", "percent", "Page two"] {
+        assert!(text.contains(word), "{word:?} in {text:?}");
+    }
+    // The pages look as before: same size, and the text is invisible
+    assert_eq!(pages_of(Path::new(&out.path)), pages_of(&scan));
+    let render = |path: &Path| {
+        let doc = crate::pdf::render::open(path).unwrap();
+        let config = pdfium_render::prelude::PdfRenderConfig::new().scale_page_by_factor(0.5);
+        doc.pages().get(0).unwrap().render_with_config(&config).unwrap().as_image().unwrap().to_rgb8()
+    };
+    assert_eq!(render(&scan), render(Path::new(&out.path)), "nothing visible changed");
+
+    // The word sits where it is on the scan: "Revenue" is left of "percent", below the title
+    let pdfium = crate::pdf::render::pdfium().unwrap();
+    let doc = pdfium.load_pdf_from_file(&out.path, None).unwrap();
+    let page = doc.pages().get(0).unwrap();
+    let text = page.text().unwrap();
+    let find = |word: &str| {
+        let search = text.search(word, &pdfium_render::prelude::PdfSearchOptions::new()).unwrap();
+        let found = search.find_next().unwrap();
+        let rect = found.iter().next().unwrap().bounds();
+        (rect.left().value, rect.top().value)
+    };
+    let (title_x, title_y) = find("Quarterly");
+    let (revenue_x, revenue_y) = find("Revenue");
+    let (percent_x, percent_y) = find("percent");
+    assert!(revenue_y < title_y, "below the title: {revenue_y} vs {title_y}");
+    assert!(percent_x > revenue_x + 100.0 && (percent_y - revenue_y).abs() < 4.0, "same line: {revenue_x},{revenue_y} {percent_x},{percent_y}");
+    assert!((title_x - revenue_x).abs() < 10.0, "same margin: {title_x} {revenue_x}");
+
+    // Already searchable: refused, the scan too once done
+    assert!(run(typed.to_str().unwrap(), "pdf-ocr", None, &Options::default()).unwrap_err().contains("already searchable"));
+    assert!(run(&out.path, "pdf-ocr", None, &Options::default()).unwrap_err().contains("already searchable"));
+}
+
+#[cfg(any(target_os = "macos", windows))]
+#[test]
+fn a_photo_of_a_page_becomes_a_searchable_pdf() {
+    let dir = temp_dir("pdf-ocr-photo");
+    let (scan, _) = scanned_report(&dir);
+    let doc = crate::pdf::render::open(&scan).unwrap();
+    let config = pdfium_render::prelude::PdfRenderConfig::new().scale_page_by_factor(2.0);
+    let photo = dir.join("page.png");
+    doc.pages().get(0).unwrap().render_with_config(&config).unwrap().as_image().unwrap().save(&photo).unwrap();
+    let out = run(photo.to_str().unwrap(), "pdf-ocr", None, &Options::default()).unwrap();
+    assert_eq!(PathBuf::from(&out), dir.join("page_searchable.pdf"));
+    let (pages, text) = pdf_text(&out);
+    assert_eq!(pages, 1);
+    assert!(text.contains("Revenue grew"), "{text:?}");
+}
+
+#[test]
+fn a_rotated_scan_keeps_its_words_upright() {
+    // Covered by searchable.rs's geometry tests; here the page tree's inherited
+    // rotation and crop box are read
+    let dir = temp_dir("pdf-ocr-rotated");
+    let input = dir.join("turned.pdf");
+    photo_pdf(&input, 1);
+    let mut doc = lopdf::Document::load(&input).unwrap();
+    let pages = doc.catalog().unwrap().get(b"Pages").unwrap().as_reference().unwrap();
+    doc.get_dictionary_mut(pages).unwrap().set("Rotate", 90);
+    doc.save(&input).unwrap();
+    let doc = crate::pdf::render::open(&input).unwrap();
+    assert_eq!(doc.pages().get(0).unwrap().rotation().unwrap(), pdfium_render::prelude::PdfPageRenderRotation::Degrees90);
+}

@@ -137,7 +137,7 @@ fn images(input: &Path, out_dir: Option<&Path>, on_page: OnPage) -> Result<Conve
 }
 
 /// Every image object, also inside form XObjects (how many PDF makers place pictures)
-fn each_image(object: &PdfPageObject, f: &mut dyn FnMut(&PdfPageImageObject)) {
+pub(super) fn each_image(object: &PdfPageObject, f: &mut dyn FnMut(&PdfPageImageObject)) {
     if let Some(image) = object.as_image_object() {
         f(image);
     } else if let Some(form) = object.as_x_object_form_object() {

@@ -154,6 +154,7 @@ export const CATALOG: CatalogEntry[] = [
   { id: "pdf-rotate", label: "Rotate", sub: "90° ›", title: "Rotate PDF Pages 90° Clockwise", category: "office" },
   { id: "pdf-images", label: "Images", sub: "extract", title: "Extract Pictures from a PDF", category: "office" },
   { id: "pdf-unlock", label: "Unlock", sub: "no limits", title: "Remove PDF Restrictions (print, copy, edit)", category: "office" },
+  { id: "pdf-ocr", label: "Searchable", sub: "OCR", title: "Searchable PDF (scans and photos of documents, text recognised)", category: "office" },
   { id: AI_SUMMARY, label: "AI ✦", sub: "summary", title: "AI Summary (Apple Intelligence, on this Mac)", category: "office", disabled: !IS_MAC },
 
   // ─── Spreadsheets & Developer Data ────────────────────────────────────────
@@ -266,7 +267,7 @@ export const DEFAULT_ROOM_SLOTS: Record<RingId, string[]> = {
   office: ["pdf", "docx", "docx-ocr", "xlsx", "pptx", "csv", "office-docs-nav", "office-data-nav", "office-pdf-nav"],
   "office-docs": ["md", "txt", "html", "rtf", "epub", "odt"],
   "office-data": ["json", "tsv", "yaml", "xml", "sql", "md-table"],
-  "office-pdf": ["pdf-split", "pdf-rotate", "pdf-images", "pdf-unlock"],
+  "office-pdf": ["pdf-split", "pdf-rotate", "pdf-images", "pdf-unlock", "pdf-ocr"],
   video: ["mp4", "mov", "webm", "mkv", "avi", "vid-gif", "video-tools-nav"],
   "video-tools": ["vid-compress", "vid-mute", "vid-mp3", "vid-1080p", "vid-720p", "flv", "video-transcribe-nav"],
   music: ["mp3", "wav", "m4a", "flac", "ogg", "music-more-nav", "music-transcribe-nav"],
