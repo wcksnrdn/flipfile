@@ -20,6 +20,17 @@
   -webkit-font-smoothing: antialiased;
 }
 
+/* Windows and Linux: nothing frosts the desktop behind the window (a Mac has native
+   glass, src-tauri/src/platform/glass.rs, and CSS blur can't reach past the webview), so a
+   see-through tint lets busy backgrounds show through the text. Mostly solid there. */
+:root[data-os="windows"],
+:root[data-os="linux"] {
+  --glass-tint: rgba(30, 32, 42, 0.85);
+  /* The lobby's and the Back / More slices: a shade lighter than the others, as on a Mac */
+  --glass-tint-category: rgba(44, 45, 55, 0.86);
+  --glass-tint-nav: rgba(39, 41, 51, 0.86);
+}
+
 * {
   box-sizing: border-box;
   /* Nothing in flipfile is text to select or drag out like a copy: dragging moves things.

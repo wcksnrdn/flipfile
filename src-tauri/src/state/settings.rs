@@ -62,11 +62,19 @@ impl Default for Options {
 struct Stored {
     resize: String,
     quality: String,
+    /// The circle stays above every other window while it is shown ("Keep on Top" in the
+    /// tray menu). On unless turned off, also for settings saved before it existed.
+    #[serde(default = "keep_on_top_by_default")]
+    keep_on_top: bool,
+}
+
+fn keep_on_top_by_default() -> bool {
+    true
 }
 
 impl Default for Stored {
     fn default() -> Self {
-        Stored { resize: DEFAULT_RESIZE.into(), quality: DEFAULT_QUALITY.into() }
+        Stored { resize: DEFAULT_RESIZE.into(), quality: DEFAULT_QUALITY.into(), keep_on_top: keep_on_top_by_default() }
     }
 }
 
@@ -115,6 +123,15 @@ impl Settings {
             self.data.quality = id.into();
             self.save();
         }
+    }
+
+    pub fn keep_on_top(&self) -> bool {
+        self.data.keep_on_top
+    }
+
+    pub fn set_keep_on_top(&mut self, on: bool) {
+        self.data.keep_on_top = on;
+        self.save();
     }
 
     fn resize_option(&self) -> &'static ResizeOption {
@@ -179,5 +196,26 @@ mod tests {
         assert_eq!(s.options(Some("half")), Options { resize: Resize::Scale(0.5), quality: 80 });
         assert_eq!(s.options(Some("compress")), Options { resize: Resize::MaxEdge(1920), quality: 65 });
         assert_eq!(s.options(Some("original")).resize, Resize::Original);
+    }
+
+    #[test]
+    fn keep_on_top_is_on_until_turned_off() {
+        let dir = std::env::temp_dir().join(format!("flipfile-on-top-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("settings.json");
+
+        assert!(Settings::load(Some(file.clone())).keep_on_top()); // no file yet
+        // Settings saved by a version without the option keep theirs, and get it on
+        fs::write(&file, r#"{ "resize": "1080p", "quality": "balanced" }"#).unwrap();
+        let mut s = Settings::load(Some(file.clone()));
+        assert!(s.keep_on_top());
+        assert_eq!(s.resize_id(), "1080p");
+
+        s.set_keep_on_top(false);
+        let s = Settings::load(Some(file)); // persisted
+        assert!(!s.keep_on_top());
+        assert_eq!(s.quality_id(), "balanced");
+        let _ = fs::remove_dir_all(&dir);
     }
 }

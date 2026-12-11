@@ -1,4 +1,4 @@
-// Menu bar / system tray icon: show/hide, recent conversions, undo, quit.
+// Menu bar / system tray icon: show/hide, keep on top, recent conversions, undo, quit.
 
 use std::path::Path;
 use std::sync::Mutex;
@@ -22,6 +22,7 @@ const RECENT_LIMIT: usize = 10;
 const REVEAL_PREFIX: &str = "reveal:";
 const RESIZE_PREFIX: &str = "resize:";
 const QUALITY_PREFIX: &str = "quality:";
+const KEEP_ON_TOP: &str = "keep-on-top";
 
 #[derive(Clone, Serialize)]
 pub struct Undone {
@@ -39,6 +40,35 @@ pub fn toggle_window(app: &AppHandle) {
         let _ = w.show();
         let _ = w.set_focus();
     }
+}
+
+/// Whether flipfile's windows stay above every other window ("Keep on Top")
+pub fn keep_on_top(app: &AppHandle) -> bool {
+    app.state::<Mutex<Settings>>().lock().unwrap().keep_on_top()
+}
+
+/// Puts the circle, and the summary panel beside it, above every other window or not,
+/// as "Keep on Top" says. Hiding or minimizing still puts them away; shown again, they
+/// are back on top. (The notification bubble is always on top: src/toast.rs.)
+pub fn apply_keep_on_top(app: &AppHandle) {
+    let on = keep_on_top(app);
+    for (label, window) in app.webview_windows() {
+        if label != crate::toast::LABEL {
+            let _ = window.set_always_on_top(on);
+        }
+    }
+}
+
+/// Asks again for "on top" when one of flipfile's windows comes to the front. Windows can
+/// turn the request down for an app that was started or kept in the background, and Tauri
+/// skips a request that matches what it already set, so it is turned off and on again.
+#[cfg(windows)]
+pub fn refresh_keep_on_top(window: &tauri::Window) {
+    if window.label() == crate::toast::LABEL || !keep_on_top(window.app_handle()) {
+        return;
+    }
+    let _ = window.set_always_on_top(false);
+    let _ = window.set_always_on_top(true);
 }
 
 fn file_label(path: &str) -> String {
@@ -65,6 +95,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     drop(history);
 
     let toggle = MenuItem::with_id(app, "toggle", "Show / Hide flipfile", true, Some(SHORTCUT))?;
+    let on_top = CheckMenuItem::with_id(app, KEEP_ON_TOP, "Keep on Top", true, keep_on_top(app), None::<&str>)?;
     let workshop = MenuItem::with_id(app, "workshop", "Ring Workshop...", true, Some("CmdOrCtrl+,"))?;
 
     let mut recent_items: Vec<Box<dyn IsMenuItem<Wry>>> = Vec::new();
@@ -121,7 +152,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         PredefinedMenuItem::separator(app)?,
     ];
 
-    let mut items: Vec<&dyn IsMenuItem<Wry>> = vec![&toggle, &workshop];
+    let mut items: Vec<&dyn IsMenuItem<Wry>> = vec![&toggle, &on_top, &workshop];
     // The Microsoft Store install is updated by the Store, never by the app
     if !crate::platform::store::is_store_install() {
         items.push(&check_update);
@@ -197,6 +228,12 @@ fn on_menu_event(app: &AppHandle, event: MenuEvent) {
                 let _ = w.set_focus();
             }
             let _ = app.emit("check-update", ());
+        }
+        KEEP_ON_TOP => {
+            let on = !keep_on_top(app);
+            app.state::<Mutex<Settings>>().lock().unwrap().set_keep_on_top(on);
+            apply_keep_on_top(app);
+            refresh(app); // the check mark follows the setting, not the click
         }
         "undo" => undo_last(app),
         "clear" => {

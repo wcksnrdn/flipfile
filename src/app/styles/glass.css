@@ -1,4 +1,5 @@
-/* The glass surface of the circle and its specular rim */
+/* The glass surface of the circle and its specular rim. --glass-tint is mostly solid on
+   Windows and Linux, where nothing frosts the desktop behind (base.css). */
 
 .glass {
   background:
