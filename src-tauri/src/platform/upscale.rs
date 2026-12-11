@@ -192,10 +192,30 @@ pub mod onnx_models {
 
     pub fn inpaint(image: &[f32], mask: &[f32]) -> Result<Vec<f32>, String> {
         let inputs = [("image", &[1, 3, INPAINT, INPAINT][..], image), ("mask", &[1, 1, INPAINT, INPAINT][..], mask)];
-        let mut painted = planar(PAINTER.run_inputs(&inputs, &["output"])?, 3, INPAINT)?;
-        // This export answers 0 to 255
-        painted.iter_mut().for_each(|v| *v /= 255.0);
+        let run = || -> Result<Vec<f32>, String> {
+            let mut painted = planar(PAINTER.run_inputs(&inputs, &["output"])?, 3, INPAINT)?;
+            // This export answers 0 to 255
+            painted.iter_mut().for_each(|v| *v /= 255.0);
+            Ok(painted)
+        };
+        let painted = run()?;
+        // A GPU that computes it wrongly paints nothing usable (not a number, or one flat
+        // colour over a picture that isn't): then the CPU does it
+        if unusable(&painted, image, mask) && PAINTER.prepare() == Some(Device::Gpu) {
+            PAINTER.use_cpu()?;
+            return run();
+        }
         Ok(painted)
+    }
+
+    /// Whether the painted part is not a number, or flat where the known part is not
+    fn unusable(painted: &[f32], image: &[f32], mask: &[f32]) -> bool {
+        let plane = INPAINT * INPAINT;
+        let part = |values: &[f32], masked: bool| -> Vec<f32> {
+            (0..3 * plane).filter(|&i| (mask[i % plane] > 0.0) == masked).map(|i| values[i]).collect()
+        };
+        let (new, known) = (part(painted, true), part(image, false));
+        new.iter().any(|v| !v.is_finite()) || (spread(&new) < 0.002 && spread(&known) > 0.02)
     }
 
     pub fn restore_face(face: &[f32]) -> Result<Vec<f32>, String> {
