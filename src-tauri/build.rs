@@ -17,6 +17,8 @@ fn main() {
             "editor_open",
             "editor_save",
             "editor_close",
+            "pages_open",
+            "pages_save",
             "read_clipboard",
             "option_key_down",
             "settings_summary",

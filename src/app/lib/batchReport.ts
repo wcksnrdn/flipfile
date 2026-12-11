@@ -27,22 +27,21 @@ const ARCHIVE_FILE =
 // Subtitle files dropped on Transcribe are converted, not listened to
 const SUBTITLE_FILE = /\.(srt|vtt|webvtt|ass|ssa|lrc|sbv)$/i;
 
-const verbOf = ({ format, paths }: BatchJob) =>
-  format === EXTRACT
-    ? "Extracting"
-    : ARCHIVE_FORMATS.includes(format)
-      ? LOCK_FORMATS.includes(format)
-        ? "Locking"
-        : "Packing"
-      : format.startsWith("up-")
-        ? "Upscaling"
-        : format === "colorize"
-          ? "Colorizing"
-          : format.startsWith("tr-") && !paths.every((p) => SUBTITLE_FILE.test(p))
-            ? "Listening"
-            : COMPRESS_LEVELS.includes(format)
-              ? "Compressing"
-              : "Converting";
+// What the circle says while a batch runs: the first rule that matches, else "Converting"
+const VERBS: { when: (job: BatchJob) => boolean; verb: string }[] = [
+  { when: ({ format }) => format === EXTRACT, verb: "Extracting" },
+  { when: ({ format }) => LOCK_FORMATS.includes(format), verb: "Locking" },
+  { when: ({ format }) => ARCHIVE_FORMATS.includes(format), verb: "Packing" },
+  { when: ({ format }) => format.startsWith("up-"), verb: "Upscaling" },
+  { when: ({ format }) => format.startsWith("ext-"), verb: "Extending" },
+  { when: ({ format }) => format === "pdf-ocr", verb: "Reading" },
+  { when: ({ format }) => format === "pdf-numbers" || format === "pdf-watermark", verb: "Stamping" },
+  { when: ({ format }) => format === "colorize", verb: "Colorizing" },
+  { when: ({ format, paths }) => format.startsWith("tr-") && !paths.every((p) => SUBTITLE_FILE.test(p)), verb: "Listening" },
+  { when: ({ format }) => COMPRESS_LEVELS.includes(format), verb: "Compressing" },
+];
+
+const verbOf = (job: BatchJob) => VERBS.find((rule) => rule.when(job))?.verb ?? "Converting";
 
 /** What a Files room drop made: "6 files → ZIP · 42 MB → 1.8 MB", "Extracted · 6 files" */
 function archiveDone(job: BatchJob, result: BatchResult, label: string): string | null {

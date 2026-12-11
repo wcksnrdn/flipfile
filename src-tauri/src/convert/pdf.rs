@@ -207,6 +207,8 @@ fn merge_with_pdfium(parts: &[(&str, Part)], output: &Path, errors: &mut Vec<Str
     // the size of their pixels (a 12 MP photo would be a page over a metre wide)
     let paper = parts.iter().filter(|(_, part)| matches!(part, Part::Pdf)).find_map(|(path, _)| first_page_size(Path::new(path)));
 
+    // Where each PDF's pages went, for its form and bookmarks
+    let mut placed = vec![];
     for (path, part) in parts {
         let name = file_name(Path::new(path));
         let before = merged.pages().len();
@@ -237,6 +239,9 @@ fn merge_with_pdfium(parts: &[(&str, Part)], output: &Path, errors: &mut Vec<Str
                 }
             }
             errors.push(e);
+        } else if matches!(part, Part::Pdf) {
+            let pages = (merged.pages().len() - before) as usize;
+            placed.push(super::pdf_structure::Part { path: Path::new(path), first: before as usize, pages });
         }
     }
 
@@ -251,6 +256,11 @@ fn merge_with_pdfium(parts: &[(&str, Part)], output: &Path, errors: &mut Vec<Str
     if reopened != Ok(pages) {
         let _ = fs::remove_file(output);
         return Err("The merged PDF did not come out right, so it was not kept".into());
+    }
+    // The documents' forms and bookmarks, which the page import leaves behind; the merge
+    // is kept without them should that fail
+    if let Err(e) = super::pdf_structure::restore(output, &placed) {
+        eprintln!("[flipfile] merge: {e}");
     }
     Ok(pages)
 }

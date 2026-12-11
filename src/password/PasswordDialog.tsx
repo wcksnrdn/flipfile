@@ -3,11 +3,12 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { strengthOf } from "./strength";
 import "./password.css";
 
-/** Asked for by a conversion: a password to lock an archive with, or to open one */
+/** Asked for by a conversion: a password to lock an archive with, or to open one; or
+ *  words to stamp ("text": a PDF's watermark) */
 export type PasswordRequest = {
   /** Each request is new: a wrong password asks again with empty fields */
   id: number;
-  mode: "lock" | "open";
+  mode: "lock" | "open" | "text";
   /** The files it is for, shown under the title */
   names: string[];
   /** Why it is asked again ("Wrong password") */
@@ -17,6 +18,9 @@ export type PasswordRequest = {
 
 /** Shortest password the backend takes for a locked archive (src-tauri/src/convert/archive) */
 export const MIN_PASSWORD = 4;
+/** Longest watermark the backend takes (src-tauri/src/convert/pdf_marks.rs) */
+export const MAX_WATERMARK = 40;
+const WATERMARK = "CONFIDENTIAL";
 
 /** Radius of the strength arc, just inside the edge of the 300 px disc */
 const ARC_R = 146;
@@ -28,6 +32,13 @@ const Lock = ({ shut }: { shut: boolean }) => (
     <path className={`pw-shackle ${shut ? "shut" : ""}`} d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" />
     <rect x="5.5" y="11" width="13" height="9" rx="2.4" />
     <circle cx="12" cy="15.5" r="1.2" className="pw-keyhole" />
+  </svg>
+);
+
+/** Words to stamp */
+const Letters = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M6 7V5.5h12V7M12 5.5v13M9.5 18.5h5" />
   </svg>
 );
 
@@ -52,8 +63,9 @@ type Leaving = "" | "cancel" | "done";
  *  unless it is shown in clear. */
 export default function PasswordDialog({ request, onDone }: { request: PasswordRequest; onDone: () => void }) {
   const lock = request.mode === "lock";
+  const words = request.mode === "text";
   const [step, setStep] = useState<"first" | "again">("first");
-  const [password, setPassword] = useState("");
+  const [password, setPassword] = useState(words ? WATERMARK : "");
   const [repeat, setRepeat] = useState("");
   const [visible, setVisible] = useState(false);
   const [problem, setProblem] = useState(request.error ?? "");
@@ -68,9 +80,13 @@ export default function PasswordDialog({ request, onDone }: { request: PasswordR
     getCurrentWindow()
       .setFocus()
       .catch(() => {})
-      .finally(() => input.current?.focus());
+      .finally(() => {
+        input.current?.focus();
+        // The suggested words, ready to be typed over
+        if (words) input.current?.select();
+      });
     return () => window.clearTimeout(timer.current);
-  }, []);
+  }, [words]);
 
   useEffect(() => input.current?.focus(), [step]);
 
@@ -90,7 +106,7 @@ export default function PasswordDialog({ request, onDone }: { request: PasswordR
     setLeaving(how);
     timer.current = window.setTimeout(
       () => {
-        if (how === "done") request.submit(password);
+        if (how === "done") request.submit(words ? password.trim() : password);
         onDone();
       },
       how === "done" ? 520 : 200,
@@ -99,7 +115,7 @@ export default function PasswordDialog({ request, onDone }: { request: PasswordR
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (leaving || value.length === 0) return;
+    if (leaving || value.trim().length === 0) return;
     if (!lock) return leave("done");
     if (!again) {
       if (password.length < MIN_PASSWORD) return refuse(`Use at least ${MIN_PASSWORD} characters`);
@@ -123,11 +139,13 @@ export default function PasswordDialog({ request, onDone }: { request: PasswordR
     }
   };
 
-  const title = !lock ? "Password needed" : again ? "Type it again" : "Lock with a password";
+  const title = words ? "Watermark" : !lock ? "Password needed" : again ? "Type it again" : "Lock with a password";
   const what = request.names.length === 1 ? request.names[0] : `${request.names.length} items`;
   const hint = problem
     ? problem
-    : !lock
+    : words
+      ? "Across the middle of every page, light grey."
+      : !lock
       ? "flipfile doesn't keep it."
       : again
         ? "To be sure it's the one you meant."
@@ -135,6 +153,7 @@ export default function PasswordDialog({ request, onDone }: { request: PasswordR
           ? `${strength.label} · AES-256`
           : "Nobody can open the archive without it, flipfile included.";
   const shut = lock ? leaving === "done" : leaving !== "done";
+  const type = words || visible ? "text" : "password";
 
   return (
     <div className="pw-layer" onClick={() => leave("cancel")}>
@@ -167,9 +186,7 @@ export default function PasswordDialog({ request, onDone }: { request: PasswordR
           </svg>
         )}
 
-        <div className="pw-lock">
-          <Lock shut={shut} />
-        </div>
+        <div className="pw-lock">{words ? <Letters /> : <Lock shut={shut} />}</div>
 
         <div className="pw-titles">
           <h3 id="pw-title" key={title}>
@@ -181,10 +198,11 @@ export default function PasswordDialog({ request, onDone }: { request: PasswordR
         <div className={`pw-field ${shakes ? "shake" : ""}`} key={shakes}>
           <input
             ref={input}
-            type={visible ? "text" : "password"}
-            placeholder={again ? "Same password" : "Password"}
-            aria-label={again ? "Repeat the password" : "Password"}
-            autoComplete={lock ? "new-password" : "current-password"}
+            type={type}
+            placeholder={words ? WATERMARK : again ? "Same password" : "Password"}
+            aria-label={words ? "Watermark words" : again ? "Repeat the password" : "Password"}
+            autoComplete={words ? "off" : lock ? "new-password" : "current-password"}
+            maxLength={words ? MAX_WATERMARK : undefined}
             spellCheck={false}
             value={value}
             onChange={(e) => {
@@ -193,24 +211,26 @@ export default function PasswordDialog({ request, onDone }: { request: PasswordR
             }}
             aria-invalid={!!problem}
           />
-          <button
-            type="button"
-            className="pw-eye"
-            onClick={() => {
-              setVisible((v) => !v);
-              input.current?.focus();
-            }}
-            aria-label={visible ? "Hide password" : "Show password"}
-            aria-pressed={visible}
-            title={visible ? "Hide" : "Show"}
-          >
-            <Eye off={visible} />
-          </button>
+          {!words && (
+            <button
+              type="button"
+              className="pw-eye"
+              onClick={() => {
+                setVisible((v) => !v);
+                input.current?.focus();
+              }}
+              aria-label={visible ? "Hide password" : "Show password"}
+              aria-pressed={visible}
+              title={visible ? "Hide" : "Show"}
+            >
+              <Eye off={visible} />
+            </button>
+          )}
           <button
             type="submit"
             className="pw-go"
-            disabled={value.length === 0}
-            aria-label={!lock ? "Open" : again || visible ? "Lock" : "Next"}
+            disabled={value.trim().length === 0}
+            aria-label={words ? "Stamp" : !lock ? "Open" : again || visible ? "Lock" : "Next"}
           >
             <Arrow />
           </button>

@@ -271,7 +271,10 @@ No time to read a 40-page report? Drop it on **AI ✦** in the lobby. A glass pa
 - **Merge PDFs**: drop several PDFs (and photos, if you like) on **PDF** and they become one PDF, in the order you dropped them. Pages are copied as they are, so text stays text; photos get pages the size of the documents around them.
 - **WORD OCR**: scans and photos of documents become editable Word, read by your computer's own text recognition, with the scan kept behind the text so stamps and signatures stay.
 - **Documents and data**: Markdown, TXT, HTML, RTF, EPUB, ODT; Excel, CSV, TSV, JSON, YAML, XML, SQL and Markdown tables, in any direction.
-- **PDF tools** (Office → PDF): **Split** every page into its own PDF, **Rotate** all pages a quarter turn (nothing else in the file changes), pull out the **Images** inside (photos come out as the exact JPEG stored in the PDF, a logo on every page once), and **Unlock** a PDF that opens freely but forbids printing or copying. PDFs that need a password to open stay locked. Several PDFs dropped on **PDF** are merged.
+- **PDF tools** (Office → PDF): **Split** every page into its own PDF, **Rotate** all pages a quarter turn (nothing else in the file changes), pull out the **Images** inside (photos come out as the exact JPEG stored in the PDF, a logo on every page once), and **Unlock** a PDF that opens freely but forbids printing or copying. PDFs that need a password to open stay locked. Several PDFs dropped on **PDF** are merged, with their fillable forms and bookmarks.
+- **Searchable** (Office → PDF): a scanned PDF, or a photo of a document, becomes a PDF whose text can be searched, selected and copied. Each word is recognised by your computer's own text recognition and written invisibly over the scan, so the page looks exactly as it did *(macOS and Windows)*.
+- **Numbers** and **Watermark** (Office → PDF): every page numbered at the bottom, or your own words ("CONFIDENTIAL", "DRAFT") across every page, light and see-through. Both stay upright on turned pages.
+- **Pages** (Office → PDF): a PDF's pages open in a card beside the circle; drag them into another order, turn them, or leave some out, and save a new PDF next to the original. Each page is kept as it is, with its text, links and form fields.
 
 Microsoft Office or LibreOffice are used when installed; otherwise flipfile's own engine (built on [Typst](https://typst.app) and PDFium) does it. **Nothing to install either way.** [Engine details ↓](#office-in-detail)
 
@@ -281,6 +284,7 @@ Microsoft Office or LibreOffice are used when installed; otherwise flipfile's ow
 
 - **20 formats**, read and write: JPG, PNG, WebP, HEIC, AVIF, JPEG XL, TIFF, BMP, GIF, ICO, ICNS, TGA, EXR, HDR, QOI, PPM, SVG; read PSD, JPEG 2000 and camera RAW.
 - **Remove BG** *(macOS 14+)*: the subject cut out to a transparent PNG by macOS Vision, offline.
+- **AI Extend** (Photo → Tools → Extend): a photo given the room for another shape, 1:1, 4:5, 2:3, 9:16, 16:9, 3:2 or 4:3, the new edges painted by AI from what the photo shows (big-lama). The photo itself is kept pixel for pixel. Works best on skies, water, grass, walls and soft backgrounds.
 - **Compress to a target** (1 MB · 500 KB · 200 KB · 100 KB) or **losslessly**, **transform** (rotate, flip, grayscale), **Square 1:1** (white behind JPG/BMP, transparent otherwise), **animated GIF** from several photos, **Slides** from photos, **Clean EXIF** (GPS and camera data removed, losslessly for JPG and PNG).
 - **Animations stay animated**: an animated GIF, WebP or PNG converted to GIF, WEBP or PNG keeps every frame and its timing (an animated GIF as WebP is usually a fraction of its size; PNG becomes APNG).
 - **Colours stay right**: Display P3 photos (iPhone, Mac screenshots) are converted to sRGB so they look the same everywhere.
@@ -396,13 +400,14 @@ Hold <kbd>⌥ Option</kbd> / <kbd>Alt</kbd> while dragging for the **compress le
 | **Photo** | JPG · PNG · WEBP · HEIC · PDF · **Edit** *(Photo Editor)* · **Formats •••** · **Tools ✦** · Back ‹ |
 | **Photo → Formats** | AVIF · TIFF · GIF · BMP · ICO *(multi)* · ICNS *(macOS)* · **Pro / 3D •••** · Back ‹ |
 | **Photo → Formats → Pro / 3D** | JPEG · TGA *(game)* · EXR *(32f HDR)* · HDR *(RGBE)* · QOI *(fast)* · JXL *(lossless)* · PPM *(netpbm)* · SVG *(embed)* · Back ‹ |
-| **Photo → Tools** | **Compress** *(target size)* · **Remove BG** *(macOS)* · **Upscale** *(Photo · Text · Plain, 2× / 4×)* · **Colorize** *(B&W)* · **Transform** · **Square 1:1** · **GIF anim** · **Slides** *(pptx)* · **Clean EXIF** · Back ‹ |
+| **Photo → Tools** | **Compress** *(target size)* · **Remove BG** *(macOS)* · **Upscale** *(Photo · Text · Plain, 2× / 4×)* · **Colorize** *(B&W)* · **Transform** · **Extend** *(AI)* · **GIF anim** · **Slides** *(pptx)* · **Clean EXIF** · Back ‹ |
+| **Photo → Tools → Extend** | 1:1 · 4:5 · 2:3 · 9:16 · 16:9 · 3:2 · 4:3 · **Square** *(pad)* · Back ‹ |
 | **Photo → Tools → Compress** | Auto · 1 MB max · 500 KB max · 200 KB max · 100 KB max · Lossless · Back ‹ |
 | **Photo → Tools → Transform** | Rotate 90° › · Rotate ‹ 90° · Rotate 180° · Flip horiz · Flip vert · B&W gray · Back ‹ |
 | **Office** | PDF · WORD *(docx)* · **WORD OCR** · EXCEL *(xlsx)* · **SLIDES** *(pptx)* · CSV · **Docs •••** · **Data •••** · **PDF Tools ✦** · Back ‹ |
 | **Office → Docs** | MD · TXT · HTML · RTF · EPUB · ODT · Back ‹ |
 | **Office → Data** | JSON · TSV · YAML · XML · SQL *(insert)* · MD *(table)* · Back ‹ |
-| **Office → PDF Tools** | Split *(pages)* · Rotate *(90° ›)* · Images *(extract)* · Unlock *(no limits)* · Back ‹ |
+| **Office → PDF Tools** | Split *(pages)* · Rotate *(90° ›)* · Images *(extract)* · Unlock *(no limits)* · Searchable *(OCR)* · Numbers · Watermark · Pages *(arrange)* · Back ‹ |
 | **Video** | MP4 · MOV · WEBM · MKV · AVI · **GIF** *(clip)* · **Tools ✦** · Back ‹ |
 | **Video → Tools** | **Compress** · **Mute** · **Audio** *(extract)* · **1080p** · **720p** · FLV · **Subtitles ✦** · Back ‹ |
 | **Music** | MP3 · WAV · M4A *(AAC)* · FLAC · OGG · **More •••** · **Transcribe ✦** · Back ‹ |
@@ -513,7 +518,8 @@ Over **100 formats, tools and conversions**, all processed on your machine.
 | **AI Colorize** | `Colorize` | A black-and-white or sepia photo coloured (DDColor), same size and format |
 | **Remove background** | `Remove BG` *(macOS 14+)* | Subject on a transparent PNG via macOS Vision |
 | **Transform** | `Rotate` · `Flip` · `B&W` | Rotate 90°/180°, flip, grayscale, in the file's own format |
-| **Square 1:1** | `Square 1:1` | Pads to a square without cropping (white behind JPG/BMP, transparent otherwise) |
+| **AI Extend** | `Extend ›` `1:1` · `4:5` · `2:3` · `9:16` · `16:9` · `3:2` · `4:3` | Room added around the photo for that shape, painted by AI; the photo kept pixel for pixel, same format |
+| **Square 1:1** | `Extend ›` `Square` | Pads to a square without cropping (white behind JPG/BMP, transparent otherwise) |
 | **Animated GIF** | `GIF anim` | Several photos → one looping GIF |
 | **Slides** | `Slides` | One photo → a 16:9 slide; several → one presentation |
 | **Clean metadata** | `Clean EXIF` | Removes EXIF, GPS, XMP, IPTC and comments; lossless for JPG and PNG, colour profiles kept |

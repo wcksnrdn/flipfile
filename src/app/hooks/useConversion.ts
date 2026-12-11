@@ -18,6 +18,9 @@ import type { StatusActions } from "./useStatus";
 // The notification bubble beside the circle (src-tauri/src/toast.rs)
 const showBubble = (toast: ToastData) => invoke("toast_show", { toast }).catch(() => {});
 
+/** Office > PDF Tools > Watermark: its words are asked for (src-tauri/src/convert/pdf_marks.rs) */
+const WATERMARK = "pdf-watermark";
+
 // What the backend says about an archive that needs a password (src-tauri/src/convert/archive)
 const LOCKED = "is password-protected";
 const WRONG = "wrong password";
@@ -26,9 +29,10 @@ const nameOf = (path: string) => path.split(/[\\/]/).pop() ?? path;
 let requests = 0;
 
 /** Runs conversions and AI summaries on the backend, reporting on the circle and the bubble.
- *  `askPassword` shows the password card: for locking an archive, or opening a locked one. */
+ *  `askPassword` shows the password card: for locking an archive, or opening a locked one;
+ *  and the same card for a watermark's words. */
 export function useConversion(status: StatusActions, askPassword: (request: PasswordRequest) => void) {
-  const runBatch = async (paths: string[], format: string, toDownloads: boolean, preset: string | null, password?: string) => {
+  const runBatch = async (paths: string[], format: string, toDownloads: boolean, preset: string | null, password?: string, text?: string) => {
     const job = { paths, format, preset };
     status.show(batchStartStatus(job));
 
@@ -38,7 +42,15 @@ export function useConversion(status: StatusActions, askPassword: (request: Pass
 
     let result: BatchResult;
     try {
-      result = await invoke<BatchResult>("convert_batch", { paths, format, onProgress, toDownloads, preset, password: password ?? null });
+      result = await invoke<BatchResult>("convert_batch", {
+        paths,
+        format,
+        onProgress,
+        toDownloads,
+        preset,
+        password: password ?? null,
+        text: text ?? null,
+      });
     } catch (e) {
       result = failedBatch(e);
     }
@@ -83,6 +95,15 @@ export function useConversion(status: StatusActions, askPassword: (request: Pass
         mode: "lock",
         names: paths.map(nameOf),
         submit: (password) => runBatch(paths, format, toDownloads, preset, password),
+      });
+    }
+    // A watermark's words first
+    if (format === WATERMARK) {
+      return askPassword({
+        id: ++requests,
+        mode: "text",
+        names: paths.map(nameOf),
+        submit: (text) => runBatch(paths, format, toDownloads, preset, undefined, text),
       });
     }
     runBatch(paths, format, toDownloads, preset);

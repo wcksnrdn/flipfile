@@ -6,6 +6,29 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **AI Extend** (Photo → Tools → Extend): a photo given the room for another shape,
+  1:1, 4:5, 2:3, 9:16, 16:9, 3:2 or 4:3, the new edges painted by big-lama (LaMa,
+  Apache-2.0) from what the photo shows. The canvas grows in steps of about a third,
+  which keeps far edges calm, and the new edges are enlarged by the fast upscaler; the
+  photo itself is kept pixel for pixel. Square moved into the Extend ring.
+- **Searchable** (Office → PDF): scanned PDFs and photos of documents become PDFs whose
+  text can be searched, selected and copied, looking exactly as before. Pages that
+  already have text are left alone. macOS and Windows (their own text recognition).
+- **Numbers** (Office → PDF): every page numbered at its bottom centre.
+- **Watermark** (Office → PDF): your words across every page, light and see-through;
+  the round card asks for them, "CONFIDENTIAL" to start with.
+- **Pages** (Office → PDF): a PDF's pages in a card beside the circle, to drag into
+  another order, turn, or leave out; saved as a new PDF next to the original, each page
+  kept as it is. A PDF dropped on the Photo Editor opens here too.
+
+### Fixed
+
+- **Merge PDFs**: fillable forms stay fillable (their fields are put back into the
+  document's form, same-named fields numbered so they fill apart), and bookmarks are
+  kept: each merged file gets a bookmark holding its own. Reported by @ssaammuueell1.
+
 ## [0.15.1] - 2026-12-11
 
 ### Added

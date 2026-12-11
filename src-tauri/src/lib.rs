@@ -129,6 +129,8 @@ pub fn run() {
             convert::compress::estimate::compress_estimate,
             convert::edit::editor_open,
             convert::edit::editor_save,
+            convert::pages::pages_open,
+            convert::pages::pages_save,
             convert::edit::editor_close,
             clipboard::read_clipboard,
             keys::option_key_down,

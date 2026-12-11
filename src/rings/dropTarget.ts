@@ -14,6 +14,7 @@ export type RingId =
   | "photo-compress"
   | "photo-upscale"
   | "photo-transform"
+  | "photo-extend"
   | "office"
   | "office-docs"
   | "office-data"
@@ -140,7 +141,7 @@ const PHOTO_TOOLS = alignedSubRing(
     { id: "photo-upscale-nav", label: "Upscale", sub: "AI ✦", nav: "photo-upscale" },
     { id: "colorize", label: "Colorize", sub: "B&W" },
     { id: "photo-transform-nav", label: "Transform", sub: "↻", nav: "photo-transform" },
-    { id: "square", label: "Square", sub: "1:1" },
+    { id: "photo-extend-nav", label: "Extend", sub: "AI ✦", nav: "photo-extend" },
     { id: "gif-anim", label: "GIF", sub: "anim" },
     { id: "pptx", label: "Slides", sub: "pptx" },
     { id: "clean", label: "Clean", sub: "EXIF" },
@@ -199,6 +200,27 @@ const PHOTO_TRANSFORM = alignedSubRing(
   ],
   PHOTO_TOOLS,
   "photo-transform",
+  "photo-tools"
+);
+
+// ─── Photo > Tools > Extend (src-tauri/src/convert/extend.rs) ───────────────
+// The photo given the room for another shape, the new edges painted by AI; Square pads
+// it plainly instead
+const PHOTO_EXTEND = alignedSubRing(
+  "photo-extend",
+  [
+    { id: "ext-1x1", label: "1:1", sub: "square" },
+    { id: "ext-4x5", label: "4:5", sub: "portrait" },
+    { id: "ext-2x3", label: "2:3", sub: "tall" },
+    { id: "ext-9x16", label: "9:16", sub: "story" },
+    { id: "ext-16x9", label: "16:9", sub: "wide" },
+    { id: "ext-3x2", label: "3:2", sub: "photo" },
+    { id: "ext-4x3", label: "4:3", sub: "classic" },
+    { id: "square", label: "Square", sub: "pad" },
+    { id: "back", label: "Back", sub: "‹", nav: "photo-tools" },
+  ],
+  PHOTO_TOOLS,
+  "photo-extend",
   "photo-tools"
 );
 
@@ -262,6 +284,10 @@ const OFFICE_PDF = alignedSubRing(
     { id: "pdf-rotate", label: "Rotate", sub: "90° ›" },
     { id: "pdf-images", label: "Images", sub: "extract" },
     { id: "pdf-unlock", label: "Unlock", sub: "no limits" },
+    { id: "pdf-ocr", label: "Searchable", sub: "OCR" },
+    { id: "pdf-numbers", label: "Numbers", sub: "1 2 3" },
+    { id: "pdf-watermark", label: "Watermark", sub: "text" },
+    { id: "pdf-pages", label: "Pages", sub: "arrange" },
     { id: "back", label: "Back", sub: "‹", nav: "office" },
   ],
   OFFICE,
@@ -443,6 +469,7 @@ export const RINGS: Record<RingId, Ring> = {
   "photo-compress": PHOTO_COMPRESS,
   "photo-upscale": PHOTO_UPSCALE,
   "photo-transform": PHOTO_TRANSFORM,
+  "photo-extend": PHOTO_EXTEND,
   office: OFFICE,
   "office-docs": OFFICE_DOCS,
   "office-data": OFFICE_DATA,
@@ -467,6 +494,13 @@ const CUSTOM_LABELS: Record<string, string> = {
   nobg: "Remove BG",
   "photo-edit": "Photo Editor",
   colorize: "Colorize",
+  "ext-1x1": "Extend 1:1",
+  "ext-4x5": "Extend 4:5",
+  "ext-2x3": "Extend 2:3",
+  "ext-9x16": "Extend 9:16",
+  "ext-16x9": "Extend 16:9",
+  "ext-3x2": "Extend 3:2",
+  "ext-4x3": "Extend 4:3",
   "up-2x": "Upscale Photo 2×",
   "up-4x": "Upscale Photo 4×",
   "up-text-2x": "Upscale Text 2×",
@@ -519,6 +553,10 @@ const CUSTOM_LABELS: Record<string, string> = {
   "pdf-rotate": "Rotate PDF",
   "pdf-images": "PDF Images",
   "pdf-unlock": "Unlock PDF",
+  "pdf-ocr": "Searchable PDF",
+  "pdf-numbers": "Number Pages",
+  "pdf-watermark": "Watermark PDF",
+  "pdf-pages": "Arrange Pages",
 };
 
 export function labelOf(id: string): string | undefined {

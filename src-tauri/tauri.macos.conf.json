@@ -16,6 +16,7 @@
       "models/colorize.mlmodelc/": "models/colorize.mlmodelc/",
       "models/faces.mlmodelc/": "models/faces.mlmodelc/",
       "models/faces-upscale.mlmodelc/": "models/faces-upscale.mlmodelc/",
+      "models/lama.mlmodelc/": "models/lama.mlmodelc/",
       "models/whisper-small.bin": "models/whisper-small.bin",
       "models/whisper-vad.bin": "models/whisper-vad.bin",
       "models/LICENSES.md": "models/LICENSES.md",
@@ -28,6 +29,7 @@
       "models/LICENSE-Nomos8kSC.txt": "models/LICENSE-Nomos8kSC.txt",
       "models/LICENSE-FBCNN.txt": "models/LICENSE-FBCNN.txt",
       "models/LICENSE-DDColor.txt": "models/LICENSE-DDColor.txt",
+      "models/LICENSE-LaMa.txt": "models/LICENSE-LaMa.txt",
       "models/LICENSE-Whisper.txt": "models/LICENSE-Whisper.txt",
       "models/LICENSE-Silero-VAD.txt": "models/LICENSE-Silero-VAD.txt",
       "models/LICENSE-whisper.cpp.txt": "models/LICENSE-whisper.cpp.txt"

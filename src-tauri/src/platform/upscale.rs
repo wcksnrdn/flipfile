@@ -16,7 +16,9 @@
 //   (RestoreFormer++);
 // - a JPEG cleaner of a TILE x TILE tile, same size (FBCNN), for Upscale Text;
 // - a colourer of a black-and-white photo (DDColor): its lightness as a grey COLORIZE x
-//   COLORIZE picture in, the Lab a and b channels out (two planes).
+//   COLORIZE picture in, the Lab a and b channels out (two planes);
+// - a painter (big-lama) for Extend: an INPAINT x INPAINT picture, values 0 to 1, and a
+//   mask of the same size (1 where to paint) in, the picture with those parts painted out.
 
 use std::path::PathBuf;
 use std::sync::OnceLock;
@@ -31,6 +33,8 @@ pub const SCALE: usize = 4;
 pub const FACE: usize = 512;
 /// The side of the grey picture the colouring model reads, and of its colour planes
 pub const COLORIZE: usize = 512;
+/// The side of the picture and mask the painter reads and returns
+pub const INPAINT: usize = 512;
 
 /// Which upscaler reads a tile
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -117,6 +121,13 @@ pub fn colorize(grey: &[f32]) -> Result<Vec<f32>, String> {
     coreml::COLOURS.run(grey)
 }
 
+/// Paints the masked part of a picture (3 x INPAINT x INPAINT values, 0 to 1; a mask of
+/// INPAINT x INPAINT, 1 where to paint): the whole picture back, same size and range
+#[cfg(target_os = "macos")]
+pub fn inpaint(image: &[f32], mask: &[f32]) -> Result<Vec<f32>, String> {
+    coreml::PAINTER.run_masked(image, mask)
+}
+
 /// Restores one aligned face (3 x FACE x FACE values, -1 to 1), same size and range
 #[cfg(target_os = "macos")]
 pub fn restore_face(face: &[f32]) -> Result<Vec<f32>, String> {
@@ -131,7 +142,7 @@ pub fn prepare_faces() {
 }
 
 #[cfg(not(target_os = "macos"))]
-pub use onnx_models::{colorize, dejpeg_tile, prepare_faces, restore_face, upscale_tile};
+pub use onnx_models::{colorize, dejpeg_tile, inpaint, prepare_faces, restore_face, upscale_tile};
 
 /// Lets go of the models after a batch: on Windows and Linux they load again in a
 /// fraction of a second and hold a lot of memory. (Core ML models take seconds to load
@@ -148,7 +159,7 @@ pub fn release() {
 /// engine has been fetched there)
 #[cfg(any(not(target_os = "macos"), test))]
 pub mod onnx_models {
-    use super::{Upscaler, COLORIZE, FACE, SCALE, TILE};
+    use super::{Upscaler, COLORIZE, FACE, INPAINT, SCALE, TILE};
     use crate::platform::onnx::{Device, Model};
 
     static FAST: Model = Model::new("upscale.onnx", true);
@@ -158,6 +169,7 @@ pub mod onnx_models {
     static FACE_UP: Model = Model::new("faces-upscale.onnx", true);
     static DEJPEG: Model = Model::new("dejpeg.onnx", true);
     static COLOURS: Model = Model::new("colorize.onnx", true);
+    static PAINTER: Model = Model::new("lama.onnx", true);
 
     pub fn upscale_tile(upscaler: Upscaler, tile: &[f32]) -> Result<Vec<f32>, String> {
         let model = match upscaler {
@@ -176,6 +188,34 @@ pub mod onnx_models {
 
     pub fn colorize(grey: &[f32]) -> Result<Vec<f32>, String> {
         planar(COLOURS.run("image", &[1, 3, COLORIZE, COLORIZE], grey, &["ab"])?, 2, COLORIZE)
+    }
+
+    pub fn inpaint(image: &[f32], mask: &[f32]) -> Result<Vec<f32>, String> {
+        let inputs = [("image", &[1, 3, INPAINT, INPAINT][..], image), ("mask", &[1, 1, INPAINT, INPAINT][..], mask)];
+        let run = || -> Result<Vec<f32>, String> {
+            let mut painted = planar(PAINTER.run_inputs(&inputs, &["output"])?, 3, INPAINT)?;
+            // This export answers 0 to 255
+            painted.iter_mut().for_each(|v| *v /= 255.0);
+            Ok(painted)
+        };
+        let painted = run()?;
+        // A GPU that computes it wrongly paints nothing usable (not a number, or one flat
+        // colour over a picture that isn't): then the CPU does it
+        if unusable(&painted, image, mask) && PAINTER.prepare() == Some(Device::Gpu) {
+            PAINTER.use_cpu()?;
+            return run();
+        }
+        Ok(painted)
+    }
+
+    /// Whether the painted part is not a number, or flat where the known part is not
+    fn unusable(painted: &[f32], image: &[f32], mask: &[f32]) -> bool {
+        let plane = INPAINT * INPAINT;
+        let part = |values: &[f32], masked: bool| -> Vec<f32> {
+            (0..3 * plane).filter(|&i| (mask[i % plane] > 0.0) == masked).map(|i| values[i]).collect()
+        };
+        let (new, known) = (part(painted, true), part(image, false));
+        new.iter().any(|v| !v.is_finite()) || (spread(&new) < 0.002 && spread(&known) > 0.02)
     }
 
     pub fn restore_face(face: &[f32]) -> Result<Vec<f32>, String> {
@@ -198,7 +238,7 @@ pub mod onnx_models {
 
     #[cfg_attr(test, allow(dead_code))]
     pub fn release() {
-        for model in [&FAST, &DETAILED, &TEXT, &FACES, &FACE_UP, &DEJPEG, &COLOURS] {
+        for model in [&FAST, &DETAILED, &TEXT, &FACES, &FACE_UP, &DEJPEG, &COLOURS, &PAINTER] {
             model.release();
         }
     }
@@ -244,15 +284,17 @@ mod coreml {
     };
     use objc2_foundation::{NSArray, NSDictionary, NSNumber, NSString, NSURL};
 
-    use super::{model_path, COLORIZE, FACE, FACE_TILE, SCALE, TILE};
+    use super::{model_path, COLORIZE, FACE, FACE_TILE, INPAINT, SCALE, TILE};
 
-    /// One bundled model: its file, its input (a planar RGB square) and output (planes of
-    /// a square: name, side, planes), where it runs, and the model itself once loaded.
+    /// One bundled model: its file, its input (a planar RGB square, and for the painter
+    /// a mask of the same side) and output (planes of a square: name, side, planes),
+    /// where it runs, and the model itself once loaded.
     /// Loading takes a moment, so a model stays loaded; it runs one input at a time (its
     /// hardware does one at a time anyway).
     pub struct Spec {
         file: &'static str,
         input: (&'static str, usize),
+        mask: Option<&'static str>,
         output: (&'static str, usize, usize),
         units: MLComputeUnits,
         model: Mutex<Option<Model>>,
@@ -279,6 +321,15 @@ mod coreml {
     // 20 minutes on this transformer
     pub static FACE_UP: Spec =
         Spec::new("faces-upscale.mlmodelc", ("image", FACE_TILE), ("upscaled", FACE_TILE * SCALE, 3), MLComputeUnits::CPUAndGPU);
+    // Float16 on the GPU, 0.2 s (its Fourier units don't run on the Neural Engine)
+    pub static PAINTER: Spec = Spec {
+        file: "lama.mlmodelc",
+        input: ("image", INPAINT),
+        mask: Some("mask"),
+        output: ("inpainted", INPAINT, 3),
+        units: MLComputeUnits::CPUAndGPU,
+        model: Mutex::new(None),
+    };
 
     impl Spec {
         const fn new(
@@ -287,12 +338,21 @@ mod coreml {
             output: (&'static str, usize, usize),
             units: MLComputeUnits,
         ) -> Spec {
-            Spec { file, input, output, units, model: Mutex::new(None) }
+            Spec { file, input, mask: None, output, units, model: Mutex::new(None) }
         }
 
         pub fn run(&self, values: &[f32]) -> Result<Vec<f32>, String> {
+            self.run_with(values, None)
+        }
+
+        /// `run` for the painter: the picture and its mask
+        pub fn run_masked(&self, values: &[f32], mask: &[f32]) -> Result<Vec<f32>, String> {
+            self.run_with(values, Some(mask))
+        }
+
+        fn run_with(&self, values: &[f32], mask: Option<&[f32]>) -> Result<Vec<f32>, String> {
             let side = self.input.1;
-            if values.len() != 3 * side * side {
+            if values.len() != 3 * side * side || mask.is_some_and(|m| m.len() != side * side) || mask.is_some() != self.mask.is_some() {
                 return Err("upscaling: an input of the wrong size".into());
             }
             let mut model = self.model.lock().unwrap_or_else(|e| e.into_inner());
@@ -301,7 +361,7 @@ mod coreml {
                 if model.is_none() {
                     *model = Some(Model(self.load()?));
                 }
-                self.predict(&model.as_ref().expect("loaded above").0, values)
+                self.predict(&model.as_ref().expect("loaded above").0, values, mask)
             })
         }
 
@@ -326,34 +386,45 @@ mod coreml {
                 .map_err(|e| format!("an AI model could not be loaded ({})", e.localizedDescription()))
         }
 
-        fn predict(&self, model: &MLModel, values: &[f32]) -> Result<Vec<f32>, String> {
+        fn predict(&self, model: &MLModel, values: &[f32], mask: Option<&[f32]>) -> Result<Vec<f32>, String> {
             let failed = |e: Retained<objc2_foundation::NSError>| format!("the AI model failed ({})", e.localizedDescription());
             let (name, side) = self.input;
 
-            // Handed over as it is: Core ML reads it in place during the prediction
+            // Handed over as they are: Core ML reads them in place during the prediction
             let mut input = values.to_vec();
-            let pointer = NonNull::new(input.as_mut_ptr().cast()).expect("a vector is never null");
-            let array = unsafe {
+            let mut mask_input = mask.map(<[f32]>::to_vec);
+            let array = |data: &mut Vec<f32>, planes: usize| unsafe {
+                let pointer = NonNull::new(data.as_mut_ptr().cast()).expect("a vector is never null");
                 MLMultiArray::initWithDataPointer_shape_dataType_strides_deallocator_error(
                     MLMultiArray::alloc(),
                     pointer,
-                    &numbers(&[1, 3, side, side]),
+                    &numbers(&[1, planes, side, side]),
                     MLMultiArrayDataType::Float32,
-                    &numbers(&[3 * side * side, side * side, side, 1]),
+                    &numbers(&[planes * side * side, side * side, side, 1]),
                     None,
                 )
+            };
+            let image_array = array(&mut input, 3).map_err(failed)?;
+            let mask_array = mask_input.as_mut().map(|m| array(m, 1)).transpose().map_err(failed)?;
+            let mut keys = vec![NSString::from_str(name)];
+            let mut values: Vec<&AnyObject> = vec![&image_array];
+            if let (Some(mask_name), Some(mask_array)) = (self.mask, mask_array.as_ref()) {
+                keys.push(NSString::from_str(mask_name));
+                values.push(mask_array);
             }
-            .map_err(failed)?;
-            let key = NSString::from_str(name);
-            let value: &AnyObject = &array;
-            let features = NSDictionary::from_slices(&[&*key], &[value]);
+            let keys: Vec<&NSString> = keys.iter().map(|k| &**k).collect();
+            let features = NSDictionary::from_slices(&keys, &values);
             let provider =
                 unsafe { MLDictionaryFeatureProvider::initWithDictionary_error(MLDictionaryFeatureProvider::alloc(), &features) }
                     .map_err(failed)?;
             let result = unsafe { model.predictionFromFeatures_error(ProtocolObject::from_ref(&*provider)) }.map_err(failed)?;
             drop(provider);
-            drop(array);
+            drop(features);
+            drop(values);
+            drop(image_array);
+            drop(mask_array);
             drop(input);
+            drop(mask_input);
 
             let output = unsafe { result.featureValueForName(&NSString::from_str(self.output.0)) }
                 .and_then(|value| unsafe { value.multiArrayValue() })

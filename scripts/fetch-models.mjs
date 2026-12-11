@@ -24,6 +24,9 @@
 //   (models/words.txt).
 // - Upscale Photo (models-4): the detailed photo upscaler (Real-ESRGAN x4plus blended with
 //   4xNomos8kSC).
+// - Extend (models-5): the painter, big-lama, as a Core ML model built by
+//   scripts/upscale-model/lama.py. Windows and Linux use Carve's ONNX export of the same
+//   model (Apache-2.0) as published on Hugging Face, unchanged, at a pinned commit.
 // Older archives keep files no longer used (x4plus, Nomos2): only the files pinned below
 // are extracted.
 //
@@ -46,6 +49,7 @@ const RELEASES = "https://github.com/wcksnrdn/flipfile/releases/download";
 const RELEASE = `${RELEASES}/models-2`;
 const RELEASE_3 = `${RELEASES}/models-3`;
 const RELEASE_4 = `${RELEASES}/models-4`;
+const RELEASE_5 = `${RELEASES}/models-5`;
 
 // Each set: its archive and pinned hash, the folders or files it holds (replaced as a
 // whole), and the pinned hash of every file
@@ -116,6 +120,25 @@ const SETS = {
     archive: "a92414d3a4c424f73b22f111baf2a96878525ad6e592c9c2451dfde4126b2c6e",
     entries: ["upscale-photo.onnx"],
     files: { "upscale-photo.onnx": "82a272fb410a24a025ee5571e4ccf900abe401b1944477130832629c98f0f52d" },
+  },
+  coreml5: {
+    url: `${RELEASE_5}/flipfile-models-5.tar.gz`,
+    archive: "c7e1599f61b012597b74a92c1e7968809e7b7e87edc9bc1bbcc84614ae01d8c0",
+    entries: ["lama.mlmodelc"],
+    files: {
+      "lama.mlmodelc/analytics/coremldata.bin": "af87064a8773071c3844512f17b568a52a0ec040fc759e077af5417cd957af08",
+      "lama.mlmodelc/coremldata.bin": "6a06c5a6cb74ddbf37e2f7f93418d27fd2fc5338ebacb23b3741409126d9f656",
+      "lama.mlmodelc/model.mil": "2253e2ef1bbfce2307072075b8ee281e0fa577f141d8753bb07a0fec1a18850e",
+      "lama.mlmodelc/weights/weight.bin": "7e7e9509a22438c81b41401055d2d7ed860ae22f16de169fe915f404a486bf62",
+    },
+  },
+  lama: {
+    // One plain file, not an archive (no `entries`); ~200 MB
+    url: "https://huggingface.co/Carve/LaMa-ONNX/resolve/c3c0c9e468934d62e79c329e35d82dd09ff8c444/lama_fp32.onnx",
+    archive: "1faef5301d78db7dda502fe59966957ec4b79dd64e16f03ed96913c7a4eb68d6",
+    file: "lama.onnx",
+    size: 210 * 1024 * 1024,
+    files: { "lama.onnx": "1faef5301d78db7dda502fe59966957ec4b79dd64e16f03ed96913c7a4eb68d6" },
   },
   text3: {
     url: `${RELEASE_3}/flipfile-text-3.tar.gz`,
@@ -284,15 +307,18 @@ async function main() {
     await fetchSet("Core ML", SETS.coreml);
     await fetchSet("Core ML, Upscale Text and Colorize", SETS.coreml3);
     await fetchSet("Core ML, Upscale Photo", SETS.coreml4);
+    await fetchSet("Core ML, Extend", SETS.coreml5);
     if (process.env.FLIPFILE_ONNX) {
       await fetchSet("ONNX", SETS.onnx);
       await fetchSet("ONNX, Upscale Text and Colorize", SETS.onnx3);
       await fetchSet("ONNX, Upscale Photo", SETS.onnx4);
+      await fetchSet("ONNX, Extend", SETS.lama);
     }
   } else {
     await fetchSet("ONNX", SETS.onnx);
     await fetchSet("ONNX, Upscale Text and Colorize", SETS.onnx3);
     await fetchSet("ONNX, Upscale Photo", SETS.onnx4);
+    await fetchSet("ONNX, Extend", SETS.lama);
   }
   await fetchSet("fonts and words for Upscale Text", SETS.text3);
   await fetchSet("GGML", SETS.whisper);
