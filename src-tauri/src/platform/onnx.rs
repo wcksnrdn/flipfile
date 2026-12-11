@@ -102,6 +102,9 @@ pub struct Model {
 /// One output: its shape and values
 pub type Output = (Vec<usize>, Vec<f32>);
 
+/// One input: its name, shape and values
+pub type Input<'a> = (&'a str, &'a [usize], &'a [f32]);
+
 impl Model {
     pub const fn new(file: &'static str, gpu: bool) -> Model {
         Model { file, gpu, session: Mutex::new(None) }
@@ -110,15 +113,20 @@ impl Model {
     /// Runs the model on one input (`shape`, planar `values`); returns the `outputs` named.
     /// Should the GPU fail, the model is loaded on the CPU and runs again.
     pub fn run(&self, input: &str, shape: &[usize], values: &[f32], outputs: &[&str]) -> Result<Vec<Output>, String> {
+        self.run_inputs(&[(input, shape, values)], outputs)
+    }
+
+    /// `run`, for a model with several inputs (name, shape, planar values)
+    pub fn run_inputs(&self, inputs: &[Input], outputs: &[&str]) -> Result<Vec<Output>, String> {
         let mut session = self.session.lock().unwrap_or_else(|e| e.into_inner());
         if session.is_none() {
             *session = Some(self.load(self.gpu)?);
         }
         let (loaded, device) = session.as_mut().expect("loaded above");
-        match predict(loaded, input, shape, values, outputs) {
+        match predict(loaded, inputs, outputs) {
             Err(_) if *device == Device::Gpu => {
                 *session = Some(self.load(false)?);
-                predict(&mut session.as_mut().expect("loaded above").0, input, shape, values, outputs)
+                predict(&mut session.as_mut().expect("loaded above").0, inputs, outputs)
             }
             result => result,
         }
@@ -187,10 +195,13 @@ fn load_on_gpu(environment: &Environment, path: &Path) -> Result<Session, String
         .map_err(|e| failed(&e))
 }
 
-fn predict(session: &mut Session, input: &str, shape: &[usize], values: &[f32], outputs: &[&str]) -> Result<Vec<Output>, String> {
+fn predict(session: &mut Session, inputs: &[Input], outputs: &[&str]) -> Result<Vec<Output>, String> {
     let failed = |e: &dyn std::fmt::Display| format!("the AI model failed ({e})");
-    let tensor = TensorRef::from_array_view((shape, values)).map_err(|e| failed(&e))?;
-    let results = session.run(ort::inputs![input => tensor]).map_err(|e| failed(&e))?;
+    let tensors = inputs
+        .iter()
+        .map(|&(name, shape, values)| Ok((name, TensorRef::from_array_view((shape, values)).map_err(|e| failed(&e))?)))
+        .collect::<Result<Vec<_>, String>>()?;
+    let results = session.run(tensors).map_err(|e| failed(&e))?;
     outputs
         .iter()
         .map(|&name| {

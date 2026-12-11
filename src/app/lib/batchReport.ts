@@ -36,6 +36,8 @@ const verbOf = ({ format, paths }: BatchJob) =>
         : "Packing"
       : format.startsWith("up-")
         ? "Upscaling"
+        : format.startsWith("ext-")
+          ? "Extending"
         : format === "colorize"
           ? "Colorizing"
           : format.startsWith("tr-") && !paths.every((p) => SUBTITLE_FILE.test(p))

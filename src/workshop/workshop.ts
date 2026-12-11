@@ -112,6 +112,13 @@ export const CATALOG: CatalogEntry[] = [
   { id: "up-plain-4x", label: "Plain", sub: "4×", title: "AI Upscale 4×, colours untouched", category: "photo-tools" },
   { id: "clean", label: "Clean", sub: "EXIF", title: "Strip EXIF & GPS Metadata", category: "photo-tools" },
   { id: "square", label: "Square", sub: "1:1", title: "Pad to 1:1 Square", category: "photo-tools" },
+  { id: "ext-1x1", label: "1:1", sub: "square", title: "AI Extend to 1:1 (new edges painted)", category: "photo-tools" },
+  { id: "ext-4x5", label: "4:5", sub: "portrait", title: "AI Extend to 4:5 portrait (new edges painted)", category: "photo-tools" },
+  { id: "ext-2x3", label: "2:3", sub: "tall", title: "AI Extend to 2:3 (new edges painted)", category: "photo-tools" },
+  { id: "ext-9x16", label: "9:16", sub: "story", title: "AI Extend to 9:16 story (new edges painted)", category: "photo-tools" },
+  { id: "ext-16x9", label: "16:9", sub: "wide", title: "AI Extend to 16:9 widescreen (new edges painted)", category: "photo-tools" },
+  { id: "ext-3x2", label: "3:2", sub: "photo", title: "AI Extend to 3:2 (new edges painted)", category: "photo-tools" },
+  { id: "ext-4x3", label: "4:3", sub: "classic", title: "AI Extend to 4:3 (new edges painted)", category: "photo-tools" },
   { id: "gif-anim", label: "GIF", sub: "anim", title: "Combine Photos → Animated GIF", category: "photo-tools" },
   { id: "cmp-auto", label: "Auto", sub: "smaller", title: "Auto Compress Photo", category: "photo-tools" },
   { id: "cmp-1m", label: "1 MB", sub: "max", title: "Compress Under 1 MB", category: "photo-tools" },
@@ -223,6 +230,7 @@ export const CATALOG: CatalogEntry[] = [
   { id: "photo-compress-nav", label: "Compress", sub: "size", nav: "photo-compress", title: "Open Photo Compress Ring", category: "nav" },
   { id: "photo-upscale-nav", label: "Upscale", sub: "AI ✦", nav: "photo-upscale", title: "Open Photo Upscale Ring", category: "nav" },
   { id: "photo-transform-nav", label: "Transform", sub: "↻", nav: "photo-transform", title: "Open Photo Transform Ring", category: "nav" },
+  { id: "photo-extend-nav", label: "Extend", sub: "AI ✦", nav: "photo-extend", title: "Open Photo Extend Ring", category: "nav" },
   { id: "office-docs-nav", label: "Docs", sub: "•••", nav: "office-docs", title: "Open Office Docs Ring", category: "nav" },
   { id: "office-data-nav", label: "Data", sub: "•••", nav: "office-data", title: "Open Office Data Ring", category: "nav" },
   { id: "office-pdf-nav", label: "PDF", sub: "tools ✦", nav: "office-pdf", title: "Open PDF Tools Ring", category: "nav" },
@@ -250,10 +258,11 @@ export const DEFAULT_ROOM_SLOTS: Record<RingId, string[]> = {
   photo: ["jpg", "png", "webp", "heic", "pdf", PHOTO_EDITOR, "photo-formats-nav", "photo-tools-nav"],
   "photo-formats": ["avif", "tiff", "gif", "bmp", "ico", "icns", "photo-pro-nav"],
   "photo-pro": ["jpeg", "tga", "exr", "hdr", "qoi", "jxl", "ppm", "svg"],
-  "photo-tools": ["photo-compress-nav", "nobg", "photo-upscale-nav", "colorize", "photo-transform-nav", "square", "gif-anim", "clean"],
+  "photo-tools": ["photo-compress-nav", "nobg", "photo-upscale-nav", "colorize", "photo-transform-nav", "photo-extend-nav", "gif-anim", "clean"],
   "photo-compress": ["cmp-auto", "cmp-1m", "cmp-500k", "cmp-200k", "cmp-100k", "cmp-lossless"],
   "photo-upscale": ["up-2x", "up-4x", "up-text-2x", "up-text-4x", "up-plain-2x", "up-plain-4x"],
   "photo-transform": ["rot-r", "rot-l", "rot-180", "flip-h", "flip-v", "grayscale"],
+  "photo-extend": ["ext-1x1", "ext-4x5", "ext-2x3", "ext-9x16", "ext-16x9", "ext-3x2", "ext-4x3", "square"],
   office: ["pdf", "docx", "docx-ocr", "xlsx", "pptx", "csv", "office-docs-nav", "office-data-nav", "office-pdf-nav"],
   "office-docs": ["md", "txt", "html", "rtf", "epub", "odt"],
   "office-data": ["json", "tsv", "yaml", "xml", "sql", "md-table"],
@@ -461,6 +470,7 @@ export function buildWorkspaceRings(ws: WorkspaceConfig): BuiltWorkspaceRings {
   const photoCompress = makeSub("photo-compress", photoTools, "photo-tools");
   const photoUpscale = makeSub("photo-upscale", photoTools, "photo-tools");
   const photoTransform = makeSub("photo-transform", photoTools, "photo-tools");
+  const photoExtend = makeSub("photo-extend", photoTools, "photo-tools");
 
   const officeDocs = makeSub("office-docs", office, "office");
   const officeData = makeSub("office-data", office, "office");
@@ -482,6 +492,7 @@ export function buildWorkspaceRings(ws: WorkspaceConfig): BuiltWorkspaceRings {
     "photo-compress": photoCompress,
     "photo-upscale": photoUpscale,
     "photo-transform": photoTransform,
+    "photo-extend": photoExtend,
     office,
     "office-docs": officeDocs,
     "office-data": officeData,

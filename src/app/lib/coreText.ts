@@ -47,6 +47,7 @@ const ACTION_HINTS: { when: (id: string, hand: Hand) => boolean; does: string }[
   { when: is("nobg"), does: "to remove background" },
   { when: is("colorize"), does: "to colour with AI" },
   { when: startsWith("up-"), does: "to enlarge with AI" },
+  { when: startsWith("ext-"), does: "to extend with AI" },
   { when: is("tr-srt", "tr-vtt"), does: "to make subtitles with AI" },
   { when: startsWith("tr-"), does: "to write down what is said" },
   { when: is("square"), does: "to pad to 1:1 square" },

@@ -77,6 +77,21 @@ on the GPU through DirectML, Microsoft's redistributable component for Windows a
 releases, verified by SHA-256 (`scripts/fetch-onnxruntime.mjs`). ONNX Runtime's
 telemetry is switched off.
 
+## Extend
+
+Photo → Tools → Extend paints the new edges of a photo with big-lama (LaMa), on every
+system: as a Core ML model on the Mac (float16), built from the TorchScript export of
+big-lama that IOPaint publishes by `scripts/upscale-model/lama.py`, and on Windows and
+Linux as the ONNX export Carve publishes (`lama_fp32.onnx`), unchanged. No source code
+of LaMa is included in the app.
+
+| Model file (Mac / Windows and Linux) | Model | Authors | Licence |
+|---|---|---|---|
+| `lama.mlmodelc` / `lama.onnx` | big-lama, Resolution-robust Large Mask Inpainting with Fourier Convolutions | Roman Suvorov, Elizaveta Logacheva et al. (Samsung Research) | Apache-2.0, [`LICENSE-LaMa.txt`](LICENSE-LaMa.txt) |
+
+- LaMa: https://github.com/advimman/lama
+- ONNX export: https://huggingface.co/Carve/LaMa-ONNX (Apache-2.0)
+
 ## Transcribe (speech to text)
 
 Music → Transcribe and Video → Tools → Subtitles (and AI summaries of recordings) write

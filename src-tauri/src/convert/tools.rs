@@ -1,5 +1,5 @@
-// Photo room tools: background removal, AI upscaling, geometric transforms (rotate, flip, grayscale),
-// 1:1 square padding, lossless and target-size compression, and animated GIF creation.
+// Photo room tools: background removal, AI upscaling, AI Extend (src/convert/extend.rs),
+// geometric transforms (rotate, flip, grayscale), 1:1 square padding, lossless and target-size compression, and animated GIF creation.
 
 use image::codecs::gif::{GifEncoder, Repeat};
 use image::metadata::Orientation;
@@ -10,6 +10,7 @@ use std::path::Path;
 use tauri::ipc::Channel;
 
 use super::colour;
+use super::extend;
 use super::encode::{
     encode, encode_avif, encode_jpeg, encode_png_oxipng, encode_webp_bytes, flatten_on_white, has_transparency, resize,
     resize_exact, resize_to_fit, write_tiff_deflate, GIF_SPEED, JPEG_FULL_CHROMA,
@@ -31,7 +32,8 @@ pub(super) const SQUARE_MAX: u32 = 16_384;
 
 /// True if `format` is one of the Photo tools handled by this module.
 pub(super) fn is_tool(format: &str) -> bool {
-    matches!(
+    extend::ratio_of(format).is_some()
+        || matches!(
         format,
         "nobg"
             | "colorize"
@@ -76,6 +78,9 @@ pub(super) fn run_tool(
         return Err(format!("\"{name}\": photo tools only work on image files"));
     }
 
+    if let Some(ratio) = extend::ratio_of(tool) {
+        return extend_file(input, ratio, out_dir, options, on_step);
+    }
     match tool {
         "nobg" => remove_bg_file(input, out_dir, options),
         "up-2x" => upscale_file(input, 2, upscale::Engine::Photo, out_dir, options, on_step),
@@ -138,6 +143,26 @@ fn upscale_file(
         notes.push("lots of text: Upscale › Text keeps it sharp".into());
     }
     converted.note = (!notes.is_empty()).then(|| notes.join(", "));
+    Ok(converted)
+}
+
+/// Gives a photo the room for another shape (src/convert/extend.rs), the new edges
+/// painted by AI, in the file's own format: `beach_extended.jpg`. The size presets don't
+/// apply: the photo is kept as it is.
+fn extend_file(input: &Path, ratio: extend::Ratio, out_dir: Option<&Path>, options: &Options, on_step: OnPage) -> Result<Converted, String> {
+    let name = file_name(input);
+    let mut ext = same_format_ext(input)?;
+    // Icons have fixed shapes, and an animated GIF would keep only its first frame
+    if matches!(ext.as_str(), "ico" | "icns" | "gif" | "svg") {
+        ext = "png".into();
+    }
+    let (img, _) = open_oriented(input)?;
+    let extended = extend::extend(&img, ratio, &mut extend::Bundled, &mut upscale::Bundled, on_step)
+        .map_err(|why| format!("\"{name}\": {why}"))?;
+    let output = unique_output_path(input, out_dir, "extended", &ext);
+    encode(&extended, &ext, &output, options.quality)?;
+    let mut converted = Converted::file(input, &output);
+    converted.note = Some(format!("{} × {} px", extended.width(), extended.height()));
     Ok(converted)
 }
 

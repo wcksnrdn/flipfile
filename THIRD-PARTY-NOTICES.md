@@ -320,6 +320,22 @@ The published `ddcolor_paper_tiny` weights were converted to Core ML and ONNX fo
 
 ---
 
+### LaMa (big-lama) — paints the new edges for Extend (lama.mlmodelc / lama.onnx)
+
+Authors: Roman Suvorov, Elizaveta Logacheva, Anton Mashikhin, Anastasia Remizova, Arsenii
+Ashukha, Aleksei Silvestrov, Naejin Kong, Harshith Goka, Kiwoong Park, Victor Lempitsky
+(Samsung Research)  
+Source: https://github.com/advimman/lama  
+Paper: "Resolution-robust Large Mask Inpainting with Fourier Convolutions", WACV 2022  
+License: **Apache 2.0** (full text in `LICENSE-LaMa.txt`)
+
+On the Mac, the big-lama weights were converted to Core ML for a 512 x 512 input and
+stored in float16; on Windows and Linux, Carve's ONNX export of the same model
+(https://huggingface.co/Carve/LaMa-ONNX, Apache 2.0) is used unchanged. No source code
+of LaMa is included in the app.
+
+---
+
 ### Fonts for Upscale Text (models/fonts)
 
 Upscale Text types words again in the open font closest to the picture's. All are used
