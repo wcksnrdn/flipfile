@@ -37,6 +37,7 @@ mod memory;
 mod office_extra;
 mod output;
 mod pdf;
+mod pdf_structure;
 mod pdf_tools;
 mod searchable;
 mod slides;

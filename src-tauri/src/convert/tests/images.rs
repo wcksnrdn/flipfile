@@ -592,3 +592,84 @@ fn oversized_photos_are_refused_before_the_model_runs() {
 
     let _ = fs::remove_dir_all(&dir);
 }
+
+/// Two pages with a text field on the first and a bookmark for each page
+fn form_pdf(path: &Path) {
+    use lopdf::{dictionary, Object};
+    photo_pdf(path);
+    let mut doc = lopdf::Document::load(path).unwrap();
+    let pages: Vec<_> = doc.get_pages().values().copied().collect();
+    let field = doc.add_object(dictionary! {
+        "Type" => "Annot", "Subtype" => "Widget", "FT" => "Tx", "T" => Object::string_literal("name"),
+        "Rect" => vec![20.into(), 20.into(), 120.into(), 40.into()], "P" => pages[0],
+    });
+    doc.get_dictionary_mut(pages[0]).unwrap().set("Annots", vec![Object::Reference(field)]);
+    let outlines = doc.new_object_id();
+    let (first, second) = (doc.new_object_id(), doc.new_object_id());
+    doc.objects.insert(first, Object::Dictionary(dictionary! {
+        "Title" => Object::string_literal("Cover"), "Parent" => outlines, "Next" => second,
+        "Dest" => vec![pages[0].into(), "Fit".into()],
+    }));
+    doc.objects.insert(second, Object::Dictionary(dictionary! {
+        "Title" => Object::string_literal("Back"), "Parent" => outlines, "Prev" => first,
+        "Dest" => vec![pages[1].into(), "XYZ".into(), Object::Null, 100.into(), Object::Null],
+    }));
+    doc.objects.insert(outlines, Object::Dictionary(dictionary! { "Type" => "Outlines", "First" => first, "Last" => second, "Count" => 2 }));
+    let root = doc.trailer.get(b"Root").unwrap().as_reference().unwrap();
+    let catalog = doc.get_dictionary_mut(root).unwrap();
+    catalog.set("Outlines", outlines);
+    catalog.set("AcroForm", dictionary! { "Fields" => vec![Object::Reference(field)] });
+    doc.save(path).unwrap();
+}
+
+#[test]
+fn merged_pdfs_keep_their_forms_and_bookmarks() {
+    use lopdf::Object;
+    let dir = temp_dir("merge-forms");
+    let (a, b) = (dir.join("contract.pdf"), dir.join("appendix.pdf"));
+    form_pdf(&a);
+    form_pdf(&b);
+    let paths: Vec<String> = [&a, &b].iter().map(|p| p.to_string_lossy().into_owned()).collect();
+    let result = run_batch(&paths, "pdf", None, &Options::default(), "converted", &Channel::new(|_| Ok(()))).unwrap();
+    assert!(result.errors.is_empty(), "{:?}", result.errors);
+    assert_eq!(result.pages, 4);
+
+    let doc = lopdf::Document::load(&result.outputs[0]).unwrap();
+    let pages: Vec<_> = doc.get_pages().values().copied().collect();
+    let catalog = doc.catalog().unwrap();
+    // The form, both fields in it, the second renamed so they fill apart
+    let form = doc.dereference(catalog.get(b"AcroForm").unwrap()).unwrap().1.as_dict().unwrap();
+    let fields: Vec<_> = form.get(b"Fields").unwrap().as_array().unwrap().iter().map(|f| f.as_reference().unwrap()).collect();
+    let names: Vec<_> = fields.iter().map(|&f| doc.get_dictionary(f).unwrap().get(b"T").unwrap().as_str().unwrap().to_vec()).collect();
+    assert_eq!(names, [b"name".to_vec(), b"name_2".to_vec()]);
+
+    // A bookmark per document, its own inside, on its pages in the merged PDF
+    let outlines = doc.dereference(catalog.get(b"Outlines").unwrap()).unwrap().1.as_dict().unwrap();
+    let mut top = vec![];
+    let mut next = outlines.get(b"First").and_then(Object::as_reference).ok();
+    while let Some(id) = next {
+        let item = doc.get_dictionary(id).unwrap();
+        let page_of = |item: &lopdf::Dictionary| pages.iter().position(|&p| Some(p) == item.get(b"Dest").unwrap().as_array().unwrap()[0].as_reference().ok());
+        let mut children = vec![];
+        let mut child = item.get(b"First").and_then(Object::as_reference).ok();
+        while let Some(c) = child {
+            let entry = doc.get_dictionary(c).unwrap();
+            children.push((String::from_utf8_lossy(entry.get(b"Title").unwrap().as_str().unwrap()).into_owned(), page_of(entry)));
+            child = entry.get(b"Next").and_then(Object::as_reference).ok();
+        }
+        top.push((String::from_utf8_lossy(item.get(b"Title").unwrap().as_str().unwrap()).into_owned(), page_of(item), children));
+        next = item.get(b"Next").and_then(Object::as_reference).ok();
+    }
+    assert_eq!(
+        top,
+        [
+            ("contract".to_string(), Some(0), vec![("Cover".to_string(), Some(0)), ("Back".to_string(), Some(1))]),
+            ("appendix".to_string(), Some(2), vec![("Cover".to_string(), Some(2)), ("Back".to_string(), Some(3))]),
+        ]
+    );
+    // PDFium sees them too
+    let pdfium = crate::pdf::render::pdfium().unwrap();
+    let merged = pdfium.load_pdf_from_file(&result.outputs[0], None).unwrap();
+    assert_eq!(merged.bookmarks().iter().count(), 6);
+    assert_eq!(merged.form().map(|f| f.form_type()), Some(pdfium_render::prelude::PdfFormType::Acrobat));
+}
