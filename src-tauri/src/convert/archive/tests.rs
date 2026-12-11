@@ -16,7 +16,7 @@ fn quiet() -> Channel<Progress> {
 
 fn drop_on(paths: &[&Path], format: &str) -> BatchResult {
     let paths: Vec<String> = paths.iter().map(|p| p.to_string_lossy().into_owned()).collect();
-    run(&paths, format, None, &quiet()).unwrap()
+    run(&paths, format, None, &quiet(), None).unwrap()
 }
 
 fn mtime(path: &Path) -> u64 {
@@ -153,7 +153,7 @@ fn archives_convert_between_formats() {
 
     // A ZIP dropped on ZIP is refused, not wrapped in another ZIP
     let paths = vec![back.to_string_lossy().into_owned()];
-    let err = run(&paths, "zip", None, &quiet()).err().unwrap();
+    let err = run(&paths, "zip", None, &quiet(), None).err().unwrap();
     assert!(err.contains("already a ZIP"), "{err}");
     // An Office file is a ZIP inside, but dropping it on ZIP packs it
     fs::copy(&back, dir.join("slides.pptx")).unwrap();
@@ -254,7 +254,7 @@ fn password_protected_and_damaged_archives_fail_cleanly() {
     zip.write_all(b"classified").unwrap();
     zip.finish().unwrap();
     let paths = vec![locked.to_string_lossy().into_owned()];
-    let result = run(&paths, EXTRACT, None, &quiet()).unwrap();
+    let result = run(&paths, EXTRACT, None, &quiet(), None).unwrap();
     assert!(result.errors[0].contains("password-protected"), "{:?}", result.errors);
 
     // Cut in half
@@ -264,14 +264,14 @@ fn password_protected_and_damaged_archives_fail_cleanly() {
         let bytes = fs::read(&archive).unwrap();
         fs::write(&archive, &bytes[..bytes.len() / 2]).unwrap();
         let paths = vec![archive.to_string_lossy().into_owned()];
-        let result = run(&paths, EXTRACT, None, &quiet()).unwrap();
+        let result = run(&paths, EXTRACT, None, &quiet(), None).unwrap();
         assert_eq!(result.errors.len(), 1, "{format}");
         assert!(result.outputs.is_empty(), "{format}");
         fs::remove_file(&archive).unwrap();
     }
     // Not an archive at all
     let paths = vec![folder.join("readme.txt").to_string_lossy().into_owned()];
-    let result = run(&paths, EXTRACT, None, &quiet()).unwrap();
+    let result = run(&paths, EXTRACT, None, &quiet(), None).unwrap();
     assert!(result.errors[0].contains("is not an archive"), "{:?}", result.errors);
     // No hidden folders left over
     let hidden: Vec<_> = fs::read_dir(&dir).unwrap().filter_map(|e| e.ok()).filter(|e| e.file_name().to_string_lossy().starts_with('.')).collect();
@@ -420,4 +420,44 @@ fn very_long_names_still_extract() {
     let out = drop_on(&[Path::new(&packed.outputs[0])], EXTRACT);
     assert!(out.errors.is_empty(), "{:?}", out.errors);
     assert_eq!(fs::read_to_string(dir.join(&long)).unwrap(), "long");
+}
+
+fn with_password(paths: &[&Path], format: &str, password: Option<&str>) -> Result<BatchResult, String> {
+    let paths: Vec<String> = paths.iter().map(|p| p.to_string_lossy().into_owned()).collect();
+    run(&paths, format, None, &quiet(), password)
+}
+
+#[test]
+fn locked_archives_need_their_password() {
+    let dir = temp_dir("locked");
+    let folder = sample_folder(&dir);
+    for format in ["zip-lock", "7z-lock"] {
+        assert!(with_password(&[&folder], format, None).err().unwrap().contains("password is needed"));
+        assert!(with_password(&[&folder], format, Some("abc")).err().unwrap().contains("at least 4"));
+        let packed = with_password(&[&folder], format, Some("kopi susu 2026")).unwrap();
+        let archive = PathBuf::from(&packed.outputs[0]);
+        let bytes = fs::read(&archive).unwrap();
+        if format == "7z-lock" {
+            // 7Z hides the names too
+            assert!(!bytes.windows(9).any(|w| w == b"readme.tx"), "names are encrypted");
+        }
+        // Nothing readable inside without the password
+        assert!(!bytes.windows(13).any(|w| w == b"hello archive"), "{format}: contents are encrypted");
+
+        let locked = with_password(&[&archive], EXTRACT, None).unwrap();
+        assert!(locked.errors[0].contains(LOCKED), "{format}: {:?}", locked.errors);
+        let wrong = with_password(&[&archive], EXTRACT, Some("teh manis")).unwrap();
+        assert!(wrong.errors[0].contains("wrong password"), "{format}: {:?}", wrong.errors);
+        let opened = with_password(&[&archive], EXTRACT, Some("kopi susu 2026")).unwrap();
+        assert!(opened.errors.is_empty(), "{format}: {:?}", opened.errors);
+        let out = PathBuf::from(&opened.outputs[0]);
+        assert_same_tree(&out);
+        fs::remove_dir_all(&out).unwrap();
+        fs::remove_file(&archive).unwrap();
+    }
+    // An archive dropped on a locked format gets a locked copy
+    let zip = PathBuf::from(&drop_on(&[&folder], "zip").outputs[0]);
+    let locked = with_password(&[&zip], "zip-lock", Some("rahasia!")).unwrap();
+    assert_eq!(file_name(Path::new(&locked.outputs[0])), "Project Files_locked.zip");
+    assert!(with_password(&[Path::new(&locked.outputs[0])], EXTRACT, None).unwrap().errors[0].contains(LOCKED));
 }

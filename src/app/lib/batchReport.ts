@@ -17,7 +17,8 @@ const labelsOf = ({ format, preset }: BatchJob) => {
 };
 
 // The Files room (src-tauri/src/convert/archive)
-export const ARCHIVE_FORMATS = ["zip", "7z", "tar", "tar-gz", "tar-xz", "tar-zst", "tar-bz2"];
+export const LOCK_FORMATS = ["zip-lock", "7z-lock"];
+export const ARCHIVE_FORMATS = ["zip", "7z", "tar", "tar-gz", "tar-xz", "tar-zst", "tar-bz2", ...LOCK_FORMATS];
 export const EXTRACT = "extract";
 const FONT_FORMATS = ["font-desktop", "woff", "woff2"];
 const ARCHIVE_FILE =
@@ -30,7 +31,9 @@ const verbOf = ({ format, paths }: BatchJob) =>
   format === EXTRACT
     ? "Extracting"
     : ARCHIVE_FORMATS.includes(format)
-      ? "Packing"
+      ? LOCK_FORMATS.includes(format)
+        ? "Locking"
+        : "Packing"
       : format.startsWith("up-")
         ? "Upscaling"
         : format === "colorize"

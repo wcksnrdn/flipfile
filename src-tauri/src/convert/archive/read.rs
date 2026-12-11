@@ -9,13 +9,14 @@ use std::time::SystemTime;
 use super::clock::{self, Civil};
 use super::detect::{is_tar_header, read_full, stem, Kind};
 use super::staging::{read_err, Counted, Meter, Staging};
+use super::{LOCKED, WRONG_PASSWORD};
 
 /// Writes the contents of `archive` (of `kind`, not `System`) into `staging`
-pub(super) fn extract(archive: &Path, kind: Kind, staging: &mut Staging, meter: &Meter) -> Result<(), String> {
+pub(super) fn extract(archive: &Path, kind: Kind, staging: &mut Staging, meter: &Meter, password: Option<&str>) -> Result<(), String> {
     let file = File::open(archive).map_err(read_err)?;
     match kind {
-        Kind::Zip => zip(file, staging, meter),
-        Kind::SevenZ => seven_z(file, staging, meter),
+        Kind::Zip => zip(file, staging, meter, password),
+        Kind::SevenZ => seven_z(file, staging, meter, password),
         Kind::Tar => tar(BufReader::with_capacity(1 << 20, Counted { inner: file, meter }), staging),
         Kind::Gzip | Kind::Bzip2 | Kind::Xz | Kind::Zstd | Kind::Lzip => {
             let reader = Counted { inner: BufReader::with_capacity(1 << 20, file), meter };
@@ -88,16 +89,21 @@ fn tar(reader: impl Read, staging: &mut Staging) -> Result<(), String> {
     Ok(())
 }
 
-fn zip(file: File, staging: &mut Staging, meter: &Meter) -> Result<(), String> {
+fn zip(file: File, staging: &mut Staging, meter: &Meter, password: Option<&str>) -> Result<(), String> {
     let reader = Counted { inner: BufReader::with_capacity(1 << 20, file), meter };
     let mut archive = zip::ZipArchive::new(reader).map_err(zip_err)?;
     let total: u64 = (0..archive.len()).filter_map(|i| archive.by_index_raw(i).ok().map(|f| f.size())).sum();
     staging.check_size(total)?;
     for i in 0..archive.len() {
-        let mut entry = archive.by_index(i).map_err(zip_err)?;
-        if entry.encrypted() {
-            return Err("is password-protected".into());
-        }
+        let encrypted = archive.by_index_raw(i).map(|f| f.encrypted()).unwrap_or(false);
+        let mut entry = match (encrypted, password) {
+            (true, None) => return Err(LOCKED.into()),
+            (true, Some(password)) => archive.by_index_decrypt(i, password.as_bytes()).map_err(|e| match e {
+                zip::result::ZipError::InvalidPassword => WRONG_PASSWORD.to_string(),
+                e => zip_err(e),
+            })?,
+            (false, _) => archive.by_index(i).map_err(zip_err)?,
+        };
         let name = entry.name().map_err(zip_err)?.into_owned();
         let modified = zip_time(&entry);
         if entry.is_dir() {
@@ -110,7 +116,12 @@ fn zip(file: File, staging: &mut Staging, meter: &Meter) -> Result<(), String> {
             let mode = entry.unix_mode();
             staging.file(&name, &mut entry, mode, modified).map_err(|e| {
                 // The zip crate reports a bad checksum as an I/O error
-                if e.contains("Invalid checksum") { "is damaged (a file inside fails its checksum)".into() } else { e }
+                // (with an old ZipCrypto password, also what a wrong one gives)
+                if e.contains("Invalid checksum") {
+                    if encrypted { WRONG_PASSWORD.into() } else { "is damaged (a file inside fails its checksum)".into() }
+                } else {
+                    e
+                }
             })?;
         }
     }
@@ -153,10 +164,12 @@ fn zip_err(e: zip::result::ZipError) -> String {
 /// "Ultra" needs 64 MB per stream, the largest dictionary it offers is 1.5 GB
 const SEVEN_Z_MEMORY_KB: usize = 2 * 1024 * 1024;
 
-fn seven_z(file: File, staging: &mut Staging, meter: &Meter) -> Result<(), String> {
+fn seven_z(file: File, staging: &mut Staging, meter: &Meter, password: Option<&str>) -> Result<(), String> {
     use sevenz_rust2::{ArchiveReader, Password};
     let reader = Counted { inner: BufReader::with_capacity(1 << 20, file), meter };
-    let mut archive = ArchiveReader::new_with_memory_limit(reader, Password::empty(), SEVEN_Z_MEMORY_KB).map_err(seven_z_err)?;
+    let key = password.map_or_else(Password::empty, Password::new);
+    let wrong = |e| if password.is_some() { seven_z_wrong(e) } else { seven_z_err(e) };
+    let mut archive = ArchiveReader::new_with_memory_limit(reader, key, SEVEN_Z_MEMORY_KB).map_err(wrong)?;
     let total: u64 = archive.archive().files.iter().map(|f| f.size()).sum();
     staging.check_size(total)?;
     let threads = std::thread::available_parallelism().map_or(1, |n| n.get()) as u32;
@@ -192,13 +205,27 @@ fn seven_z(file: File, staging: &mut Staging, meter: &Meter) -> Result<(), Strin
     if let Some(e) = failure {
         return Err(e);
     }
-    result.map_err(seven_z_err)
+    result.map_err(wrong)
+}
+
+/// With a password given, a failure to decode means it was the wrong one
+fn seven_z_wrong(e: sevenz_rust2::Error) -> String {
+    use sevenz_rust2::Error;
+    match e {
+        Error::PasswordRequired | Error::MaybeBadPassword(_) | Error::ChecksumVerificationFailed | Error::NextHeaderCrcMismatch => {
+            WRONG_PASSWORD.into()
+        }
+        e => match seven_z_err(e) {
+            text if text.contains("damaged") || text.contains("password") => WRONG_PASSWORD.into(),
+            text => text,
+        },
+    }
 }
 
 fn seven_z_err(e: sevenz_rust2::Error) -> String {
     use sevenz_rust2::Error;
     match e {
-        Error::PasswordRequired | Error::MaybeBadPassword(_) => "is password-protected".into(),
+        Error::PasswordRequired | Error::MaybeBadPassword(_) => LOCKED.into(),
         Error::UnsupportedCompressionMethod(method) => format!("uses a compression flipfile can't read ({method})"),
         Error::Io(e, _) => read_err(e),
         Error::MaxMemLimited { .. } => "needs more memory to open than flipfile allows".into(),

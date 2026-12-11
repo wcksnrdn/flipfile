@@ -1,7 +1,16 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { failureToast, type ToastData } from "../../toast/toast";
 import { AI_SUMMARY } from "../../workshop/workshop";
-import { batchProgressStatus, batchReport, batchStartStatus, failedBatch } from "../lib/batchReport";
+import type { PasswordRequest } from "../../password/PasswordDialog";
+import {
+  ARCHIVE_FORMATS,
+  EXTRACT,
+  LOCK_FORMATS,
+  batchProgressStatus,
+  batchReport,
+  batchStartStatus,
+  failedBatch,
+} from "../lib/batchReport";
 import { STATUS_CLEAR_MS } from "../lib/constants";
 import type { BatchResult, Execute, Progress } from "../lib/types";
 import type { StatusActions } from "./useStatus";
@@ -9,9 +18,17 @@ import type { StatusActions } from "./useStatus";
 // The notification bubble beside the circle (src-tauri/src/toast.rs)
 const showBubble = (toast: ToastData) => invoke("toast_show", { toast }).catch(() => {});
 
-/** Runs conversions and AI summaries on the backend, reporting on the circle and the bubble */
-export function useConversion(status: StatusActions) {
-  const runBatch = async (paths: string[], format: string, toDownloads: boolean, preset: string | null) => {
+// What the backend says about an archive that needs a password (src-tauri/src/convert/archive)
+const LOCKED = "is password-protected";
+const WRONG = "wrong password";
+
+const nameOf = (path: string) => path.split(/[\\/]/).pop() ?? path;
+let requests = 0;
+
+/** Runs conversions and AI summaries on the backend, reporting on the circle and the bubble.
+ *  `askPassword` shows the password card: for locking an archive, or opening a locked one. */
+export function useConversion(status: StatusActions, askPassword: (request: PasswordRequest) => void) {
+  const runBatch = async (paths: string[], format: string, toDownloads: boolean, preset: string | null, password?: string) => {
     const job = { paths, format, preset };
     status.show(batchStartStatus(job));
 
@@ -21,9 +38,26 @@ export function useConversion(status: StatusActions) {
 
     let result: BatchResult;
     try {
-      result = await invoke<BatchResult>("convert_batch", { paths, format, onProgress, toDownloads, preset });
+      result = await invoke<BatchResult>("convert_batch", { paths, format, onProgress, toDownloads, preset, password: password ?? null });
     } catch (e) {
       result = failedBatch(e);
+    }
+
+    // Archives that need a password: asked for, then tried again (the others are done)
+    const archive = format === EXTRACT || (ARCHIVE_FORMATS.includes(format) && !LOCK_FORMATS.includes(format));
+    const locked = archive
+      ? paths.filter((p) => result.errors.some((e) => e.includes(`"${nameOf(p)}"`) && (e.includes(LOCKED) || e.includes(WRONG))))
+      : [];
+    if (locked.length > 0) {
+      status.show({ title: "Password", hint: `needed for ${locked.length === 1 ? nameOf(locked[0]) : `${locked.length} archives`}`, tone: "err" });
+      askPassword({
+        id: ++requests,
+        mode: "open",
+        names: locked.map(nameOf),
+        error: password !== undefined ? "Wrong password. Try again." : undefined,
+        submit: (next) => runBatch(locked, format, toDownloads, preset, next),
+      });
+      return;
     }
 
     const report = batchReport(job, result);
@@ -40,8 +74,19 @@ export function useConversion(status: StatusActions) {
     });
   };
 
-  const execute: Execute = (paths, format, toDownloads, preset) =>
-    format === AI_SUMMARY ? summarize(paths, toDownloads) : runBatch(paths, format, toDownloads, preset);
+  const execute: Execute = (paths, format, toDownloads, preset) => {
+    if (format === AI_SUMMARY) return summarize(paths, toDownloads);
+    // A locked archive needs its password first
+    if (LOCK_FORMATS.includes(format)) {
+      return askPassword({
+        id: ++requests,
+        mode: "lock",
+        names: paths.map(nameOf),
+        submit: (password) => runBatch(paths, format, toDownloads, preset, password),
+      });
+    }
+    runBatch(paths, format, toDownloads, preset);
+  };
 
   return execute;
 }

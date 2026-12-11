@@ -36,13 +36,32 @@ use write::{collect, Target};
 
 pub(super) const EXTRACT: &str = "extract";
 
+/// What an archive that needs a password says; the UI asks for one when it sees it
+pub(super) const LOCKED: &str = "is password-protected";
+pub(super) const WRONG_PASSWORD: &str = "wrong password: it didn't open the archive";
+
+/// ZIP or 7Z with a password (AES-256)
+fn is_locked(format: &str) -> bool {
+    matches!(format, "zip-lock" | "7z-lock")
+}
+
 /// Whether `format` is one of the Files room's
 pub(super) fn is_archive_target(format: &str) -> bool {
     format == EXTRACT || Target::from_format(format).is_some()
 }
 
+/// Shortest password a locked archive takes
+const MIN_PASSWORD: usize = 4;
+
 /// Runs a drop on an archive format or on Extract
-pub(super) fn run(paths: &[String], format: &str, out_dir: Option<&Path>, progress: &Channel<Progress>) -> Result<BatchResult, String> {
+pub(super) fn run(
+    paths: &[String],
+    format: &str,
+    out_dir: Option<&Path>,
+    progress: &Channel<Progress>,
+    password: Option<&str>,
+) -> Result<BatchResult, String> {
+    let password = password.filter(|p| !p.is_empty());
     let single = paths.len() == 1;
     let report = |done: usize, total: usize| {
         if single {
@@ -51,19 +70,29 @@ pub(super) fn run(paths: &[String], format: &str, out_dir: Option<&Path>, progre
     };
 
     if format == EXTRACT {
-        return Ok(each(paths, progress, |p| extract_file(Path::new(p), out_dir, &report)));
+        return Ok(each(paths, progress, |p| extract_file(Path::new(p), out_dir, &report, password)));
     }
     let target = Target::from_format(format).ok_or("This format is not supported yet")?;
+    let lock = if is_locked(format) {
+        match password {
+            Some(p) if p.chars().count() >= MIN_PASSWORD => Some(p),
+            Some(_) => return Err(format!("A password needs at least {MIN_PASSWORD} characters")),
+            None => return Err("A password is needed to lock the archive".into()),
+        }
+    } else {
+        None
+    };
 
     // Archives dropped on another archive format are converted, each on its own
     let archives = paths.iter().all(|p| is_archive_file(Path::new(p)));
-    if archives && paths.iter().all(|p| !is_already(Path::new(p), target)) {
-        return Ok(each(paths, progress, |p| convert_archive(Path::new(p), target, out_dir, &report)));
+    // (an archive dropped on a locked format is locked, whatever its format)
+    if archives && (lock.is_some() || paths.iter().all(|p| !is_already(Path::new(p), target))) {
+        return Ok(each(paths, progress, |p| convert_archive(Path::new(p), target, out_dir, &report, password, lock)));
     }
     if single && archives {
         return Err(format!("\"{}\" is already a {}", file_name(Path::new(&paths[0])), target.ext().to_uppercase()));
     }
-    pack(paths, target, out_dir, &report)
+    pack(paths, target, out_dir, &report, lock)
 }
 
 /// One result per file, converted in parallel
@@ -111,7 +140,13 @@ fn is_already(path: &Path, target: Target) -> bool {
 
 /// Everything dropped, in one archive next to the first item: `Photos.zip` for one
 /// folder, `report.zip` for one file, `Archive.zip` for several (as macOS names them)
-fn pack(paths: &[String], target: Target, out_dir: Option<&Path>, report: &(dyn Fn(usize, usize) + Sync)) -> Result<BatchResult, String> {
+fn pack(
+    paths: &[String],
+    target: Target,
+    out_dir: Option<&Path>,
+    report: &(dyn Fn(usize, usize) + Sync),
+    lock: Option<&str>,
+) -> Result<BatchResult, String> {
     let roots: Vec<PathBuf> = paths.iter().map(PathBuf::from).collect();
     let items = collect(&roots)?;
     let first = &roots[0];
@@ -127,7 +162,7 @@ fn pack(paths: &[String], target: Target, out_dir: Option<&Path>, report: &(dyn 
 
     let total: u64 = items.iter().map(|i| i.size).sum();
     let meter = Meter::new(total, report);
-    write::write(&items, target, &output, &meter)?;
+    write::write(&items, target, &output, &meter, lock)?;
 
     let files = items.iter().filter(|i| matches!(i.kind, write::ItemKind::File)).count();
     Ok(BatchResult {
@@ -143,7 +178,12 @@ fn pack(paths: &[String], target: Target, out_dir: Option<&Path>, report: &(dyn 
 // ─── Extracting ────────────────────────────────────────────────────────────
 
 /// Extracts `archive` next to itself (or into `out_dir`)
-fn extract_file(archive: &Path, out_dir: Option<&Path>, report: &(dyn Fn(usize, usize) + Sync)) -> Result<Converted, String> {
+fn extract_file(
+    archive: &Path,
+    out_dir: Option<&Path>,
+    report: &(dyn Fn(usize, usize) + Sync),
+    password: Option<&str>,
+) -> Result<Converted, String> {
     let name = file_name(archive);
     let kind = sniff(archive).ok_or_else(|| format!("\"{name}\" is not an archive"))?;
     let dir = out_dir.map(Path::to_path_buf).unwrap_or_else(|| archive.parent().unwrap_or(Path::new(".")).to_path_buf());
@@ -152,7 +192,7 @@ fn extract_file(archive: &Path, out_dir: Option<&Path>, report: &(dyn Fn(usize, 
 
     let mut staging = Staging::create(hidden_folder(&dir, &detect::stem(archive)))
         .map_err(|e| format!("\"{name}\": {e}"))?;
-    let result = unpack(archive, kind, &mut staging, &meter).and_then(|()| place(&staging, &dir, &detect::stem(archive)));
+    let result = unpack(archive, kind, &mut staging, &meter, password).and_then(|()| place(&staging, &dir, &detect::stem(archive)));
     match result {
         Ok(output) => {
             let _ = fs::remove_dir(&staging.root);
@@ -166,16 +206,16 @@ fn extract_file(archive: &Path, out_dir: Option<&Path>, report: &(dyn Fn(usize, 
 }
 
 /// Extracts `archive` of `kind` into `staging`, with whichever reader handles it
-fn unpack(archive: &Path, kind: Kind, staging: &mut Staging, meter: &Meter) -> Result<(), String> {
+fn unpack(archive: &Path, kind: Kind, staging: &mut Staging, meter: &Meter, password: Option<&str>) -> Result<(), String> {
     match kind {
         Kind::System => {
-            system::extract(archive, &staging.root)?;
+            system::extract(archive, &staging.root, password)?;
             // What bsdtar wrote: counted, and checked like our own (links pointing
             // outside the folder are removed)
             staging.files = audit(&staging.root, &staging.root);
             meter.complete();
         }
-        _ => read::extract(archive, kind, staging, meter)?,
+        _ => read::extract(archive, kind, staging, meter, password)?,
     }
     staging.finish();
     Ok(())
@@ -273,7 +313,14 @@ fn writable(path: &Path) {
 // ─── Converting ────────────────────────────────────────────────────────────
 
 /// `photos.rar` dropped on ZIP: `photos.zip` with the same contents, next to it
-fn convert_archive(archive: &Path, target: Target, out_dir: Option<&Path>, report: &(dyn Fn(usize, usize) + Sync)) -> Result<Converted, String> {
+fn convert_archive(
+    archive: &Path,
+    target: Target,
+    out_dir: Option<&Path>,
+    report: &(dyn Fn(usize, usize) + Sync),
+    password: Option<&str>,
+    lock: Option<&str>,
+) -> Result<Converted, String> {
     let name = file_name(archive);
     let kind = sniff(archive).ok_or_else(|| format!("\"{name}\" is not an archive"))?;
     let dir = out_dir.map(Path::to_path_buf).unwrap_or_else(|| archive.parent().unwrap_or(Path::new(".")).to_path_buf());
@@ -282,7 +329,7 @@ fn convert_archive(archive: &Path, target: Target, out_dir: Option<&Path>, repor
     // Extracted next to where the result goes (same disk, so the space check holds)
     let mut staging = Staging::create(hidden_folder(&dir, &detect::stem(archive))).map_err(|e| format!("\"{name}\": {e}"))?;
     let result = (|| {
-        unpack(archive, kind, &mut staging, &Meter::part(size, (0, 400), report))?;
+        unpack(archive, kind, &mut staging, &Meter::part(size, (0, 400), report), password)?;
         let mut roots: Vec<PathBuf> = fs::read_dir(&staging.root)
             .map_err(|e| format!("could not be read: {e}"))?
             .filter_map(|e| e.ok().map(|e| e.path()))
@@ -293,8 +340,10 @@ fn convert_archive(archive: &Path, target: Target, out_dir: Option<&Path>, repor
         }
         let items = collect(&roots)?;
         let total = items.iter().map(|i| i.size).sum();
-        let output = named_output_path(&dir, &detect::stem(archive), Some(target.ext()));
-        write::write(&items, target, &output, &Meter::part(total, (400, 1000), report))?;
+        // A locked copy says so, next to the original it was made from
+        let base = if lock.is_some() { format!("{}_locked", detect::stem(archive)) } else { detect::stem(archive) };
+        let output = named_output_path(&dir, &base, Some(target.ext()));
+        write::write(&items, target, &output, &Meter::part(total, (400, 1000), report), lock)?;
         Ok((output, items.iter().filter(|i| matches!(i.kind, write::ItemKind::File)).count()))
     })();
     let _ = fs::remove_dir_all(&staging.root);

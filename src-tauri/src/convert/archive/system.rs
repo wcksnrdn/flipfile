@@ -24,7 +24,7 @@ fn bsdtar() -> Option<PathBuf> {
 }
 
 /// Extracts `archive` into the (empty) folder `into`
-pub(super) fn extract(archive: &Path, into: &Path) -> Result<(), String> {
+pub(super) fn extract(archive: &Path, into: &Path, password: Option<&str>) -> Result<(), String> {
     let Some(tar) = bsdtar() else {
         return Err(if cfg!(target_os = "linux") {
             "can be opened once bsdtar (libarchive-tools) is installed".into()
@@ -34,6 +34,9 @@ pub(super) fn extract(archive: &Path, into: &Path) -> Result<(), String> {
     };
     let mut command = Command::new(tar);
     command.arg("-x").arg("-f").arg(archive).arg("-C").arg(into).arg("--no-same-owner");
+    if let Some(password) = password {
+        command.arg("--passphrase").arg(password);
+    }
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -46,7 +49,7 @@ pub(super) fn extract(archive: &Path, into: &Path) -> Result<(), String> {
     }
     let message = String::from_utf8_lossy(&output.stderr).to_lowercase();
     Err(if message.contains("passphrase") || message.contains("encrypt") || message.contains("password") {
-        "is password-protected".into()
+        if password.is_some() { super::WRONG_PASSWORD.into() } else { super::LOCKED.into() }
     } else if message.contains("unrecognized archive format") || message.contains("not supported") || message.contains("unsupported") {
         if cfg!(windows) && message.contains("rar") {
             "is a RAR archive, which Windows 11 can open (this Windows can't)".into()

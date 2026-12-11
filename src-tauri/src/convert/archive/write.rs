@@ -31,8 +31,8 @@ pub(crate) enum Target {
 impl Target {
     pub(crate) fn from_format(format: &str) -> Option<Target> {
         Some(match format {
-            "zip" => Target::Zip,
-            "7z" => Target::SevenZ,
+            "zip" | "zip-lock" => Target::Zip,
+            "7z" | "7z-lock" => Target::SevenZ,
             "tar" => Target::Tar,
             "tar-gz" => Target::TarGz,
             "tar-xz" => Target::TarXz,
@@ -173,12 +173,12 @@ pub(crate) fn natural_cmp(a: &str, b: &str) -> std::cmp::Ordering {
 }
 
 /// Writes `items` into a new archive at `output`. On failure nothing is left behind.
-pub(crate) fn write(items: &[Item], target: Target, output: &Path, meter: &Meter) -> Result<(), String> {
+pub(crate) fn write(items: &[Item], target: Target, output: &Path, meter: &Meter, password: Option<&str>) -> Result<(), String> {
     let file = File::create(output).map_err(|e| format!("Could not save: {e}"))?;
     let out = BufWriter::with_capacity(1 << 20, file);
     let result = match target {
-        Target::Zip => write_zip(items, out, meter),
-        Target::SevenZ => write_7z(items, out, meter),
+        Target::Zip => write_zip(items, out, meter, password),
+        Target::SevenZ => write_7z(items, out, meter, password),
         _ => write_tar(items, target, out, meter),
     };
     if result.is_err() {
@@ -239,9 +239,30 @@ fn zip_options(item: &Item) -> zip::write::FullFileOptions<'static, 'static> {
     options
 }
 
-fn write_zip<W: Write + Seek>(items: &[Item], out: W, meter: &Meter) -> Result<(), String> {
+fn write_zip<W: Write + Seek>(items: &[Item], out: W, meter: &Meter, password: Option<&str>) -> Result<(), String> {
     let mut zip = zip::ZipWriter::new(out);
     let zip_err = |e: zip::result::ZipError| format!("Could not save: {e}");
+    if let Some(password) = password {
+        // Every file encrypted with AES-256 (WinZip's scheme, which 7-Zip, WinRAR, Keka and
+        // flipfile open); encryption happens as it is written, so one file at a time
+        for item in items {
+            match &item.kind {
+                ItemKind::Dir => zip.add_directory(format!("{}/", item.name), zip_options(item)).map_err(zip_err)?,
+                ItemKind::Link(target) => {
+                    let target = target.to_string_lossy().replace('\\', "/");
+                    zip.add_symlink(&item.name, target, zip_options(item)).map_err(zip_err)?;
+                }
+                ItemKind::File => {
+                    let file = File::open(&item.source).map_err(open_err(item))?;
+                    let options = zip_options(item).with_aes_encryption(zip::AesMode::Aes256, password);
+                    zip.start_file(&item.name, options).map_err(zip_err)?;
+                    io::copy(&mut Counted { inner: file, meter }, &mut zip).map_err(open_err(item))?;
+                }
+            }
+        }
+        zip.finish().map_err(zip_err)?.flush().map_err(|e| format!("Could not save: {e}"))?;
+        return Ok(());
+    }
     let mut i = 0;
     while i < items.len() {
         let item = &items[i];
@@ -319,14 +340,21 @@ fn compress_one(item: &Item, meter: &Meter) -> Result<zip::PreparedZipFile, Stri
 
 // ─── 7Z ────────────────────────────────────────────────────────────────────
 
-fn write_7z<W: Write + Seek>(items: &[Item], out: W, meter: &Meter) -> Result<(), String> {
-    use sevenz_rust2::encoder_options::{EncoderOptions, Lzma2Options};
-    use sevenz_rust2::{ArchiveEntry, ArchiveWriter, EncoderConfiguration, EncoderMethod, NtTime, SourceReader};
+fn write_7z<W: Write + Seek>(items: &[Item], out: W, meter: &Meter, password: Option<&str>) -> Result<(), String> {
+    use sevenz_rust2::encoder_options::{AesEncoderOptions, EncoderOptions, Lzma2Options};
+    use sevenz_rust2::{ArchiveEntry, ArchiveWriter, EncoderConfiguration, EncoderMethod, NtTime, Password, SourceReader};
 
     let err = |e: sevenz_rust2::Error| format!("Could not save: {e}");
     let mut sz = ArchiveWriter::new(out).map_err(err)?;
-    // No encryption, so no encrypted header either
-    sz.set_encrypt_header(false);
+    // With a password, everything is AES-256 encrypted, the list of names too (7-Zip's
+    // "Encrypt file names"); without one there is nothing to hide
+    sz.set_encrypt_header(password.is_some());
+    let aes = || password.map(|p| EncoderConfiguration::from(AesEncoderOptions::new(Password::new(p))));
+    let methods = |inner: EncoderConfiguration| match aes() {
+        Some(aes) => vec![aes, inner],
+        None => vec![inner],
+    };
+    sz.set_content_methods(methods(EncoderConfiguration::new(EncoderMethod::LZMA2)));
 
     let entry_for = |item: &Item| {
         let mut entry = match item.kind {
@@ -382,7 +410,7 @@ fn write_7z<W: Write + Seek>(items: &[Item], out: W, meter: &Meter) -> Result<()
         }
         let total: u64 = group.iter().map(|i| i.size).sum();
         let config = if compress { lzma2(total) } else { EncoderConfiguration::new(EncoderMethod::COPY) };
-        sz.set_content_methods(vec![config]);
+        sz.set_content_methods(methods(config));
         let entries: Vec<ArchiveEntry> = group.iter().map(|i| entry_for(i)).collect();
         let readers: Vec<SourceReader<Lazy>> =
             group.iter().map(|i| SourceReader::new(Lazy { path: i.source.clone(), file: None, done: false, meter })).collect();

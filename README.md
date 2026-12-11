@@ -310,6 +310,7 @@ Drop files or whole folders on **Files** in the lobby.
 - **Pack**: **ZIP**, **7Z**, **TAR.GZ**, and under **More** TAR, TAR.XZ, TAR.ZST and TAR.BZ2. Everything dropped goes into one archive next to it: `Photos.zip` for a folder, `report.zip` for a file, `Archive.zip` for several. Folders keep their structure, modification times, permissions and links; `.DS_Store` and `Thumbs.db` are left out. ZIP compresses every file on its own core and stores photos, videos and other already compressed files as they are; 7Z uses LZMA2 on every core.
 - **Extract**: ZIP (including Deflate64, BZip2, LZMA, XZ, Zstandard), 7Z, TAR, TAR.GZ, TAR.XZ, TAR.ZST, TAR.BZ2, TAR.LZ and single `.gz`, `.xz`, `.zst`, `.bz2` files, read by flipfile itself. RAR, ISO, CAB, XAR, CPIO and DEB are opened with the archiver the system already has (macOS, and Windows 11 for RAR). An archive that holds one file or folder gives you that file or folder; otherwise a folder named after the archive.
 - **Convert**: drop an archive on another archive format and it is converted with the same contents (`photos.rar` → `photos.zip`).
+- **Passwords**: **ZIP · password** (on the Files ring) and **7Z · password** (under More) lock what you drop with AES-256; 7Z hides the file names too. flipfile asks for the password twice and never keeps it. An archive dropped on them gets a locked copy (`photos_locked.zip`). **Extract** asks for the password of a locked ZIP or 7Z, and asks again if it was wrong. Recipients open AES ZIPs with flipfile, 7-Zip, WinRAR or Keka; the unzippers built into macOS and older Windows only read the old ZipCrypto scheme.
 - **Safe with any download**: nothing is written outside the destination folder (no "zip slip"), links pointing outside it are dropped, an archive that would fill the disk is stopped, and nothing half-extracted is left behind if it fails. Password-protected archives are reported as such.
 
 ### Fonts
@@ -405,8 +406,8 @@ Hold <kbd>⌥ Option</kbd> / <kbd>Alt</kbd> while dragging for the **compress le
 | **Music** | MP3 · WAV · M4A *(AAC)* · FLAC · OGG · **More •••** · **Transcribe ✦** · Back ‹ |
 | **Music → More** | AIFF · OPUS · AAC · CAF · ALAC *(lossless)* · WMA · Back ‹ |
 | **Transcribe** / **Subtitles** | SRT *(subtitles)* · VTT *(web subs)* · LRC *(lyrics)* · ASS *(styled)* · TXT *(transcript)* · WORD *(transcript)* · MD *(notes)* · Back ‹ |
-| **Files** | ZIP · 7Z *(smallest)* · TAR.GZ · **Extract** *(unzip)* · **More •••** · **Fonts** · Back ‹ |
-| **Files → More** | TAR *(plain)* · TAR.XZ *(small)* · TAR.ZST *(fast)* · TAR.BZ2 · Back ‹ |
+| **Files** | ZIP · 7Z *(smallest)* · TAR.GZ · **Extract** *(unzip)* · ZIP *(password)* · **More •••** · **Fonts** · Back ‹ |
+| **Files → More** | TAR *(plain)* · TAR.XZ *(small)* · TAR.ZST *(fast)* · TAR.BZ2 · 7Z *(password)* · Back ‹ |
 | **Files → Fonts** | TTF/OTF *(desktop)* · WOFF *(web)* · WOFF2 *(web, small)* · Back ‹ |
 | **⌥ / Alt ring** | **Light** · **Balanced** · **Strong** · **Extreme** · 50% · 1080p · 720p · Original |
 

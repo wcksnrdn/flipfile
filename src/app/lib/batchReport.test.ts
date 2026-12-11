@@ -199,3 +199,12 @@ describe("fonts", () => {
     expect(done.status.hint).toMatch(/^TTF → WOFF2 · .+ → .+ · click to show$/);
   });
 });
+
+describe("locked archives", () => {
+  it("names locking", () => {
+    expect(batchStartStatus({ paths: ["/a/Photos"], format: "zip-lock", preset: null })).toMatchObject({
+      title: "Locking",
+      hint: "→ Locked ZIP",
+    });
+  });
+});

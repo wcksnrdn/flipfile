@@ -18,6 +18,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
   system already has. An archive holding one file or folder gives back that file or folder.
   Nothing is written outside the destination, links pointing outside it are dropped, an
   archive that would fill the disk is stopped, and a failed extraction leaves nothing behind.
+- **Password-protected archives**: ZIP · password and 7Z · password lock what is dropped
+  with AES-256 (7Z hides the file names too); the password is asked twice and never kept.
+  Extract asks for the password of a locked ZIP or 7Z, and again when it was wrong.
 - **Archive conversion**: an archive dropped on another archive format is converted with the
   same contents (`photos.rar` → `photos.zip`).
 - **Subtitle conversion**: an SRT, VTT, ASS/SSA, LRC or SBV file dropped on Transcribe or

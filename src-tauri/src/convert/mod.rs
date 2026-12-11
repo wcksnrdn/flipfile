@@ -131,6 +131,8 @@ pub async fn convert_batch(
     on_progress: Channel<Progress>,
     to_downloads: bool,
     preset: Option<String>,
+    // Locking an archive or opening a locked one (src/convert/archive); kept in memory only
+    password: Option<String>,
 ) -> Result<BatchResult, String> {
     // Only files the user dropped or pasted (see grants.rs)
     if let Err(denied) = app.state::<Grants>().check(&paths) {
@@ -148,7 +150,13 @@ pub async fn convert_batch(
     let suffix = preset_suffix(preset.as_deref());
     // Runs on a separate thread so the UI never freezes
     let result = tauri::async_runtime::spawn_blocking(move || {
-        let result = run_batch(&paths, &format, out_dir.as_deref(), &options, suffix, &on_progress);
+        let result = match password.as_deref() {
+            Some(password) if archive::is_archive_target(&format) => {
+                let _names = Reservations::start();
+                archive::run(&paths, &format, out_dir.as_deref(), &on_progress, Some(password))
+            }
+            _ => run_batch(&paths, &format, out_dir.as_deref(), &options, suffix, &on_progress),
+        };
         // An idle flipfile should not hold on to what the last document needed
         office::typeset::release_caches();
         crate::platform::upscale::release();
@@ -200,7 +208,7 @@ fn run_batch(
 ) -> Result<BatchResult, String> {
     let _names = Reservations::start();
     if archive::is_archive_target(format) {
-        return archive::run(paths, format, out_dir, on_progress);
+        return archive::run(paths, format, out_dir, on_progress, None);
     }
     let all_images = paths.iter().all(|p| {
         let path = Path::new(p);
