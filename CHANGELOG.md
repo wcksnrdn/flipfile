@@ -29,6 +29,37 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - **Windows and Linux**: tooltips named Mac keys. The badge under the circle said
   "Open Ring Workshop (Cmd+,)"; it now says Ctrl+, there (and ⌘, on a Mac). The Photo
   Editor's Undo and Redo now show Ctrl+Z and Ctrl+Y instead of "Cmd/Ctrl+Z".
+## [0.13.0] - 2026-11-25
+
+### Added
+
+- **Upscale is now three tools** (*Photo → Tools → Upscale ›*), each 2× or 4×:
+  - **Photo**: a photo made larger and better, in its own colours: dull colours get a
+    little more life and the picture a touch more clarity, never a different hue. A new
+    detailed upscaler (Real-ESRGAN x4plus blended with 4xNomos8kSC, x4plus trained further
+    on real photos) keeps x4plus's crispness, with leaves, fabric and skin that still look
+    like a photo when zoomed in instead of blocky, paper-like surfaces. Faces are
+    restored as before.
+  - **Text**: documents, screenshots, chats and posters. The writing is read by the
+    system's OCR and every word read with certainty is typed again, crisp, in the closest
+    font, size, weight and ink colour, on the picture's own background. JPEG speckle is
+    cleaned first (FBCNN). Doubtful words, styled lettering and very small text keep their
+    own pixels, sharpened: no word is ever invented. Retyping works on macOS and Windows;
+    Linux enlarges writing faithfully.
+  - **Plain**: larger only, with texture and faces, the colours untouched.
+- **Colorize** (*Photo → Tools*): a black-and-white or sepia photo coloured by DDColor,
+  keeping its own light, shade and detail, same size and format (`photo_colorized.jpg`).
+  A photo already in colour is left alone.
+- Upscaling a picture that is mostly text as a photo now suggests Upscale › Text.
+
+### Changed
+
+- Blurry photos are no longer halved first and enlarged the rest of the way by Lanczos,
+  which looked blocky when zoomed in: they are sharpened at their own size.
+- AI Upscale used to redraw small text as other words ("Catatan kecil" came back as
+  "Cafatan kook"); Upscale Text fixes that, and Upscale Photo no longer holds back for text.
+- The installers are about 300 MB larger: the new models (from the `models-3` and `models-4` releases),
+  the open fonts Upscale Text types in, and its word list.
 
 ## [0.12.1] - 2026-11-20
 
@@ -533,7 +564,8 @@ First public release.
 - Clipboard paste, menu bar / tray with recent conversions and undo, global shortcut.
 - Native glass look on macOS.
 
-[Unreleased]: https://github.com/wcksnrdn/flipfile/compare/v0.12.1...HEAD
+[Unreleased]: https://github.com/wcksnrdn/flipfile/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/wcksnrdn/flipfile/compare/v0.12.1...v0.13.0
 [0.12.1]: https://github.com/wcksnrdn/flipfile/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/wcksnrdn/flipfile/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/wcksnrdn/flipfile/compare/v0.10.0...v0.11.0

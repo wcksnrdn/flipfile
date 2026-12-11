@@ -15,20 +15,21 @@
 // the detailed upscaler turns out far slower than guessed, the picture starts over with
 // the fast one after a few tiles.
 //
-// The upscalers sharpen detail a pixel or two across. A picture that is large but blurry
-// (an old photo shown bigger than it was taken, a screenshot of one, an enlarged image)
-// has its detail spread over several pixels, and comes back hardly changed; such a
-// picture is halved first, so the model reads it at the size its detail really has.
+// A blurry picture (an old photo shown bigger than it was taken, a screenshot of one) is
+// read at its own size too: the detailed upscaler sharpens it there. (It used to be halved first and enlarged the rest of the way by Lanczos,
+// which left blocky, paper-like surfaces when looked at closely.) Its faces are treated
+// as blurry ones (faces.rs).
 
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use image::{DynamicImage, GrayImage, RgbImage, RgbaImage};
 
+use super::colour;
 use super::encode::{has_transparency, resize_exact};
 use super::faces;
 use crate::platform::faces::Face;
-use crate::platform::upscale::{Upscaler, SCALE};
+use crate::platform::upscale::{Upscaler, SCALE, TILE};
 
 /// The largest result (200 megapixels: an 800 MB RGBA image); larger ones are refused.
 /// Lets a 50 MP photo (most real cameras) through at 2x, a 12.5 MP one (most phone
@@ -58,7 +59,7 @@ pub(super) fn tile_count(w: usize, h: usize, upscaler: Upscaler) -> usize {
     w.div_ceil(step) * h.div_ceil(step)
 }
 
-/// Below this, a picture counts as blurry (see `softness`). Measured: enlarged or
+/// Below this, a picture counts as blurry (see `softness`), and so do its faces. Measured: enlarged or
 /// out-of-focus photos 0.20-0.27; photos at their own size, AI images, screenshots,
 /// charts and icons 0.34-0.51; pictures enlarged only 1.5x (still detailed) 0.34-0.37.
 const SOFT: f64 = 0.29;
@@ -74,6 +75,11 @@ pub(super) trait Models {
     fn prepare_faces(&mut self);
     /// One aligned face (3 x FACE x FACE planar floats, -1 to 1), restored
     fn restore_face(&mut self, face: &[f32]) -> Result<Vec<f32>, String>;
+    /// The colours of a black-and-white photo: its lightness as a grey picture (3 x
+    /// COLORIZE x COLORIZE planar floats, 0 to 1) in, Lab a and b planes out
+    fn colorize(&mut self, grey: &[f32]) -> Result<Vec<f32>, String>;
+    /// One tile (3 x TILE x TILE planar floats, 0 to 1) cleaned of JPEG artefacts
+    fn dejpeg_tile(&mut self, tile: &[f32]) -> Result<Vec<f32>, String>;
     /// What each step takes here, as known so far
     fn timings(&mut self) -> Timings;
     /// What each step took during an upscale, for the next one
@@ -88,8 +94,18 @@ pub(super) struct Timings {
     face: f32,
     /// A tile of the face upscaler
     face_tile: f32,
+    /// A tile of the text upscaler
+    pub(super) text: f32,
+    /// A tile cleaned of JPEG artefacts
+    pub(super) dejpeg: f32,
     /// How long the detailed upscaler may take on a picture
     budget: f32,
+}
+
+impl From<[f32; 6]> for Timings {
+    fn from([fast, detailed, face, face_tile, text, dejpeg]: [f32; 6]) -> Self {
+        Timings { fast, detailed, face, face_tile, text, dejpeg, budget: DETAILED_SECONDS }
+    }
 }
 
 /// Measured while the app runs; first the guess for this hardware
@@ -115,12 +131,17 @@ impl Models for Bundled {
         crate::platform::upscale::restore_face(face)
     }
 
+    fn colorize(&mut self, grey: &[f32]) -> Result<Vec<f32>, String> {
+        crate::platform::upscale::colorize(grey)
+    }
+
+    fn dejpeg_tile(&mut self, tile: &[f32]) -> Result<Vec<f32>, String> {
+        crate::platform::upscale::dejpeg_tile(tile)
+    }
+
     fn timings(&mut self) -> Timings {
         let mut timings = TIMINGS.lock().unwrap_or_else(|e| e.into_inner());
-        *timings.get_or_insert_with(|| {
-            let [fast, detailed, face, face_tile] = crate::platform::upscale::expected_seconds();
-            Timings { fast, detailed, face, face_tile, budget: DETAILED_SECONDS }
-        })
+        *timings.get_or_insert_with(|| Timings::from(crate::platform::upscale::expected_seconds()))
     }
 
     fn learned(&mut self, learned: Timings) {
@@ -134,12 +155,13 @@ pub(super) struct Work<'a> {
     done: usize,
     total: usize,
     report: &'a dyn Fn(usize, usize),
-    /// What a tile of the fast and of the detailed upscaler, a face restored and a tile
-    /// of the face upscaler count for in `total`, as planned
-    costs: [usize; 4],
-    timings: Timings,
-    /// Tiles of each upscaler, and faces restored, done so far (indexed as `costs`)
-    seen: [usize; 4],
+    /// What a tile of the fast and of the detailed upscaler, a face restored, a tile of
+    /// the face upscaler, of the text upscaler and a tile cleaned of JPEG artefacts count
+    /// for in `total`, as planned
+    costs: [usize; 6],
+    pub(super) timings: Timings,
+    /// Tiles of each upscaler, faces restored and tiles cleaned, done so far (indexed as `costs`)
+    seen: [usize; 6],
 }
 
 /// Where an upscaler's tiles are counted in `Work::costs` and `seen`
@@ -148,20 +170,43 @@ fn kind(upscaler: Upscaler) -> usize {
         Upscaler::Fast => 0,
         Upscaler::Detailed => 1,
         Upscaler::Face => 3,
+        Upscaler::Text => 4,
     }
 }
 
 impl<'a> Work<'a> {
-    fn new(timings: Timings, report: &'a dyn Fn(usize, usize)) -> Self {
-        Work { done: 0, total: 0, report, costs: [0; 4], timings, seen: [0; 4] }
+    pub(super) fn new(timings: Timings, report: &'a dyn Fn(usize, usize)) -> Self {
+        Work { done: 0, total: 0, report, costs: [0; 6], timings, seen: [0; 6] }
     }
 
     /// What is left: `tiles` of `upscaler`, then `faces` restored, and `face_tiles` of
     /// the face upscaler
     fn plan(&mut self, upscaler: Upscaler, tiles: usize, faces: usize, face_tiles: usize) {
+        self.plan_with(&[(upscaler, tiles)], 0, faces, face_tiles);
+    }
+
+    /// What is left: tiles of each upscaler, `cleaned` tiles cleaned of JPEG artefacts,
+    /// `faces` restored and `face_tiles` of the face upscaler
+    pub(super) fn plan_with(&mut self, tiles: &[(Upscaler, usize)], cleaned: usize, faces: usize, face_tiles: usize) {
         let t = self.timings;
-        self.costs = [millis(t.fast), millis(t.detailed), millis(t.face), millis(t.face_tile)];
-        self.total = self.done + tiles * self.costs[kind(upscaler)] + faces * self.costs[2] + face_tiles * self.costs[3];
+        self.costs = [
+            millis(t.fast),
+            millis(t.detailed),
+            millis(t.face),
+            millis(t.face_tile),
+            millis(t.text),
+            millis(t.dejpeg),
+        ];
+        self.total = self.done
+            + tiles.iter().map(|&(upscaler, n)| n * self.costs[kind(upscaler)]).sum::<usize>()
+            + cleaned * self.costs[5]
+            + faces * self.costs[2]
+            + face_tiles * self.costs[3];
+    }
+
+    pub(super) fn cleaned(&mut self, took: Duration) {
+        learn(&mut self.timings.dejpeg, &mut self.seen[5], took);
+        self.step(self.costs[5]);
     }
 
     fn tile_done(&mut self, upscaler: Upscaler, took: Duration) {
@@ -170,6 +215,7 @@ impl<'a> Work<'a> {
             Upscaler::Fast => &mut self.timings.fast,
             Upscaler::Detailed => &mut self.timings.detailed,
             Upscaler::Face => &mut self.timings.face_tile,
+            Upscaler::Text => &mut self.timings.text,
         };
         learn(slot, &mut self.seen[kind], took);
         self.step(self.costs[kind]);
@@ -226,23 +272,39 @@ impl From<String> for Stop {
     }
 }
 
-/// `img` made `factor` times larger (2 or 4), with the number of faces restored in it.
-/// `report` hears how far it has got: (done, total).
+/// What an upscale is for
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) enum Engine {
+    /// A photo made larger and a little better: texture drawn, faces restored, its own
+    /// colours kept, with dull colours a little livelier and a little more clarity
+    Photo,
+    /// A photo made larger only: texture and faces, its colours exactly as they are
+    Plain,
+}
+
+/// What an upscale did besides enlarging
+#[derive(Debug, Default, PartialEq)]
+pub(super) struct Done {
+    pub faces: usize,
+}
+
+/// `img` made `factor` times larger (2 or 4) by `engine`. `report` hears how far it has
+/// got: (done, total).
 pub(super) fn upscale(
     img: &DynamicImage,
     factor: u32,
+    engine: Engine,
     models: &mut dyn Models,
     report: &dyn Fn(usize, usize),
-) -> Result<(DynamicImage, usize), String> {
+) -> Result<(DynamicImage, Done), String> {
     assert!(factor == 2 || factor == 4, "upscaling by {factor} is not supported");
     let rgb = img.to_rgb8();
+    let mut done = Done::default();
     let (w, h) = rgb.dimensions();
     let (out_w, out_h) = (w * factor, h * factor);
     let soft = softness(&rgb).is_some_and(|soft| soft < SOFT);
-    let half = soft.then(|| resize_exact(&DynamicImage::ImageRgb8(rgb.clone()), (w / 2).max(1), (h / 2).max(1)).to_rgb8());
-    let source = half.as_ref().unwrap_or(&rgb);
-    let pixels = u64::from(source.width()) * u64::from(source.height());
-    let tiles = tile_count(source.width() as usize, source.height() as usize, Upscaler::Detailed);
+    let pixels = u64::from(w) * u64::from(h);
+    let tiles = tile_count(w as usize, h as usize, Upscaler::Detailed);
     let timings = models.timings();
     let detailed = pixels <= DETAILED_PIXELS && tiles as f32 * timings.detailed <= timings.budget;
     let upscaler = if detailed { Upscaler::Detailed } else { Upscaler::Fast };
@@ -265,42 +327,42 @@ pub(super) fn upscale(
         models.prepare_faces();
     }
     work.plan(upscaler, tiles, restoring, face_tiles);
-    let factor_read = if half.is_some() { 4 } else { factor as usize };
-    let result = match enlarge(source, factor_read, upscaler, models, &mut work, true) {
+    let result = match enlarge(&rgb, factor as usize, upscaler, models, &mut work, true) {
         Err(Stop::TooSlow) => {
             work.plan(Upscaler::Fast, tiles, restoring, face_tiles);
-            enlarge(source, factor_read, Upscaler::Fast, models, &mut work, false)
+            enlarge(&rgb, factor as usize, Upscaler::Fast, models, &mut work, false)
         }
         result => result,
     };
-    let enlarged = result.map_err(|stop| match stop {
+    let mut larger = result.map_err(|stop| match stop {
         Stop::Failed(message) => message,
         Stop::TooSlow => unreachable!("the fast upscaler is never given up on"),
     })?;
+    debug_assert_eq!(larger.dimensions(), (out_w, out_h));
 
-    // A halved picture read 4x is the original at 2x. For 4x, the rest of the way is
-    // Lanczos (another pass of a model makes it look painted); an odd width or height
-    // also lost its last pixel when halved.
-    let mut larger = if enlarged.dimensions() == (out_w, out_h) {
-        enlarged
-    } else {
-        resize_exact(&DynamicImage::ImageRgb8(enlarged), out_w, out_h).to_rgb8()
-    };
-
-    let restored = faces::restore(&rgb, &mut larger, &found, &treatments, factor, models, &mut work)?;
+    done.faces = faces::restore(&rgb, &mut larger, &found, &treatments, factor, models, &mut work)?;
     models.learned(work.timings);
+    // The upscalers shift colours a little over large areas (the detailed one most):
+    // taken back, so the result keeps the photo's own colours
+    colour::lock(&mut larger, &rgb, engine == Engine::Photo);
+    Ok((with_alpha(img, larger), done))
+}
 
+/// `larger`, with `img`'s transparency enlarged to fit it (Lanczos): the models don't
+/// know transparency
+pub(super) fn with_alpha(img: &DynamicImage, larger: RgbImage) -> DynamicImage {
     if !has_transparency(img) {
-        return Ok((DynamicImage::ImageRgb8(larger), restored));
+        return DynamicImage::ImageRgb8(larger);
     }
+    let (out_w, out_h) = larger.dimensions();
     let rgba = img.to_rgba8();
-    let alpha = GrayImage::from_fn(w, h, |x, y| image::Luma([rgba.get_pixel(x, y)[3]]));
+    let alpha = GrayImage::from_fn(img.width(), img.height(), |x, y| image::Luma([rgba.get_pixel(x, y)[3]]));
     let alpha = resize_exact(&DynamicImage::ImageLuma8(alpha), out_w, out_h).to_luma8();
     let combined = RgbaImage::from_fn(out_w, out_h, |x, y| {
         let [r, g, b] = larger.get_pixel(x, y).0;
         image::Rgba([r, g, b, alpha.get_pixel(x, y)[0]])
     });
-    Ok((DynamicImage::ImageRgba8(combined), restored))
+    DynamicImage::ImageRgba8(combined)
 }
 
 /// A face enlarged `factor` (2 or 4) times by the face upscaler
@@ -309,6 +371,59 @@ pub(super) fn enlarge_face(face: &RgbImage, factor: usize, models: &mut dyn Mode
         Stop::Failed(message) => message,
         Stop::TooSlow => unreachable!("never given up on"),
     })
+}
+
+/// `rgb` enlarged `factor` (2 or 4) times by `upscaler`, never given up on
+pub(super) fn enlarge_with(
+    rgb: &RgbImage,
+    factor: usize,
+    upscaler: Upscaler,
+    models: &mut dyn Models,
+    work: &mut Work,
+) -> Result<RgbImage, String> {
+    enlarge(rgb, factor, upscaler, models, work, false).map_err(|stop| match stop {
+        Stop::Failed(message) => message,
+        Stop::TooSlow => unreachable!("never given up on"),
+    })
+}
+
+/// `rgb` cleaned of JPEG artefacts, tile by tile (each with a margin of its neighbours,
+/// thrown away, so no seam shows), at its own size
+pub(super) fn clean(rgb: &RgbImage, models: &mut dyn Models, work: &mut Work) -> Result<RgbImage, String> {
+    let (w, h) = (rgb.width() as usize, rgb.height() as usize);
+    let pixels = rgb.as_raw();
+    let mut out = vec![0u8; w * h * 3];
+    let read = TILE;
+    let step = read - 2 * MARGIN;
+    let mut tile = vec![0f32; 3 * read * read];
+    for top in (0..h).step_by(step) {
+        for left in (0..w).step_by(step) {
+            for y in 0..read {
+                let row = (top + y).saturating_sub(MARGIN).min(h - 1) * w;
+                for x in 0..read {
+                    let at = (row + (left + x).saturating_sub(MARGIN).min(w - 1)) * 3;
+                    for c in 0..3 {
+                        tile[(c * read + y) * read + x] = f32::from(pixels[at + c]) / 255.0;
+                    }
+                }
+            }
+            let started = Instant::now();
+            let cleaned = models.dejpeg_tile(&tile)?;
+            if cleaned.len() != tile.len() {
+                return Err("cleaning: the model gave a tile of the wrong size".into());
+            }
+            for y in 0..step.min(h - top) {
+                for x in 0..step.min(w - left) {
+                    for c in 0..3 {
+                        let v = cleaned[(c * read + y + MARGIN) * read + x + MARGIN];
+                        out[((top + y) * w + left + x) * 3 + c] = (v.clamp(0.0, 1.0) * 255.0).round() as u8;
+                    }
+                }
+            }
+            work.cleaned(started.elapsed());
+        }
+    }
+    Ok(RgbImage::from_raw(w as u32, h as u32, out).expect("sized above"))
 }
 
 /// One pass of an upscaler over the whole picture, tile by tile: `factor` (2 or 4) times
@@ -454,7 +569,8 @@ mod tests {
     }
 
     /// As guessed for a Mac with a Neural Engine
-    const MAC: Timings = Timings { fast: 0.027, detailed: 0.3, face: 0.5, face_tile: 0.55, budget: DETAILED_SECONDS };
+    const MAC: Timings =
+        Timings { fast: 0.027, detailed: 0.3, face: 0.5, face_tile: 0.55, text: 0.3, dejpeg: 0.05, budget: DETAILED_SECONDS };
 
     impl Default for Nearest {
         fn default() -> Self {
@@ -492,6 +608,16 @@ mod tests {
             self.prepared = true;
         }
 
+        fn colorize(&mut self, grey: &[f32]) -> Result<Vec<f32>, String> {
+            assert_eq!(grey.len(), 3 * colour::COLORIZE * colour::COLORIZE);
+            // Every grey becomes a warm brown
+            Ok((0..2 * colour::COLORIZE * colour::COLORIZE).map(|i| if i < colour::COLORIZE * colour::COLORIZE { 12.0 } else { 25.0 }).collect())
+        }
+
+        fn dejpeg_tile(&mut self, tile: &[f32]) -> Result<Vec<f32>, String> {
+            Ok(tile.to_vec())
+        }
+
         fn restore_face(&mut self, face: &[f32]) -> Result<Vec<f32>, String> {
             assert!(self.prepared, "the face model is prepared before it is needed");
             assert_eq!(face.len(), 3 * FACE * FACE);
@@ -508,6 +634,11 @@ mod tests {
         }
     }
 
+    /// Equal within the colour lock's rounding
+    fn close(a: [u8; 3], b: [u8; 3]) -> bool {
+        a.iter().zip(b).all(|(&x, y)| x.abs_diff(y) <= 3)
+    }
+
     fn sample(w: u32, h: u32, alpha: bool) -> DynamicImage {
         DynamicImage::ImageRgba8(RgbaImage::from_fn(w, h, |x, y| {
             image::Rgba([(x * 7 % 256) as u8, (y * 13 % 256) as u8, ((x + y) % 256) as u8, if alpha { (x % 256) as u8 } else { 255 }])
@@ -520,7 +651,8 @@ mod tests {
         let img = sample(530, 301, false);
         for factor in [4, 2] {
             let mut models = Nearest::default();
-            let (up, faces) = upscale(&img, factor, &mut models, &|_, _| {}).unwrap();
+            let (up, done) = upscale(&img, factor, Engine::Plain, &mut models, &|_, _| {}).unwrap();
+            let faces = done.faces;
             assert_eq!(faces, 0);
             assert!(matches!(up, DynamicImage::ImageRgb8(_)), "an opaque image stays without alpha");
             assert_eq!((up.width(), up.height()), (530 * factor, 301 * factor));
@@ -529,7 +661,8 @@ mod tests {
             let up = up.to_rgb8();
             for (x, y, pixel) in up.enumerate_pixels() {
                 let original = src.get_pixel(x / factor, y / factor);
-                assert_eq!(pixel.0, [original[0], original[1], original[2]], "{factor}x at {x},{y}");
+                // Exact but for the colour lock's rounding
+                assert!(close(pixel.0, [original[0], original[1], original[2]]), "{factor}x at {x},{y}: {:?} {original:?}", pixel.0);
             }
         }
     }
@@ -537,14 +670,14 @@ mod tests {
     #[test]
     fn large_pictures_get_the_fast_upscaler() {
         let mut models = Nearest::default();
-        upscale(&sample(1800, 1200, false), 2, &mut models, &|_, _| {}).unwrap();
+        upscale(&sample(1800, 1200, false), 2, Engine::Plain, &mut models, &|_, _| {}).unwrap();
         assert!(!models.tiles.is_empty() && models.tiles.iter().all(|&u| u == Upscaler::Fast));
     }
 
     #[test]
     fn transparency_is_kept() {
         let img = sample(40, 30, true);
-        let (up, _) = upscale(&img, 2, &mut Nearest::default(), &|_, _| {}).unwrap();
+        let (up, _) = upscale(&img, 2, Engine::Plain, &mut Nearest::default(), &|_, _| {}).unwrap();
         let DynamicImage::ImageRgba8(up) = up else { panic!("alpha was dropped") };
         assert_eq!(up.dimensions(), (80, 60));
         // Left edge transparent, right edge nearly opaque, as in the original
@@ -555,7 +688,7 @@ mod tests {
     #[test]
     fn a_single_pixel() {
         let img = DynamicImage::ImageRgb8(RgbImage::from_pixel(1, 1, image::Rgb([10, 200, 30])));
-        let (up, _) = upscale(&img, 4, &mut Nearest::default(), &|_, _| {}).unwrap();
+        let (up, _) = upscale(&img, 4, Engine::Plain, &mut Nearest::default(), &|_, _| {}).unwrap();
         let up = up.to_rgb8();
         assert_eq!(up.dimensions(), (4, 4));
         assert!(up.pixels().all(|p| p.0 == [10, 200, 30]));
@@ -581,16 +714,15 @@ mod tests {
     }
 
     #[test]
-    fn blurry_pictures_are_halved_first() {
+    fn blurry_pictures_are_read_at_their_own_size() {
         let soft = DynamicImage::ImageRgb8(resize_exact(&DynamicImage::ImageRgb8(texture(150, 101)), 451, 303).to_rgb8());
         let mut models = Nearest::default();
         for factor in [2, 4] {
-            let (up, _) = upscale(&soft, factor, &mut models, &|_, _| {}).unwrap();
+            let (up, _) = upscale(&soft, factor, Engine::Plain, &mut models, &|_, _| {}).unwrap();
             assert_eq!((up.width(), up.height()), (451 * factor, 303 * factor), "{factor}x keeps the exact size");
         }
-        // The detailed upscaler over the halved picture (225 x 151: 2 tiles), for 2x and
-        // for 4x; Lanczos does the rest of the way to 4x
-        assert_eq!(models.tiles, [Upscaler::Detailed; 4]);
+        // The detailed upscaler over the whole picture (451 x 303: 6 tiles), for 2x and 4x
+        assert_eq!(models.tiles, [Upscaler::Detailed; 12]);
     }
 
     #[test]
@@ -600,7 +732,7 @@ mod tests {
         let tiny = Face { points: [[10.0, 10.0], [14.0, 10.0], [12.0, 13.0], [10.0, 15.0], [14.0, 15.0]] };
         let mut models = Nearest { faces: vec![face, tiny], ..Default::default() };
         let img = DynamicImage::ImageRgb8(texture(400, 300));
-        let (up, faces) = upscale(&img, 4, &mut models, &|_, _| {}).unwrap();
+        let (up, Done { faces, .. }) = upscale(&img, 4, Engine::Plain, &mut models, &|_, _| {}).unwrap();
         assert_eq!((faces, models.restored), (1, 1), "the face with eyes 4 px apart is too small to restore");
         // Drawn some 1.9x as large as the template in the result: the restored 512 px face
         // is enlarged 2x by the face upscaler (6 x 6 of its tiles)
@@ -620,7 +752,7 @@ mod tests {
     fn large_faces_are_drawn_by_the_face_upscaler() {
         let mut models = Nearest { faces: vec![LARGE], ..Default::default() };
         let img = DynamicImage::ImageRgb8(texture(600, 500));
-        let (up, faces) = upscale(&img, 2, &mut models, &|_, _| {}).unwrap();
+        let (up, Done { faces, .. }) = upscale(&img, 2, Engine::Plain, &mut models, &|_, _| {}).unwrap();
         // Straight from the picture: not restored, so the restorer isn't even loaded
         assert_eq!((faces, models.restored, models.prepared), (1, 0, false));
         let face_tiles = models.tiles.iter().filter(|&&u| u == Upscaler::Face).count();
@@ -629,7 +761,7 @@ mod tests {
         let (up, plain) = (up.to_rgb8(), resize_exact(&img, 1200, 1000).to_rgb8());
         for (x, y) in [(600, 520), (520, 440), (700, 640)] {
             let nearest = img.to_rgb8().get_pixel(x / 2, y / 2).0;
-            assert_eq!(up.get_pixel(x, y).0, nearest, "at {x},{y}, plain {:?}", plain.get_pixel(x, y).0);
+            assert!(close(up.get_pixel(x, y).0, nearest), "at {x},{y}: {:?} {nearest:?}, plain {:?}", up.get_pixel(x, y).0, plain.get_pixel(x, y).0);
         }
     }
 
@@ -638,7 +770,7 @@ mod tests {
         // 10 s a tile of the face upscaler: at most 4 tiles a face
         let timings = Timings { face_tile: 10.0, ..MAC };
         let mut models = Nearest { faces: vec![LARGE], timings, ..Default::default() };
-        let (_, faces) = upscale(&DynamicImage::ImageRgb8(texture(600, 500)), 2, &mut models, &|_, _| {}).unwrap();
+        let (_, Done { faces, .. }) = upscale(&DynamicImage::ImageRgb8(texture(600, 500)), 2, Engine::Plain, &mut models, &|_, _| {}).unwrap();
         assert_eq!((faces, models.restored), (1, 1), "restored, as before the face upscaler");
         assert!(!models.tiles.contains(&Upscaler::Face));
     }
@@ -648,7 +780,7 @@ mod tests {
         let face = Face { points: [[170.0, 120.0], [230.0, 120.0], [200.0, 155.0], [175.0, 185.0], [225.0, 185.0]] };
         let mut models = Nearest { faces: vec![face], ..Default::default() };
         let steps = std::cell::RefCell::new(vec![]);
-        upscale(&DynamicImage::ImageRgb8(texture(500, 300)), 2, &mut models, &|done, total| steps.borrow_mut().push((done, total)))
+        upscale(&DynamicImage::ImageRgb8(texture(500, 300)), 2, Engine::Plain, &mut models, &|done, total| steps.borrow_mut().push((done, total)))
             .unwrap();
         let steps = steps.into_inner();
         // 3 x 2 tiles, then the face
@@ -663,11 +795,11 @@ mod tests {
     fn a_slow_computer_gets_the_fast_upscaler() {
         // Guessed quick enough for the detailed upscaler, but its tiles turn out to take
         // 20 ms: 9 tiles would be 0.18 s, far beyond the 0.03 s it may take
-        let timings = Timings { fast: 0.0001, detailed: 0.001, face: 0.001, face_tile: 0.001, budget: 0.03 };
+        let timings = Timings { fast: 0.0001, detailed: 0.001, face: 0.001, face_tile: 0.001, text: 0.001, dejpeg: 0.001, budget: 0.03 };
         let mut models = Nearest { timings, detailed: Duration::from_millis(20), ..Default::default() };
         let steps = std::cell::RefCell::new(vec![]);
         let img = DynamicImage::ImageRgb8(texture(600, 600));
-        let (up, _) = upscale(&img, 2, &mut models, &|done, total| steps.borrow_mut().push((done, total))).unwrap();
+        let (up, _) = upscale(&img, 2, Engine::Plain, &mut models, &|done, total| steps.borrow_mut().push((done, total))).unwrap();
         assert_eq!((up.width(), up.height()), (1200, 1200));
         // Given up on after 3 tiles (the first isn't timed), then all 9 tiles again
         assert_eq!(models.tiles[..3], [Upscaler::Detailed; 3]);
@@ -678,7 +810,7 @@ mod tests {
         // Remembered: the next picture goes to the fast upscaler straight away
         assert!(models.timings.detailed >= 0.02, "{:?}", models.timings);
         models.tiles.clear();
-        upscale(&img, 2, &mut models, &|_, _| {}).unwrap();
+        upscale(&img, 2, Engine::Plain, &mut models, &|_, _| {}).unwrap();
         assert_eq!(models.tiles, [Upscaler::Fast; 9]);
     }
 
@@ -697,13 +829,13 @@ mod tests {
     #[test]
     fn no_faces_no_face_model() {
         let mut models = Nearest::default();
-        upscale(&DynamicImage::ImageRgb8(texture(300, 200)), 2, &mut models, &|_, _| {}).unwrap();
+        upscale(&DynamicImage::ImageRgb8(texture(300, 200)), 2, Engine::Plain, &mut models, &|_, _| {}).unwrap();
         assert!(!models.prepared, "the face model is only loaded for a face");
     }
 
     #[test]
     fn model_errors_are_reported() {
-        let err = upscale(&sample(8, 8, false), 4, &mut Nearest { fail: true, ..Default::default() }, &|_, _| {}).unwrap_err();
+        let err = upscale(&sample(8, 8, false), 4, Engine::Plain, &mut Nearest { fail: true, ..Default::default() }, &|_, _| {}).unwrap_err();
         assert_eq!(err, "no model");
     }
 
@@ -748,9 +880,16 @@ mod tests {
             crate::platform::upscale::onnx_models::restore_face(face)
         }
 
+        fn colorize(&mut self, grey: &[f32]) -> Result<Vec<f32>, String> {
+            crate::platform::upscale::onnx_models::colorize(grey)
+        }
+
+        fn dejpeg_tile(&mut self, tile: &[f32]) -> Result<Vec<f32>, String> {
+            crate::platform::upscale::onnx_models::dejpeg_tile(tile)
+        }
+
         fn timings(&mut self) -> Timings {
-            let [fast, detailed, face, face_tile] = crate::platform::upscale::onnx_models::expected_seconds();
-            Timings { fast, detailed, face, face_tile, budget: DETAILED_SECONDS }
+            Timings::from(crate::platform::upscale::onnx_models::expected_seconds())
         }
 
         fn learned(&mut self, _timings: Timings) {}
@@ -760,7 +899,7 @@ mod tests {
     /// FLIPFILE_ONNX=1 npm run fetch-onnxruntime && FLIPFILE_ONNX=1 npm run fetch-models)
     fn onnx_fetched() -> bool {
         let fetched = crate::platform::onnx::available()
-            && ["upscale.onnx", "upscale-large.onnx", "faces.onnx", "yunet.onnx"]
+            && ["upscale.onnx", "upscale-photo.onnx", "faces.onnx", "yunet.onnx"]
                 .iter()
                 .all(|m| crate::platform::upscale::model_path(m).is_some());
         if !fetched {
@@ -828,7 +967,7 @@ mod tests {
         let blurry = resize_exact(&resize_exact(&truth_img, 100, 40), 300, 120);
         assert!(softness(&blurry.to_rgb8()).unwrap() < SOFT, "the test picture should count as blurry");
 
-        let (up, _) = upscale(&blurry, 2, models, &|_, _| {}).unwrap();
+        let (up, _) = upscale(&blurry, 2, Engine::Plain, models, &|_, _| {}).unwrap();
         let up = up.to_rgb8();
         assert_eq!(up.dimensions(), (600, 240));
         let plain = resize_exact(&blurry, 600, 240).to_rgb8();
