@@ -6,8 +6,8 @@
 // the text after it. Pages that already have text, or no picture to read, are left as
 // they are.
 //
-// The text is in a font with no visible glyphs, made here (`glyphless_font`): every
-// character is one empty glyph, its codes are Unicode (UTF-16), and a ToUnicode map
+// The text is in a font made here (`glyphless_font`) and never drawn: every character
+// is one glyph, its codes are Unicode (UTF-16), and a ToUnicode map
 // tells viewers so, which makes the text searchable in any script the recognition reads.
 // Each word is stretched (Tz) to the width of its box, so a selection covers the word
 // on the scan; a space after it fills the gap to the next word.
@@ -137,8 +137,8 @@ fn scanned(page: &pdfium_render::prelude::PdfPage) -> bool {
     largest >= area * SCAN_AREA
 }
 
-/// A TrueType font of two empty glyphs (.notdef and the one every character uses), each
-/// ADVANCE wide on a 1000-unit em, from the baseline up to 1000
+/// A TrueType font of two glyphs (an empty .notdef and the box every character uses),
+/// each ADVANCE wide on a 1000-unit em, from the baseline up to 1000
 fn glyphless_font() -> Vec<u8> {
     let be16 = |v: u16| v.to_be_bytes();
     let be32 = |v: u32| v.to_be_bytes();
@@ -170,14 +170,28 @@ fn glyphless_font() -> Vec<u8> {
     let mut maxp = vec![];
     maxp.extend(be32(0x0001_0000));
     maxp.extend(be16(2)); // glyphs
-    for v in [0u16, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0] {
+    // 4 points and 1 contour at most, 2 zones, the rest none
+    for v in [4u16, 1, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0] {
         maxp.extend(be16(v));
     }
 
     let hmtx: Vec<u8> = [ADVANCE as u16, 0, ADVANCE as u16, 0].iter().flat_map(|&v| be16(v)).collect();
-    // Both glyphs empty: every offset 0
-    let loca = vec![0u8; 6];
-    let glyf = vec![0u8; 4];
+    // .notdef empty; glyph 1 a box filling its advance and the em. It is never drawn
+    // (the text is invisible), but PDFium measures a glyph by its outline and leaves out
+    // text it measures as nothing across, which is all of an empty glyph turned sideways.
+    let mut glyf = vec![];
+    for v in [1i16, 0, 0, ADVANCE as i16, 1000] {
+        glyf.extend(v.to_be_bytes()); // one contour, bounding box
+    }
+    glyf.extend(be16(3)); // the contour ends at point 3
+    glyf.extend(be16(0)); // no instructions
+    glyf.extend([1u8; 4]); // four points on the curve, coordinates as 16-bit steps
+    for v in [0i16, ADVANCE as i16, 0, -(ADVANCE as i16), 0, 0, 1000, 0] {
+        glyf.extend(v.to_be_bytes()); // x steps, then y steps: (0,0) (500,0) (500,1000) (0,1000)
+    }
+    glyf.extend([0u8; 2]); // to an even length
+    // Short offsets (halved): .notdef 0..0, the box 0..36
+    let loca: Vec<u8> = [0u16, 0, (glyf.len() / 2) as u16].iter().flat_map(|&v| be16(v)).collect();
 
     // A format 4 map with only the closing segment: no character maps to a glyph by
     // itself (the PDF maps its codes to glyph 1)

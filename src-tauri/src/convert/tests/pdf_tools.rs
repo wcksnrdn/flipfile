@@ -300,3 +300,33 @@ fn pages_are_arranged_turned_and_left_out() {
     assert!(arrange(&input, &[Choice { index: 5, turn: 0 }], None).unwrap_err().contains("no page 6"));
     assert!(arrange(&input, &[Choice { index: 1, turn: 0 }, Choice { index: 1, turn: 0 }], None).unwrap_err().contains("only be used once"));
 }
+
+/// A scan stored sideways and shown upright (/Rotate 90): its words land where they show
+#[cfg(any(target_os = "macos", windows))]
+#[test]
+fn a_turned_scan_is_read_upright() {
+    let dir = temp_dir("pdf-ocr-turned");
+    let (scan, _) = scanned_report(&dir);
+    let doc = crate::pdf::render::open(&scan).unwrap();
+    let config = pdfium_render::prelude::PdfRenderConfig::new().scale_page_by_factor(1.0);
+    let upright = doc.pages().get(0).unwrap().render_with_config(&config).unwrap().as_image().unwrap();
+    // Stored a quarter turn anticlockwise, shown a quarter turn clockwise
+    let page = pdf_page(&upright.rotate270(), 90).unwrap();
+    let turned = dir.join("turned.pdf");
+    fs::write(&turned, jpeg_pages_to_pdf(&[page])).unwrap();
+    let mut pdf = lopdf::Document::load(&turned).unwrap();
+    let id = *pdf.get_pages().values().next().unwrap();
+    pdf.get_dictionary_mut(id).unwrap().set("Rotate", 90);
+    pdf.save(&turned).unwrap();
+
+    let done = run_full(&turned, "pdf-ocr");
+    let out = done.path.clone();
+    let (_, text) = pdf_text(&out);
+    assert!(text.contains("Revenue grew"), "{text:?} {:?}", done.note);
+    // As shown: the title above the body, both near the left margin
+    let (title_x, title_y) = where_shown(&out, 0, "Quarterly");
+    let (body_x, body_y) = where_shown(&out, 0, "Revenue");
+    assert!(title_y < body_y, "title above: {title_y} {body_y}");
+    assert!(title_x < 0.3 && body_x < 0.4, "left: {title_x} {body_x}");
+}
+
