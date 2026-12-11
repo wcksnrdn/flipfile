@@ -30,21 +30,22 @@ No uploads. No accounts. No waiting.
 
 <br>
 
-[**Download**](#download) &nbsp;·&nbsp; [What's new](#whats-new-in-014) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [How to use](#how-to-use) &nbsp;·&nbsp; [Formats](#supported-formats) &nbsp;·&nbsp; [Privacy](#privacy--security) &nbsp;·&nbsp; [FAQ](#faq) &nbsp;·&nbsp; [Website](https://flipfile.satria.cloud)
+[**Download**](#download) &nbsp;·&nbsp; [What's new](#whats-new-in-015) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [How to use](#how-to-use) &nbsp;·&nbsp; [Formats](#supported-formats) &nbsp;·&nbsp; [Privacy](#privacy--security) &nbsp;·&nbsp; [FAQ](#faq) &nbsp;·&nbsp; [Website](https://flipfile.satria.cloud)
 
 </div>
 
 <br>
 
-## What's new in 0.14
+## What's new in 0.15
 
 > [!TIP]
-> **Merge PDFs.** Drop several PDFs on **PDF**, with photos if you like, and they become one PDF in the order you dropped them. Pages are copied as they are, so text stays text.
+> **Files.** A new room for archives: drop files or folders on **ZIP**, **7Z** or **TAR.GZ** to pack them, or an archive on **Extract** to open it. ZIP and 7Z can be locked with a password (AES-256).
 
-- **Merge PDFs**: photos get pages the size of the documents around them (a landscape photo on landscape paper). A PDF that can't be added (password-protected or damaged) is reported, and the rest are merged without it. [More ↓](#office-word-excel-powerpoint)
-- **Windows and Linux**: tooltips now name the keys you actually press, such as `Ctrl+,` instead of "Cmd+,".
-- **Windows**: an image claiming an absurd size no longer closes flipfile; it is refused with a message.
-- Since 0.13: **Upscale** for photos, for text and plain, and **Colorize** for black-and-white photos. [More ↓](#ai-upscale)
+- **Archives**: Extract opens ZIP, 7Z, TAR, GZ, XZ, ZST and BZ2 itself, and RAR, ISO and CAB with the archiver your system has. An archive dropped on another format is converted. [More ↓](#archives)
+- **Fonts**: TTF and OTF to WOFF2 or WOFF for websites, and back. [More ↓](#fonts)
+- **PDF Tools** (Office → PDF): split into pages, rotate, pull out the images, and unlock a PDF that forbids printing or copying.
+- **Subtitles**: SRT, VTT, ASS, LRC and SBV files convert between each other; Transcribe writes LRC and ASS too.
+- **Photos**: JPEG XL in and out, and animated GIF, WebP and PNG stay animated when converted.
 
 Full details in the [CHANGELOG](CHANGELOG.md).
 
