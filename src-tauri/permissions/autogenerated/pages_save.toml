@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-pages-save"
+description = "Enables the pages_save command without any pre-configured scope."
+commands.allow = ["pages_save"]
+
+[[permission]]
+identifier = "deny-pages-save"
+description = "Denies the pages_save command without any pre-configured scope."
+commands.deny = ["pages_save"]

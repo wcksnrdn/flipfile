@@ -20,6 +20,8 @@
     "allow-editor-open",
     "allow-editor-save",
     "allow-editor-close",
+    "allow-pages-open",
+    "allow-pages-save",
     "allow-read-clipboard",
     "allow-option-key-down",
     "allow-settings-summary",

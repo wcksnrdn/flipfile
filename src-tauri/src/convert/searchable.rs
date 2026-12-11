@@ -326,7 +326,7 @@ fn number(doc: &Document, object: &Object) -> Option<f32> {
 }
 
 /// A page's own value for `key`, or the one it inherits from the page tree
-fn inherited<'a>(doc: &'a Document, page: ObjectId, key: &[u8]) -> Option<&'a Object> {
+pub(super) fn inherited<'a>(doc: &'a Document, page: ObjectId, key: &[u8]) -> Option<&'a Object> {
     let mut id = page;
     for _ in 0..64 {
         let dict = doc.get_dictionary(id).ok()?;
@@ -346,13 +346,13 @@ fn rectangle(doc: &Document, object: &Object) -> Option<[f32; 4]> {
 
 /// Where the page shows: its crop box in user space and its rotation (0, 90, 180, 270)
 #[derive(Clone, Copy, Debug, PartialEq)]
-struct View {
-    bbox: [f32; 4],
-    rotate: i64,
+pub(super) struct View {
+    pub(super) bbox: [f32; 4],
+    pub(super) rotate: i64,
 }
 
 impl View {
-    fn of(doc: &Document, page: ObjectId) -> View {
+    pub(super) fn of(doc: &Document, page: ObjectId) -> View {
         let media = inherited(doc, page, b"MediaBox").and_then(|o| rectangle(doc, o)).unwrap_or([0.0, 0.0, 612.0, 792.0]);
         let crop = inherited(doc, page, b"CropBox").and_then(|o| rectangle(doc, o)).unwrap_or(media);
         // The visible part: the crop box within the media box
@@ -361,8 +361,14 @@ impl View {
         View { bbox, rotate }
     }
 
+    /// The page's width and height as shown
+    pub(super) fn shown(&self) -> (f32, f32) {
+        let (w, h) = (self.bbox[2] - self.bbox[0], self.bbox[3] - self.bbox[1]);
+        if self.rotate % 180 == 0 { (w, h) } else { (h, w) }
+    }
+
     /// A point of the page as shown (fractions, top-left origin) in user space
-    fn point(&self, u: f32, v: f32) -> (f32, f32) {
+    pub(super) fn point(&self, u: f32, v: f32) -> (f32, f32) {
         let [x0, y0, x1, y1] = self.bbox;
         let (w, h) = (x1 - x0, y1 - y0);
         match self.rotate {
@@ -457,25 +463,40 @@ fn add_text(doc: &mut Document, page: ObjectId, font: ObjectId, lines: &[TextLin
         return Ok(0);
     }
 
-    // The page's resources, as its own dictionary, with the font
+    append(doc, page, &[(FONT, font)], &[], &text)?;
+    Ok(words)
+}
+
+/// Draws `content` on `page` after what it already shows (kept as it is, wrapped in q/Q
+/// so whatever it leaves in effect doesn't move what is added), with `fonts` and
+/// graphics `states` added to its resources under their names
+pub(super) fn append(doc: &mut Document, page: ObjectId, fonts: &[(&[u8], ObjectId)], states: &[(&[u8], ObjectId)], content: &[u8]) -> Result<(), String> {
+    // The page's resources, as its own dictionary, with the fonts and states
     let resources = inherited(doc, page, b"Resources").cloned();
     let mut resources: Dictionary = match resources {
         Some(Object::Reference(id)) => doc.get_dictionary(id).cloned().unwrap_or_default(),
         Some(Object::Dictionary(d)) => d,
         _ => Dictionary::new(),
     };
-    let mut fonts = match resources.get(b"Font").ok().cloned() {
-        Some(Object::Reference(id)) => doc.get_dictionary(id).cloned().unwrap_or_default(),
-        Some(Object::Dictionary(d)) => d,
-        _ => Dictionary::new(),
-    };
-    fonts.set(FONT, font);
-    resources.set("Font", fonts);
+    for (kind, added) in [(b"Font".as_slice(), fonts), (b"ExtGState".as_slice(), states)] {
+        if added.is_empty() {
+            continue;
+        }
+        let mut dict = match resources.get(kind).ok().cloned() {
+            Some(Object::Reference(id)) => doc.get_dictionary(id).cloned().unwrap_or_default(),
+            Some(Object::Dictionary(d)) => d,
+            _ => Dictionary::new(),
+        };
+        for &(name, id) in added {
+            dict.set(name, id);
+        }
+        resources.set(kind, dict);
+    }
 
     let mut before = Stream::new(dictionary! {}, b"q\n".to_vec());
     before.allows_compression = false;
     let before = doc.add_object(before);
-    let mut after = Stream::new(dictionary! {}, [b"Q\n".as_slice(), &text].concat());
+    let mut after = Stream::new(dictionary! {}, [b"Q\n".as_slice(), content].concat());
     let _ = after.compress();
     let after = doc.add_object(after);
 
@@ -495,7 +516,7 @@ fn add_text(doc: &mut Document, page: ObjectId, font: ObjectId, lines: &[TextLin
     let dict = doc.get_dictionary_mut(page).map_err(|e| e.to_string())?;
     dict.set("Contents", contents);
     dict.set("Resources", resources);
-    Ok(words)
+    Ok(())
 }
 
 #[cfg(test)]

@@ -193,3 +193,110 @@ fn a_rotated_scan_keeps_its_words_upright() {
     let doc = crate::pdf::render::open(&input).unwrap();
     assert_eq!(doc.pages().get(0).unwrap().rotation().unwrap(), pdfium_render::prelude::PdfPageRenderRotation::Degrees90);
 }
+
+/// Where `word` is on page `index` of the PDF at `path`, as shown: (centre x, centre y)
+/// in fractions of the page, top-left origin
+fn where_shown(path: &str, index: i32, word: &str) -> (f32, f32) {
+    let pdfium = crate::pdf::render::pdfium().unwrap();
+    let doc = pdfium.load_pdf_from_file(path, None).unwrap();
+    let page = doc.pages().get(index).unwrap();
+    let text = page.text().unwrap();
+    let search = text.search(word, &pdfium_render::prelude::PdfSearchOptions::new()).unwrap();
+    let found = search.find_next().unwrap_or_else(|| panic!("{word:?} not on page {index}"));
+    let r = found.iter().next().unwrap().bounds();
+    let (x, y) = ((r.left().value + r.right().value) / 2.0, (r.top().value + r.bottom().value) / 2.0);
+    // Page space (as the page is shown by PDFium's text API) to fractions
+    let (w, h) = (page.width().value, page.height().value);
+    (x / w, 1.0 - y / h)
+}
+
+#[test]
+fn numbers_every_page_at_the_bottom() {
+    let dir = temp_dir("pdf-numbers");
+    let input = dir.join("report.pdf");
+    photo_pdf(&input, 3);
+    let out = run_full(&input, "pdf-numbers");
+    assert_eq!(PathBuf::from(&out.path), dir.join("report_numbered.pdf"));
+    assert_eq!(out.note.as_deref(), Some("3 pages numbered"));
+    let (pages, text) = pdf_text(&out.path);
+    assert_eq!(pages, 3);
+    assert_eq!(text.split_whitespace().collect::<Vec<_>>(), ["1", "2", "3"]);
+    let (x, y) = where_shown(&out.path, 2, "3");
+    // Its middle some 20 pt above the bottom edge
+    let height = pages_of(Path::new(&out.path))[2].1;
+    let from_bottom = (1.0 - y) * height;
+    assert!((x - 0.5).abs() < 0.05 && (12.0..28.0).contains(&from_bottom), "bottom centre: {x}, {from_bottom} pt up");
+    // The pictures are untouched
+    assert_eq!(pages_of(Path::new(&out.path)), pages_of(&input));
+}
+
+#[test]
+fn numbers_stay_upright_on_a_turned_page() {
+    let dir = temp_dir("pdf-numbers-turned");
+    let input = dir.join("turned.pdf");
+    photo_pdf(&input, 1);
+    let mut doc = lopdf::Document::load(&input).unwrap();
+    let page = *doc.get_pages().values().next().unwrap();
+    doc.get_dictionary_mut(page).unwrap().set("Rotate", 90);
+    doc.save(&input).unwrap();
+    let out = run(input.to_str().unwrap(), "pdf-numbers", None, &Options::default()).unwrap();
+    // Read back in its rotation: the number is at the bottom centre as shown, upright
+    let pdfium = crate::pdf::render::pdfium().unwrap();
+    let doc = pdfium.load_pdf_from_file(&out, None).unwrap();
+    let page = doc.pages().get(0).unwrap();
+    let config = pdfium_render::prelude::PdfRenderConfig::new().scale_page_by_factor(2.0);
+    let shown = page.render_with_config(&config).unwrap().as_image().unwrap().to_rgb8();
+    let before = crate::pdf::render::open(&input).unwrap().pages().get(0).unwrap().render_with_config(&config).unwrap().as_image().unwrap().to_rgb8();
+    assert_eq!(shown.dimensions(), before.dimensions());
+    // What changed is all in the bottom centre of the page as shown
+    let (w, h) = shown.dimensions();
+    let changed: Vec<(u32, u32)> = shown.enumerate_pixels().filter(|(x, y, p)| *p != before.get_pixel(*x, *y)).map(|(x, y, _)| (x, y)).collect();
+    assert!(!changed.is_empty());
+    assert!(changed.iter().all(|&(x, y)| (x as f32 / w as f32 - 0.5).abs() < 0.08 && y as f32 / h as f32 > 0.85), "{:?}", &changed[..changed.len().min(5)]);
+}
+
+#[test]
+fn watermarks_every_page() {
+    let dir = temp_dir("pdf-watermark");
+    let input = dir.join("offer.pdf");
+    photo_pdf(&input, 2);
+    let out = crate::convert::pdf_marks::watermark(&input, "  RAHASIA  perusahaan ", None).unwrap();
+    assert_eq!(PathBuf::from(&out.path), dir.join("offer_watermarked.pdf"));
+    assert_eq!(out.note.as_deref(), Some("\"RAHASIA perusahaan\" on 2 pages"));
+    let (pages, text) = pdf_text(&out.path);
+    assert_eq!(pages, 2);
+    assert_eq!(text.matches("RAHASIA perusahaan").count(), 2, "{text:?}");
+    let (x, y) = where_shown(&out.path, 0, "RAHASIA perusahaan");
+    assert!((x - 0.5).abs() < 0.08 && (y - 0.5).abs() < 0.08, "centred: {x}, {y}");
+    assert!(crate::convert::pdf_marks::watermark(&input, "   ", None).err().unwrap().contains("type the watermark"));
+}
+
+#[test]
+fn pages_are_arranged_turned_and_left_out() {
+    use crate::convert::pages::{arrange, Choice};
+    let dir = temp_dir("pdf-pages");
+    let input = dir.join("deck.pdf");
+    // Three pages of different widths, so their order can be told apart
+    photo_pdf(&input, 3);
+    let before = pages_of(&input);
+    // The tree turns every page a quarter: each page inherits it
+    let mut doc = lopdf::Document::load(&input).unwrap();
+    let root = doc.catalog().unwrap().get(b"Pages").unwrap().as_reference().unwrap();
+    doc.get_dictionary_mut(root).unwrap().set("Rotate", 90);
+    doc.save(&input).unwrap();
+
+    let out = arrange(&input, &[Choice { index: 2, turn: 0 }, Choice { index: 0, turn: 90 }], None).unwrap();
+    assert_eq!(out, dir.join("deck_pages.pdf"));
+    let doc = crate::pdf::render::open(&out).unwrap();
+    use pdfium_render::prelude::PdfPageRenderRotation as R;
+    let got: Vec<_> = doc.pages().iter().map(|p| (p.rotation().unwrap(), p.width().value.round())).collect();
+    // Page 3 first, still turned by the tree; page 1 turned once more; page 2 gone.
+    // (PDFium gives a turned page's width as shown: the original's height)
+    assert_eq!(got, [(R::Degrees90, before[2].1), (R::Degrees180, before[0].0)]);
+    // The original is unchanged
+    assert_eq!(crate::pdf::render::open(&input).unwrap().pages().len(), 3);
+
+    assert!(arrange(&input, &[], None).unwrap_err().contains("at least one page"));
+    assert!(arrange(&input, &[Choice { index: 5, turn: 0 }], None).unwrap_err().contains("no page 6"));
+    assert!(arrange(&input, &[Choice { index: 1, turn: 0 }, Choice { index: 1, turn: 0 }], None).unwrap_err().contains("only be used once"));
+}
