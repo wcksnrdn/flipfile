@@ -19,7 +19,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
   Nothing is written outside the destination, links pointing outside it are dropped, an
   archive that would fill the disk is stopped, and a failed extraction leaves nothing behind.
 - **Password-protected archives**: ZIP · password and 7Z · password lock what is dropped
-  with AES-256 (7Z hides the file names too); the password is asked twice and never kept.
+  with AES-256 (7Z hides the file names too). The password is typed twice on a round card
+  that shows how strong it is, and is never kept.
   Extract asks for the password of a locked ZIP or 7Z, and again when it was wrong.
 - **Archive conversion**: an archive dropped on another archive format is converted with the
   same contents (`photos.rar` → `photos.zip`).

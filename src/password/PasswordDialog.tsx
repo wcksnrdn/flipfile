@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import "../update/update.css";
+import { strengthOf } from "./strength";
 import "./password.css";
 
 /** Asked for by a conversion: a password to lock an archive with, or to open one */
@@ -8,7 +8,7 @@ export type PasswordRequest = {
   /** Each request is new: a wrong password asks again with empty fields */
   id: number;
   mode: "lock" | "open";
-  /** The files it is for, shown in the title */
+  /** The files it is for, shown under the title */
   names: string[];
   /** Why it is asked again ("Wrong password") */
   error?: string;
@@ -18,21 +18,50 @@ export type PasswordRequest = {
 /** Shortest password the backend takes for a locked archive (src-tauri/src/convert/archive) */
 export const MIN_PASSWORD = 4;
 
-const Lock = () => (
+/** Radius of the strength arc, just inside the edge of the 300 px disc */
+const ARC_R = 146;
+const ARC_LENGTH = 2 * Math.PI * ARC_R;
+
+/** The shackle shuts as the archive is locked, and lifts as one is opened */
+const Lock = ({ shut }: { shut: boolean }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
-    <rect x="5.5" y="10.5" width="13" height="9" rx="2.2" />
-    <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
+    <path className={`pw-shackle ${shut ? "shut" : ""}`} d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" />
+    <rect x="5.5" y="11" width="13" height="9" rx="2.4" />
+    <circle cx="12" cy="15.5" r="1.2" className="pw-keyhole" />
   </svg>
 );
 
-/** A card over the circle, as the update card: the password never leaves this window
- *  except to the conversion it was asked for */
+const Eye = ({ off }: { off: boolean }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z" />
+    <circle cx="12" cy="12" r="2.8" />
+    {off && <path d="M4 4l16 16" />}
+  </svg>
+);
+
+const Arrow = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5" />
+  </svg>
+);
+
+type Leaving = "" | "cancel" | "done";
+
+/** A round card over the circle, its own size: the password never leaves this window
+ *  except to the conversion it was asked for. Locking asks for it twice, in two steps,
+ *  unless it is shown in clear. */
 export default function PasswordDialog({ request, onDone }: { request: PasswordRequest; onDone: () => void }) {
+  const lock = request.mode === "lock";
+  const [step, setStep] = useState<"first" | "again">("first");
   const [password, setPassword] = useState("");
   const [repeat, setRepeat] = useState("");
   const [visible, setVisible] = useState(false);
+  const [problem, setProblem] = useState(request.error ?? "");
+  // Bumped to replay the shake on every refused submit
+  const [shakes, setShakes] = useState(request.error ? 1 : 0);
+  const [leaving, setLeaving] = useState<Leaving>("");
   const input = useRef<HTMLInputElement>(null);
-  const lock = request.mode === "lock";
+  const timer = useRef<number | undefined>(undefined);
 
   // Files are dropped from another app, so this window doesn't have the keyboard yet
   useEffect(() => {
@@ -40,99 +69,167 @@ export default function PasswordDialog({ request, onDone }: { request: PasswordR
       .setFocus()
       .catch(() => {})
       .finally(() => input.current?.focus());
+    return () => window.clearTimeout(timer.current);
   }, []);
 
-  const tooShort = lock && password.length < MIN_PASSWORD;
-  const mismatch = lock && !visible && repeat !== password;
-  const ready = password.length > 0 && !tooShort && !mismatch;
-  const hint = request.error
-    ? request.error
-    : lock && password.length > 0 && tooShort
-      ? `At least ${MIN_PASSWORD} characters`
-      : lock && repeat.length > 0 && mismatch
-        ? "The passwords don't match"
-        : lock
-          ? "AES-256. Without it, nobody can open the archive, flipfile included."
-          : "flipfile doesn't keep it.";
+  useEffect(() => input.current?.focus(), [step]);
+
+  const again = step === "again";
+  const value = again ? repeat : password;
+  const strength = lock ? strengthOf(password) : null;
+
+  const refuse = (why: string) => {
+    setProblem(why);
+    setShakes((n) => n + 1);
+    input.current?.focus();
+  };
+
+  // Plays the way out, then hands over: the shackle moves first when it was a success
+  const leave = (how: Exclude<Leaving, "">) => {
+    if (leaving) return;
+    setLeaving(how);
+    timer.current = window.setTimeout(
+      () => {
+        if (how === "done") request.submit(password);
+        onDone();
+      },
+      how === "done" ? 520 : 200,
+    );
+  };
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!ready) return;
-    request.submit(password);
-    onDone();
+    if (leaving || value.length === 0) return;
+    if (!lock) return leave("done");
+    if (!again) {
+      if (password.length < MIN_PASSWORD) return refuse(`Use at least ${MIN_PASSWORD} characters`);
+      // Shown in clear, it has been read already: no need to type it twice
+      if (visible) return leave("done");
+      setProblem("");
+      return setStep("again");
+    }
+    if (repeat === password) return leave("done");
+    setRepeat("");
+    refuse("That didn't match. Type it once more.");
   };
 
+  const back = () => {
+    if (again) {
+      setStep("first");
+      setRepeat("");
+      setProblem("");
+    } else {
+      leave("cancel");
+    }
+  };
+
+  const title = !lock ? "Password needed" : again ? "Type it again" : "Lock with a password";
   const what = request.names.length === 1 ? request.names[0] : `${request.names.length} items`;
+  const hint = problem
+    ? problem
+    : !lock
+      ? "flipfile doesn't keep it."
+      : again
+        ? "To be sure it's the one you meant."
+        : strength?.label
+          ? `${strength.label} · AES-256`
+          : "Nobody can open the archive without it, flipfile included.";
+  const shut = lock ? leaving === "done" : leaving !== "done";
 
   return (
-    <div className="update-layer" onClick={onDone}>
+    <div className="pw-layer" onClick={() => leave("cancel")}>
       <form
-        className="update-card password-card"
+        className={`pw-disc ${leaving}`}
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => {
           if (e.key === "Escape") {
             e.stopPropagation();
-            onDone();
+            leave("cancel");
           }
         }}
         onSubmit={submit}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="password-title"
+        aria-labelledby="pw-title"
+        aria-describedby="pw-hint"
       >
-        <div className="update-card-head">
-          <div className="update-badge password-badge">
-            <Lock />
-          </div>
-          <div className="update-card-titles">
-            <h3 id="password-title">{lock ? "Lock with a password" : "Password needed"}</h3>
-            <span title={request.names.join("\n")}>{what}</span>
-          </div>
+        {strength && (
+          <svg className="pw-arc" viewBox="0 0 300 300" aria-hidden="true">
+            <circle className="pw-arc-track" cx="150" cy="150" r={ARC_R} />
+            <circle
+              className={`pw-arc-fill ${strength.label.toLowerCase().replace(" ", "-")}`}
+              cx="150"
+              cy="150"
+              r={ARC_R}
+              strokeDasharray={ARC_LENGTH}
+              strokeDashoffset={ARC_LENGTH * (1 - strength.fill)}
+            />
+          </svg>
+        )}
+
+        <div className="pw-lock">
+          <Lock shut={shut} />
         </div>
 
-        <div className="password-fields">
-          <div className="password-row">
-            <input
-              ref={input}
-              type={visible ? "text" : "password"}
-              placeholder="Password"
-              autoComplete={lock ? "new-password" : "current-password"}
-              spellCheck={false}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              aria-invalid={!!request.error}
-            />
-            <button
-              type="button"
-              className="password-eye"
-              onClick={() => setVisible((v) => !v)}
-              aria-label={visible ? "Hide password" : "Show password"}
-              title={visible ? "Hide" : "Show"}
-            >
-              {visible ? "Hide" : "Show"}
-            </button>
-          </div>
-          {lock && !visible && (
-            <input
-              type="password"
-              placeholder="Repeat password"
-              autoComplete="new-password"
-              spellCheck={false}
-              value={repeat}
-              onChange={(e) => setRepeat(e.target.value)}
-            />
-          )}
-          <p className={`password-hint ${request.error || (lock && (mismatch || tooShort) && password) ? "err" : ""}`}>{hint}</p>
+        <div className="pw-titles">
+          <h3 id="pw-title" key={title}>
+            {title}
+          </h3>
+          <span title={request.names.join("\n")}>{what}</span>
         </div>
 
-        <div className="update-actions">
-          <button type="submit" className="update-button primary" disabled={!ready}>
-            {lock ? "Lock" : "Open"}
+        <div className={`pw-field ${shakes ? "shake" : ""}`} key={shakes}>
+          <input
+            ref={input}
+            type={visible ? "text" : "password"}
+            placeholder={again ? "Same password" : "Password"}
+            aria-label={again ? "Repeat the password" : "Password"}
+            autoComplete={lock ? "new-password" : "current-password"}
+            spellCheck={false}
+            value={value}
+            onChange={(e) => {
+              (again ? setRepeat : setPassword)(e.target.value);
+              if (problem) setProblem("");
+            }}
+            aria-invalid={!!problem}
+          />
+          <button
+            type="button"
+            className="pw-eye"
+            onClick={() => {
+              setVisible((v) => !v);
+              input.current?.focus();
+            }}
+            aria-label={visible ? "Hide password" : "Show password"}
+            aria-pressed={visible}
+            title={visible ? "Hide" : "Show"}
+          >
+            <Eye off={visible} />
           </button>
-          <button type="button" className="update-button" onClick={onDone}>
-            Cancel
+          <button
+            type="submit"
+            className="pw-go"
+            disabled={value.length === 0}
+            aria-label={!lock ? "Open" : again || visible ? "Lock" : "Next"}
+          >
+            <Arrow />
           </button>
         </div>
+
+        <p id="pw-hint" className={`pw-hint ${problem ? "err" : ""}`} aria-live="polite">
+          {hint}
+        </p>
+
+        {lock && (
+          <div className="pw-steps" aria-hidden="true">
+            <i className="on" />
+            <i className={again ? "on" : ""} />
+          </div>
+        )}
+
+        <button type="button" className="pw-text" onClick={back}>
+          {again ? "Back" : "Cancel"}
+        </button>
       </form>
     </div>
   );
