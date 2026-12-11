@@ -152,7 +152,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         PredefinedMenuItem::separator(app)?,
     ];
 
-    let mut items: Vec<&dyn IsMenuItem<Wry>> = vec![&toggle, &workshop];
+    let mut items: Vec<&dyn IsMenuItem<Wry>> = vec![&toggle, &on_top, &workshop];
     // The Microsoft Store install is updated by the Store, never by the app
     if !crate::platform::store::is_store_install() {
         items.push(&check_update);
