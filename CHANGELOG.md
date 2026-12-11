@@ -14,6 +14,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
   copied as they are, so their text stays selectable and searchable. A PDF that can't be
   added (password-protected or damaged) is reported, and the others are merged without it.
   The circle says what came of it: "3 files → 1 PDF · 12 pages".
+- **Keep on Top** (tray menu, on by default): the circle and the summary panel stay above
+  other windows until they are hidden or minimized. Untick it to let other windows cover
+  them; the choice is remembered.
+
+### Changed
+
+- **Windows and Linux**: the circle and its ring slices are mostly solid now (about 85%)
+  instead of half see-through, so their labels stay readable over busy windows. Nothing
+  there frosts what is behind the way macOS does. macOS keeps its native glass.
 
 ### Fixed
 

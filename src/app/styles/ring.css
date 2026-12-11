@@ -103,7 +103,8 @@
 
 /* Ring navigation ("More" / "Back") reads quieter than the formats */
 .segment.nav .segment-body {
-  fill: rgba(255, 255, 255, 0.04);
+  /* (mostly solid on Windows and Linux, see base.css) */
+  fill: var(--glass-tint-nav, rgba(255, 255, 255, 0.04));
 }
 
 .segment.nav .segment-label {
@@ -118,7 +119,7 @@
 
 /* Category items (lobby) */
 .segment.category-item .segment-body {
-  fill: rgba(255, 255, 255, 0.06);
+  fill: var(--glass-tint-category, rgba(255, 255, 255, 0.06));
 }
 
 .stage.native .segment.category-item .segment-body {

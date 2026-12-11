@@ -33,6 +33,8 @@ pub fn show(app: &AppHandle) -> tauri::Result<bool> {
         .transparent(true)
         .shadow(true)
         .resizable(true)
+        // Beside the circle, so as high up as the circle ("Keep on Top" in the tray menu)
+        .always_on_top(crate::platform::tray::keep_on_top(app))
         .visible(false)
         .build()?;
     place(app, &panel);
