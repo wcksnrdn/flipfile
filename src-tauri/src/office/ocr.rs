@@ -145,7 +145,7 @@ pub fn recognize_with(image: &image::RgbaImage, _corrected: bool) -> Result<Vec<
         let (w, h) = image.dimensions();
         // BGRA, as the engine wants it
         let mut bgra = image.as_raw().clone();
-        for px in bgra.chunks_exact_mut(4) {
+        for px in bgra.as_chunks_mut::<4>().0 {
             px.swap(0, 2);
         }
         let buffer = CryptographicBuffer::CreateFromByteArray(&bgra)?;

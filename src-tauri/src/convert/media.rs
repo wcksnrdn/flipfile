@@ -294,7 +294,7 @@ fn convert_video(input: &Path, format: &str, out_dir: Option<&Path>) -> Result<C
     #[cfg(windows)]
     {
         if format == "vid-mute" {
-            windows_mute(input, &output, &name)?;
+            windows_mute(input, &output, name)?;
             return Ok(Converted::file(input, &output));
         }
 
@@ -306,7 +306,7 @@ fn convert_video(input: &Path, format: &str, out_dir: Option<&Path>) -> Result<C
             _ => None,
         };
         if let Some(short_side) = short_side {
-            windows_transcode(input, &output, short_side, &name)?;
+            windows_transcode(input, &output, short_side, name)?;
             return Ok(Converted::file(input, &output));
         }
     }

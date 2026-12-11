@@ -11,7 +11,7 @@ use std::sync::Mutex;
 use tauri::Manager;
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
-use platform::{appearance, clipboard, glass, keys, tray};
+use platform::{appearance, clipboard, glass, keys, store, tray};
 use state::{grants, history, settings};
 
 #[tauri::command]
@@ -131,6 +131,7 @@ pub fn run() {
             clipboard::read_clipboard,
             keys::option_key_down,
             tray::settings_summary,
+            store::store_install,
             quit_app,
             set_workshop_window,
             glass::set_glass,

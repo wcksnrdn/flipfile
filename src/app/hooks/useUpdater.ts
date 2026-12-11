@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { getVersion } from "@tauri-apps/api/app";
 import type { Update } from "@tauri-apps/plugin-updater";
-import { checkForUpdate, type UpdateState } from "../../update/updater";
+import { checkForUpdate, isStoreInstall, type UpdateState } from "../../update/updater";
 import type UpdateDialog from "../../update/UpdateDialog";
 import { useTauriEvent } from "../../shared/tauri";
 
@@ -11,12 +11,14 @@ const STARTUP_CHECK_DELAY_MS = 4000;
 
 /**
  * The in-app updater: "Check for Updates..." from the tray or the Workshop, a quiet check
- * after launch, and the dialog's install flow.
+ * after launch, and the dialog's install flow. All of it is off in the Microsoft Store
+ * install, which the Store keeps up to date.
  */
 export function useUpdater() {
   const [update, setUpdate] = useState<Update | null>(null);
   const [state, setState] = useState<UpdateState>({ status: "idle" });
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [selfUpdates, setSelfUpdates] = useState(true);
   const toastTimer = useRef<number | undefined>(undefined);
 
   const showToast = (msg: string) => {
@@ -51,8 +53,10 @@ export function useUpdater() {
 
   useEffect(() => {
     let cancelled = false;
+    isStoreInstall().then((store) => !cancelled && setSelfUpdates(!store));
     const timer = window.setTimeout(async () => {
       try {
+        if (await isStoreInstall()) return;
         const up = await checkForUpdate();
         if (!cancelled && up) offer(up);
       } catch {
@@ -83,5 +87,6 @@ export function useUpdater() {
     },
   };
 
-  return { checkNow, dialogProps };
+  // No "Updates" button in the Workshop when the Store does the updating
+  return { checkNow: selfUpdates ? checkNow : undefined, dialogProps };
 }

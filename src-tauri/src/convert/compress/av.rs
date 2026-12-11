@@ -77,13 +77,19 @@ pub(super) fn duration(path: &Path) -> Option<f64> {
     let info = format.media_info();
     seconds(info.time_base, info.duration)
         .or_else(|| format.tracks().iter().filter_map(|t| seconds(t.time_base, t.duration.or(t.num_frames.map(Into::into)))).reduce(f64::max))
-        .or_else(|| {
-            #[cfg(target_os = "macos")]
-            return mac::duration(path);
-            #[allow(unreachable_code)]
-            None
-        })
+        .or_else(|| system_duration(path))
         .filter(|s| s.is_finite() && *s > 0.0)
+}
+
+/// The system's own reading of the length, for containers symphonia can't time
+#[cfg(target_os = "macos")]
+fn system_duration(path: &Path) -> Option<f64> {
+    mac::duration(path)
+}
+
+#[cfg(not(target_os = "macos"))]
+fn system_duration(_path: &Path) -> Option<f64> {
+    None
 }
 
 pub(super) fn compress_video(input: &Path, level: Level, out_dir: Option<&Path>, on_step: OnPage) -> Result<Made, String> {

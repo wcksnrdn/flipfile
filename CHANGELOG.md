@@ -6,6 +6,20 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-10
+
+### Added
+
+- **Windows**: a Microsoft Store package (MSIX). When flipfile is installed from the Store,
+  the Store keeps it up to date, so "Check for Updates" is hidden in that version. The
+  installers on GitHub keep their own updater as before.
+
+### Changed
+
+- Dependency updates: tauri 2.12.5, vite 8.4.2 and other patch releases.
+
+## [0.14.0] - 2026-12-08
+
 ### Added
 
 - **Merge PDFs**: drop several PDFs on **PDF** and they become one, `firstfile_merged.pdf`,
@@ -14,21 +28,18 @@ and the project uses [Semantic Versioning](https://semver.org/).
   copied as they are, so their text stays selectable and searchable. A PDF that can't be
   added (password-protected or damaged) is reported, and the others are merged without it.
   The circle says what came of it: "3 files → 1 PDF · 12 pages".
-- **Keep on Top** (tray menu, on by default): the circle and the summary panel stay above
-  other windows until they are hidden or minimized. Untick it to let other windows cover
-  them; the choice is remembered.
-
-### Changed
-
-- **Windows and Linux**: the circle and its ring slices are mostly solid now (about 85%)
-  instead of half see-through, so their labels stay readable over busy windows. Nothing
-  there frosts what is behind the way macOS does. macOS keeps its native glass.
 
 ### Fixed
 
 - **Windows and Linux**: tooltips named Mac keys. The badge under the circle said
   "Open Ring Workshop (Cmd+,)"; it now says Ctrl+, there (and ⌘, on a Mac). The Photo
   Editor's Undo and Redo now show Ctrl+Z and Ctrl+Y instead of "Cmd/Ctrl+Z".
+- **Windows**: an image whose header claims an absurd size (a "decompression bomb", such as
+  100 000 × 100 000 pixels) closed flipfile: when the built-in decoders refused it, the
+  Windows decoder tried to set aside 40 GB for its pixels. Images over 250 megapixels are
+  now refused before anything is allocated, and running out of memory is reported as an
+  error instead of ending the app (on macOS too).
+
 ## [0.13.0] - 2026-11-25
 
 ### Added
@@ -564,7 +575,9 @@ First public release.
 - Clipboard paste, menu bar / tray with recent conversions and undo, global shortcut.
 - Native glass look on macOS.
 
-[Unreleased]: https://github.com/wcksnrdn/flipfile/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/wcksnrdn/flipfile/compare/v0.14.1...HEAD
+[0.14.1]: https://github.com/wcksnrdn/flipfile/compare/v0.14.0...v0.14.1
+[0.14.0]: https://github.com/wcksnrdn/flipfile/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/wcksnrdn/flipfile/compare/v0.12.1...v0.13.0
 [0.12.1]: https://github.com/wcksnrdn/flipfile/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/wcksnrdn/flipfile/compare/v0.11.0...v0.12.0
