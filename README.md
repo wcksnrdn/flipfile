@@ -46,6 +46,7 @@ No uploads. No accounts. No waiting.
 - **PDF Tools** (Office → PDF): split into pages, rotate, pull out the images, and unlock a PDF that forbids printing or copying.
 - **Subtitles**: SRT, VTT, ASS, LRC and SBV files convert between each other; Transcribe writes LRC and ASS too.
 - **Photos**: JPEG XL in and out, and animated GIF, WebP and PNG stay animated when converted.
+- **Keep on Top** (0.15.1): the circle stays above other windows, so it is still there when you click into Finder or Explorer. Turn it off in the menu bar or tray menu. Contributed by [@ssaammuueell1](https://github.com/ssaammuueell1).
 
 Full details in the [CHANGELOG](CHANGELOG.md).
 
@@ -322,7 +323,7 @@ Drop files or whole folders on **Files** in the lobby.
 
 - **Ring Workshop** (<kbd>⌘ ,</kbd> / <kbd>Ctrl ,</kbd>): reorder every ring, or switch to a **Direct Ring** of 3–10 slots that opens right away. Built-in profiles (*Designer & Web*, *Developer & Data*, *Office & Docs*, *Creator & Media*) and your own.
 - **Paste** an image or copied files with <kbd>⌘ V</kbd> / <kbd>Ctrl V</kbd>; **show or hide** flipfile from anywhere with <kbd>⌘ ⇧ K</kbd> / <kbd>Ctrl ⇧ K</kbd>.
-- **Menu bar / tray**: recent conversions, **Undo** (results go to the Trash, so they can be restored), default resize and quality.
+- **Menu bar / tray**: **Keep on Top** (the circle stays above other windows), recent conversions, **Undo** (results go to the Trash, so they can be restored), default resize and quality.
 - **One-click updates**, signed and verified, from inside the app.
 - **Native glass**: Liquid Glass on macOS 26, a blurred glass circle elsewhere.
 

@@ -6,6 +6,21 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-11
+
+### Added
+
+- **Keep on Top** in the menu bar or tray menu: the circle, and the summary panel beside it,
+  stay above other windows, so the circle is still in view after clicking into Finder or
+  Explorer to pick up a file. On by default; untick it for an ordinary window.
+  Contributed by @ssaammuueell1.
+
+### Fixed
+
+- **Windows and Linux**: the circle and its rings are nearly solid there, so their labels
+  stay readable over a busy wallpaper (a Mac keeps the native glass). Contributed by
+  @ssaammuueell1.
+
 ## [0.15.0] - 2026-12-11
 
 ### Added
@@ -610,7 +625,8 @@ First public release.
 - Clipboard paste, menu bar / tray with recent conversions and undo, global shortcut.
 - Native glass look on macOS.
 
-[Unreleased]: https://github.com/wcksnrdn/flipfile/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/wcksnrdn/flipfile/compare/v0.15.1...HEAD
+[0.15.1]: https://github.com/wcksnrdn/flipfile/compare/v0.15.0...v0.15.1
 [0.15.0]: https://github.com/wcksnrdn/flipfile/compare/v0.14.1...v0.15.0
 [0.14.1]: https://github.com/wcksnrdn/flipfile/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/wcksnrdn/flipfile/compare/v0.13.0...v0.14.0
