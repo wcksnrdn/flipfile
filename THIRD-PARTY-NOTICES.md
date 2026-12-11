@@ -480,6 +480,25 @@ Used unmodified for Opus audio decoding (WhatsApp voice notes, OGG/WebM).
 
 ---
 
+### sevenz-rust2 and lzma-rust2
+
+Source: https://github.com/hasenbanck/sevenz-rust2, https://github.com/hasenbanck/lzma-rust2  
+License: **Apache License 2.0**  
+https://www.apache.org/licenses/LICENSE-2.0
+
+Used unmodified for 7z archives and LZMA, LZMA2, XZ and LZIP compression (the Files room).
+
+---
+
+### zstd (Zstandard)
+
+Source: https://github.com/facebook/zstd (through the `zstd` crate)  
+License: **BSD 3-Clause**
+
+Used unmodified for Zstandard compression in ZIP and TAR.ZST archives.
+
+---
+
 ### ONNX Runtime (Windows and Linux)
 
 Authors: Microsoft  

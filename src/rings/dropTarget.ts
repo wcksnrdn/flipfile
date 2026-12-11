@@ -17,12 +17,16 @@ export type RingId =
   | "office"
   | "office-docs"
   | "office-data"
+  | "office-pdf"
   | "video"
   | "video-tools"
   | "music"
   | "music-more"
   | "music-transcribe"
   | "video-transcribe"
+  | "files"
+  | "files-more"
+  | "files-fonts"
   | "size";
 
 export type Item = {
@@ -68,6 +72,7 @@ const CATEGORY = ring(
     { id: "cat-office", label: "Office", nav: "office" },
     { id: "cat-video", label: "Video", nav: "video" },
     { id: "cat-music", label: "Music", nav: "music" },
+    { id: "cat-files", label: "Files", nav: "files" },
   ],
   -Math.PI / 2 // first category sits straight up
 );
@@ -116,6 +121,7 @@ const PHOTO_PRO = alignedSubRing(
     { id: "exr", label: "EXR", sub: "32f HDR" },
     { id: "hdr", label: "HDR", sub: "RGBE" },
     { id: "qoi", label: "QOI", sub: "fast" },
+    { id: "jxl", label: "JXL", sub: "lossless" },
     { id: "ppm", label: "PPM", sub: "netpbm" },
     { id: "svg", label: "SVG", sub: "embed" },
     { id: "back", label: "Back", sub: "‹", nav: "photo-formats" },
@@ -208,6 +214,7 @@ const OFFICE = ring(
     { id: "csv", label: "CSV" },
     { id: "office-docs-nav", label: "Docs", sub: "•••", nav: "office-docs" },
     { id: "office-data-nav", label: "Data", sub: "•••", nav: "office-data" },
+    { id: "office-pdf-nav", label: "PDF", sub: "tools ✦", nav: "office-pdf" },
     { id: "back", label: "Back", sub: "‹", nav: "category" },
   ],
   -Math.PI / 2
@@ -244,6 +251,21 @@ const OFFICE_DATA = alignedSubRing(
   ],
   OFFICE,
   "office-data",
+  "office"
+);
+
+// ─── Office > PDF Tools (src-tauri/src/convert/pdf_tools.rs) ─────────────
+const OFFICE_PDF = alignedSubRing(
+  "office-pdf",
+  [
+    { id: "pdf-split", label: "Split", sub: "pages" },
+    { id: "pdf-rotate", label: "Rotate", sub: "90° ›" },
+    { id: "pdf-images", label: "Images", sub: "extract" },
+    { id: "pdf-unlock", label: "Unlock", sub: "no limits" },
+    { id: "back", label: "Back", sub: "‹", nav: "office" },
+  ],
+  OFFICE,
+  "office-pdf",
   "office"
 );
 
@@ -315,9 +337,12 @@ const MUSIC_MORE = alignedSubRing(
 );
 
 // ─── Music > Transcribe, Video > Tools > Subtitles (speech to text) ─────
+// A subtitle file dropped here is converted instead (src-tauri/src/convert/subtitles.rs)
 const TRANSCRIBE_ITEMS: Item[] = [
   { id: "tr-srt", label: "SRT", sub: "subtitles" },
   { id: "tr-vtt", label: "VTT", sub: "web subs" },
+  { id: "tr-lrc", label: "LRC", sub: "lyrics" },
+  { id: "tr-ass", label: "ASS", sub: "styled" },
   { id: "tr-txt", label: "TXT", sub: "transcript" },
   { id: "tr-docx", label: "WORD", sub: "transcript" },
   { id: "tr-md", label: "MD", sub: "notes" },
@@ -337,6 +362,54 @@ const VIDEO_TRANSCRIBE = alignedSubRing(
   VIDEO_TOOLS,
   "video-transcribe",
   "video-tools"
+);
+
+// ─── Files room: archives (src-tauri/src/convert/archive) ─────────────────
+// Everything dropped goes into one archive; an archive dropped on another format is
+// converted; Extract opens any archive (RAR, ISO and more with the system's archiver)
+const FILES = ring(
+  "files",
+  [
+    { id: "zip", label: "ZIP" },
+    { id: "7z", label: "7Z", sub: "smallest" },
+    { id: "tar-gz", label: "TAR.GZ" },
+    { id: "extract", label: "Extract", sub: "unzip" },
+    { id: "zip-lock", label: "ZIP", sub: "password" },
+    { id: "files-more-nav", label: "More", sub: "•••", nav: "files-more" },
+    { id: "files-fonts-nav", label: "Fonts", sub: "Aa", nav: "files-fonts" },
+    { id: "back", label: "Back", sub: "‹", nav: "category" },
+  ],
+  -Math.PI / 2
+);
+
+const FILES_MORE = alignedSubRing(
+  "files-more",
+  [
+    { id: "tar", label: "TAR", sub: "plain" },
+    { id: "tar-xz", label: "TAR.XZ", sub: "small" },
+    { id: "tar-zst", label: "TAR.ZST", sub: "fast" },
+    { id: "tar-bz2", label: "TAR.BZ2" },
+    { id: "7z-lock", label: "7Z", sub: "password" },
+    { id: "back", label: "Back", sub: "‹", nav: "files" },
+  ],
+  FILES,
+  "files-more",
+  "files"
+);
+
+// TTF/OTF <-> WOFF <-> WOFF2 (src-tauri/src/convert/fonts.rs); the desktop format
+// follows the font's outlines (TrueType .ttf, PostScript .otf)
+const FILES_FONTS = alignedSubRing(
+  "files-fonts",
+  [
+    { id: "font-desktop", label: "TTF/OTF", sub: "desktop" },
+    { id: "woff", label: "WOFF", sub: "web" },
+    { id: "woff2", label: "WOFF2", sub: "web, small" },
+    { id: "back", label: "Back", sub: "‹", nav: "files" },
+  ],
+  FILES,
+  "files-fonts",
+  "files"
 );
 
 // ─── Option/Alt ring: compress levels and size presets ───────────────────
@@ -373,12 +446,16 @@ export const RINGS: Record<RingId, Ring> = {
   office: OFFICE,
   "office-docs": OFFICE_DOCS,
   "office-data": OFFICE_DATA,
+  "office-pdf": OFFICE_PDF,
   video: VIDEO,
   "video-tools": VIDEO_TOOLS,
   music: MUSIC,
   "music-more": MUSIC_MORE,
   "music-transcribe": MUSIC_TRANSCRIBE,
   "video-transcribe": VIDEO_TRANSCRIBE,
+  files: FILES,
+  "files-more": FILES_MORE,
+  "files-fonts": FILES_FONTS,
   size: SIZE,
 };
 
@@ -427,6 +504,21 @@ const CUSTOM_LABELS: Record<string, string> = {
   "tr-txt": "Transcript",
   "tr-docx": "Transcript (Word)",
   "tr-md": "Transcript (MD)",
+  "tr-lrc": "Lyrics (LRC)",
+  "tr-ass": "Subtitles (ASS)",
+  "tr-sbv": "Subtitles (SBV)",
+  "tar-gz": "TAR.GZ",
+  "tar-xz": "TAR.XZ",
+  "tar-zst": "TAR.ZST",
+  "tar-bz2": "TAR.BZ2",
+  extract: "Extract",
+  "zip-lock": "Locked ZIP",
+  "7z-lock": "Locked 7Z",
+  "font-desktop": "TTF/OTF",
+  "pdf-split": "Split PDF",
+  "pdf-rotate": "Rotate PDF",
+  "pdf-images": "PDF Images",
+  "pdf-unlock": "Unlock PDF",
 };
 
 export function labelOf(id: string): string | undefined {

@@ -88,6 +88,25 @@ pub(super) fn sibling_output_path(input: &Path, out_dir: Option<&Path>, ext: &st
     candidate
 }
 
+/// A result named `base.ext` (or `base` for a folder) in `dir`, numbered when taken:
+/// `Archive.zip`, `Archive_2.zip`
+pub(super) fn named_output_path(dir: &Path, base: &str, ext: Option<&str>) -> PathBuf {
+    let name = |n: usize| {
+        let numbered = if n == 1 { base.to_string() } else { format!("{base}_{n}") };
+        match ext {
+            Some(ext) => format!("{numbered}.{ext}"),
+            None => numbered,
+        }
+    };
+    let mut n = 1;
+    let mut candidate = dir.join(name(n));
+    while !claim(&candidate) {
+        n += 1;
+        candidate = dir.join(name(n));
+    }
+    candidate
+}
+
 /// Results never overwrite an existing file. By default they go next to the input
 /// as `name_suffix.ext`; with `out_dir` (pasted clipboard images, whose source is a
 /// temporary file) they go there under the plain name `name.ext`.

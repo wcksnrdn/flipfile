@@ -224,3 +224,28 @@ fn test_pro_3d_batch_conversion() {
         }
     }
 }
+
+/// JPEG XL out (lossless) and back in: the very same pixels, smaller than PNG for a photo
+#[test]
+fn jpeg_xl_round_trips_losslessly() {
+    let dir = temp_dir("jxl");
+    // A photo-like gradient with noise, with and without transparency, and gray
+    let rgb = DynamicImage::ImageRgb8(RgbImage::from_fn(120, 80, |x, y| Rgb([(x * 2) as u8, (y * 3) as u8, ((x * y) % 251) as u8])));
+    for (name, img) in [("rgb", rgb.clone()), ("rgba", sample(64, 48)), ("gray", DynamicImage::ImageLuma8(rgb.to_luma8()))] {
+        let src = dir.join(format!("{name}.png"));
+        img.save(&src).unwrap();
+        let jxl = run(src.to_str().unwrap(), "jxl", None, &Options::default()).unwrap();
+        assert!(jxl.ends_with(".jxl"));
+        assert!(super::input::is_jxl(&header(Path::new(&jxl))));
+        let back = run(&jxl, "png", None, &Options::default()).unwrap();
+        let decoded = image::open(&back).unwrap();
+        assert_eq!(decoded.dimensions(), img.dimensions(), "{name}");
+        match name {
+            "rgb" => assert_eq!(decoded.to_rgb8(), img.to_rgb8()),
+            "rgba" => assert_eq!(decoded.to_rgba8(), img.to_rgba8()),
+            _ => assert_eq!(decoded.to_luma8(), img.to_luma8()),
+        }
+        // Keeping its own format (a size preset) keeps JPEG XL
+        assert_eq!(same_format_ext(Path::new(&jxl)).unwrap(), "jxl");
+    }
+}

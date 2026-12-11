@@ -16,21 +16,53 @@ const labelsOf = ({ format, preset }: BatchJob) => {
   return { same, presetLabel, label };
 };
 
-const verbOf = (format: string) =>
-  format.startsWith("up-")
-    ? "Upscaling"
-    : format === "colorize"
-      ? "Colorizing"
-      : format.startsWith("tr-")
-        ? "Listening"
-        : COMPRESS_LEVELS.includes(format)
-          ? "Compressing"
-          : "Converting";
+// The Files room (src-tauri/src/convert/archive)
+export const LOCK_FORMATS = ["zip-lock", "7z-lock"];
+export const ARCHIVE_FORMATS = ["zip", "7z", "tar", "tar-gz", "tar-xz", "tar-zst", "tar-bz2", ...LOCK_FORMATS];
+export const EXTRACT = "extract";
+const FONT_FORMATS = ["font-desktop", "woff", "woff2"];
+const ARCHIVE_FILE =
+  /\.(zip|zipx|7z|tar|tgz|taz|gz|gzip|tbz2?|tb2|bz2|bzip2|txz|xz|tzst|zstd?|lz|tlz|rar|cab|iso|xar|cpio|lha|lzh|deb|z)$/i;
+
+// Subtitle files dropped on Transcribe are converted, not listened to
+const SUBTITLE_FILE = /\.(srt|vtt|webvtt|ass|ssa|lrc|sbv)$/i;
+
+const verbOf = ({ format, paths }: BatchJob) =>
+  format === EXTRACT
+    ? "Extracting"
+    : ARCHIVE_FORMATS.includes(format)
+      ? LOCK_FORMATS.includes(format)
+        ? "Locking"
+        : "Packing"
+      : format.startsWith("up-")
+        ? "Upscaling"
+        : format === "colorize"
+          ? "Colorizing"
+          : format.startsWith("tr-") && !paths.every((p) => SUBTITLE_FILE.test(p))
+            ? "Listening"
+            : COMPRESS_LEVELS.includes(format)
+              ? "Compressing"
+              : "Converting";
+
+/** What a Files room drop made: "6 files → ZIP · 42 MB → 1.8 MB", "Extracted · 6 files" */
+function archiveDone(job: BatchJob, result: BatchResult, label: string): string | null {
+  const { paths, format } = job;
+  const { outputs, bytes_before, bytes_after, note } = result;
+  if (format === EXTRACT) {
+    return note ? `Extracted · ${note}` : `${plural(outputs.length, "archive")} extracted`;
+  }
+  if (!ARCHIVE_FORMATS.includes(format)) return null;
+  const sizes = bytes_before > 0 ? ` · ${formatBytes(bytes_before)} → ${formatBytes(bytes_after)}` : "";
+  // Archives dropped on another archive format were converted, one result each
+  const converted = paths.every((p) => ARCHIVE_FILE.test(p)) && outputs.length === paths.length;
+  if (converted) return `${plural(outputs.length, "archive")} → ${label}${sizes}`;
+  return `${note ?? plural(paths.length, "item")} → ${label}${sizes}`;
+}
 
 export function batchStartStatus(job: BatchJob): Status {
   const many = job.paths.length > 1;
   return {
-    title: many ? `0/${job.paths.length}` : verbOf(job.format),
+    title: many ? `0/${job.paths.length}` : verbOf(job),
     hint: `→ ${labelsOf(job).label}`,
     tone: "busy",
     progress: many ? 0 : undefined,
@@ -71,7 +103,7 @@ export function batchReport(job: BatchJob, result: BatchResult): BatchReport {
   const formatChange = note?.match(/^[A-Z0-9]+ → [A-Z0-9]+/)?.[0];
   const succeeded = paths.length - errors.length;
 
-  const done = level
+  const formatDone = level
     ? bytes_after >= bytes_before
       ? `Already compact · ${formatBytes(bytes_before)}`
       : `${formatBytes(bytes_before)} → ${formatBytes(bytes_after)} · −${Math.round((1 - bytes_after / bytes_before) * 100)}%${formatChange ? ` · ${formatChange}` : ""}`
@@ -88,9 +120,19 @@ export function batchReport(job: BatchJob, result: BatchResult): BatchReport {
             : pages > 0 // PDF pages rendered to images (multi-page PDFs give a folder each)
               ? `${plural(pages, "page")} → ${label}`
               : `${plural(outputs.length, "file")} → ${label}`;
+  const done = archiveDone(job, result, label) ?? formatDone;
 
   // A note (e.g. which Word engine was used) is shown unless it is already part of `done`
-  const extra = note && !sizes ? ` · ${note}` : "";
+  const archive = format === EXTRACT || ARCHIVE_FORMATS.includes(format);
+  // Fonts: the sizes say more than "TTF → WOFF2" next to "→ WOFF2"
+  if (FONT_FORMATS.includes(format) && bytes_before > 0 && outputs.length === 1 && errors.length === 0) {
+    return {
+      status: { title: "✓ Done", hint: `${note ?? label} · ${formatBytes(bytes_before)} → ${formatBytes(bytes_after)} · click to show`, tone: "ok", outputs },
+      clearAfterMs: STATUS_CLEAR_MS.result,
+      toast: null,
+    };
+  }
+  const extra = note && !sizes && !archive ? ` · ${note}` : "";
   const status: Status =
     errors.length === 0
       ? { title: "✓ Done", hint: `${done}${extra} · click to show`, tone: "ok", outputs }

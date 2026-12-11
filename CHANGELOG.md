@@ -6,6 +6,39 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Files room** in the lobby, for archives. Drop files or folders on **ZIP**, **7Z** or
+  **TAR.GZ** (and TAR, TAR.XZ, TAR.ZST, TAR.BZ2 under More) and they go into one archive
+  next to them, with their folders, times, permissions and links. ZIP compresses on every
+  core and stores already compressed files (photos, videos) as they are; 7Z and TAR.XZ use
+  LZMA2 on every core.
+- **Extract** opens ZIP, 7Z, TAR and its compressed forms, and single `.gz`, `.xz`, `.zst`,
+  `.bz2` and `.lz` files. RAR, ISO, CAB, XAR, CPIO and DEB are opened with the archiver the
+  system already has. An archive holding one file or folder gives back that file or folder.
+  Nothing is written outside the destination, links pointing outside it are dropped, an
+  archive that would fill the disk is stopped, and a failed extraction leaves nothing behind.
+- **Password-protected archives**: ZIP · password and 7Z · password lock what is dropped
+  with AES-256 (7Z hides the file names too). The password is typed twice on a round card
+  that shows how strong it is, and is never kept.
+  Extract asks for the password of a locked ZIP or 7Z, and again when it was wrong.
+- **Archive conversion**: an archive dropped on another archive format is converted with the
+  same contents (`photos.rar` → `photos.zip`).
+- **Subtitle conversion**: an SRT, VTT, ASS/SSA, LRC or SBV file dropped on Transcribe or
+  Video → Tools → Subtitles is converted to the format picked instead of being transcribed.
+  Line breaks and italics are kept; UTF-16 and old Windows encodings are read.
+- **Transcribe** writes **LRC** synced lyrics and styled **ASS** subtitles too.
+- **PDF Tools** (Office → PDF): Split every page into its own PDF, Rotate all pages, pull
+  out the Images inside (JPEG photos byte for byte, repeated logos once), and Unlock a PDF
+  that opens without a password but forbids printing or copying.
+- **JPEG XL**: `.jxl` photos open on every system and convert to any format; Photo →
+  Formats → Pro / 3D → **JXL** writes lossless JPEG XL.
+- **Animations stay animated**: an animated GIF, WebP or PNG converted to GIF, WEBP or PNG
+  keeps every frame and its timing (before, only the first frame was kept). PNG output is
+  APNG.
+- **Fonts** (Files → Fonts): TTF/OTF to WOFF2 or WOFF for websites, and back. WOFF2 uses
+  the glyf transform, so fonts come out about a third of their size; every table is kept.
+
 ## [0.14.1] - 2026-12-10
 
 ### Added

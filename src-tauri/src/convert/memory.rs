@@ -63,7 +63,7 @@ pub(super) fn cost(path: &str, format: &str) -> u64 {
     let path = Path::new(path);
     // The speech model, its working memory and the recording's samples (an hour of
     // 16 kHz mono is 230 MB); one transcription runs at a time anyway
-    if format.starts_with("tr-") {
+    if format.starts_with("tr-") && !super::subtitles::is_subtitle(path) {
         return 1536 * MB;
     }
     let head = header(path);
@@ -72,6 +72,7 @@ pub(super) fn cost(path: &str, format: &str) -> u64 {
         return 384 * MB;
     }
     let size = std::fs::metadata(path).map(|m| m.len()).unwrap_or(0);
+    super::input::register_codecs();
     let pixels = image::ImageReader::open(path)
         .and_then(|r| r.with_guessed_format())
         .ok()

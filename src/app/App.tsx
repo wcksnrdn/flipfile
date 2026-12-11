@@ -1,9 +1,10 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { CORE_OPEN_SCALE, CORE_SIZE, STAGE_SIZE } from "../rings/dropTarget";
 import { DEBUG_DROP, DebugOverlay } from "../debug/DebugOverlay";
 import EditorPanel from "../editor/EditorPanel";
+import PasswordDialog, { type PasswordRequest } from "../password/PasswordDialog";
 import { photoName } from "../editor/hooks/usePhoto";
 import UpdateDialog from "../update/UpdateDialog";
 import WorkshopPanel from "../workshop/WorkshopPanel";
@@ -81,7 +82,9 @@ export default function App() {
   });
 
   // Input: drag & drop, paste-and-click, Option/Alt, keyboard, the core itself
-  const convert = useConversion(statusActions);
+  // Locking an archive, or opening a locked one, asks for a password first
+  const [passwordRequest, setPasswordRequest] = useState<PasswordRequest | null>(null);
+  const convert = useConversion(statusActions, setPasswordRequest);
   // The Edit slice opens the photo in the Photo Editor; every other one converts
   const execute: Execute = (paths, format, toDownloads, preset) => {
     if (format !== PHOTO_EDITOR) return convert(paths, format, toDownloads, preset);
@@ -219,6 +222,17 @@ export default function App() {
       {chipDrag && <ChipDragGhost drag={chipDrag} />}
 
       <UpdateDialog {...updater.dialogProps} />
+
+      {passwordRequest && (
+        <PasswordDialog
+          key={passwordRequest.id}
+          request={passwordRequest}
+          onDone={() => {
+            setPasswordRequest(null);
+            if (status?.title === "Password") statusActions.show(null);
+          }}
+        />
+      )}
 
       {DEBUG_DROP && <DebugOverlay info={selection.debugInfo} />}
     </main>

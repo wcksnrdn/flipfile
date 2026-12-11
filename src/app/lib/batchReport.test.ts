@@ -136,3 +136,75 @@ describe("failedBatch", () => {
     expect(failedBatch(new Error("boom"))).toMatchObject({ outputs: [], errors: ["Error: boom"] });
   });
 });
+
+describe("archives (Files room)", () => {
+  it("names packing and extracting", () => {
+    expect(batchStartStatus({ paths: ["/a/Photos"], format: "zip", preset: null })).toMatchObject({
+      title: "Packing",
+      hint: "→ ZIP",
+    });
+    expect(batchStartStatus({ paths: ["/a/x.rar"], format: "extract", preset: null }).title).toBe("Extracting");
+    expect(batchStartStatus({ paths: ["/a/x"], format: "tar-gz", preset: null }).hint).toBe("→ TAR.GZ");
+  });
+
+  it("reports what went in and the sizes", () => {
+    const packed = batchReport(
+      { paths: ["/a/Photos", "/a/notes.txt"], format: "7z", preset: null },
+      result({ outputs: ["/a/Archive.7z"], note: "12 files", bytes_before: 4_000_000, bytes_after: 1_000_000 })
+    );
+    expect(packed.status.hint).toMatch(/^12 files → 7Z · .+ → .+ · click to show$/);
+    expect(packed.toast).toBeNull();
+  });
+
+  it("reports archives converted to another format", () => {
+    const converted = batchReport(
+      { paths: ["/a/photos.rar"], format: "zip", preset: null },
+      result({ outputs: ["/a/photos.zip"], note: "3 files", bytes_before: 100, bytes_after: 90 })
+    );
+    expect(converted.status.hint).toMatch(/^1 archive → ZIP · /);
+  });
+
+  it("reports what was extracted", () => {
+    const out = batchReport(
+      { paths: ["/a/photos.zip"], format: "extract", preset: null },
+      result({ outputs: ["/a/photos"], note: "40 files" })
+    );
+    expect(out.status.hint).toBe("Extracted · 40 files · click to show");
+    const failed = batchReport(
+      { paths: ["/a/locked.zip"], format: "extract", preset: null },
+      result({ outputs: [], errors: ['"locked.zip" is password-protected'] })
+    );
+    expect(failed.status.hint).toBe('"locked.zip" is password-protected');
+  });
+});
+
+describe("subtitle files on Transcribe", () => {
+  it("converts instead of listening", () => {
+    expect(batchStartStatus({ paths: ["/a/film.srt"], format: "tr-vtt", preset: null }).title).toBe("Converting");
+    expect(batchStartStatus({ paths: ["/a/film.mp4"], format: "tr-lrc", preset: null }).title).toBe("Listening");
+    const done = batchReport(
+      { paths: ["/a/film.srt"], format: "tr-ass", preset: null },
+      result({ outputs: ["/a/film.ass"], note: "120 subtitles" })
+    );
+    expect(done.status.hint).toBe("1 file → Subtitles (ASS) · 120 subtitles · click to show");
+  });
+});
+
+describe("fonts", () => {
+  it("shows the conversion and the sizes", () => {
+    const done = batchReport(
+      { paths: ["/a/Brand.ttf"], format: "woff2", preset: null },
+      result({ outputs: ["/a/Brand.woff2"], note: "TTF → WOFF2", bytes_before: 400_000, bytes_after: 140_000 })
+    );
+    expect(done.status.hint).toMatch(/^TTF → WOFF2 · .+ → .+ · click to show$/);
+  });
+});
+
+describe("locked archives", () => {
+  it("names locking", () => {
+    expect(batchStartStatus({ paths: ["/a/Photos"], format: "zip-lock", preset: null })).toMatchObject({
+      title: "Locking",
+      hint: "→ Locked ZIP",
+    });
+  });
+});

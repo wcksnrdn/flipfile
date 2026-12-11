@@ -37,7 +37,30 @@ typst = "0.15"
 typst-pdf = "0.15"
 # System fonts only: Typst's embedded fonts would add ~10 MB and every desktop OS ships fonts
 typst-kit = { version = "0.15", default-features = false, features = ["scan-fonts"] }
-zip = { version = "9", default-features = false, features = ["deflate"] }
+# Office packages, and the Files room's ZIP archives (src/convert/archive): reads what other
+# tools write (Deflate64, BZip2, LZMA, XZ, Zstandard, PPMd)
+zip = { version = "9", default-features = false, features = ["deflate", "deflate64", "bzip2", "lzma", "xz", "zstd", "ppmd", "time", "aes-crypto"] }
+# 7-Zip archives (src/convert/archive), pure Rust: LZMA2 on every core
+sevenz-rust2 = { version = "0.27", default-features = false, features = ["compress", "bzip2", "ppmd", "deflate", "zstd", "aes256"] }
+# TAR archives and the compressors around them (.tar.gz, .tar.xz, .tar.zst, .tar.bz2);
+# tar and flate2 are already part of the build through Tauri and `zip`
+tar = "0.4"
+flate2 = "1"
+lzma-rust2 = { version = "0.26", default-features = false, features = ["std", "encoder", "optimization", "xz", "lzip"] }
+zstd = { version = "0.14", default-features = false, features = ["zstdmt"] }
+bzip2 = "0.6"
+# Subtitle files in UTF-16 or old Windows code pages (src/convert/subtitles.rs); already part
+# of the build
+encoding_rs = "0.8"
+# Fonts: WOFF and WOFF2 read in pure Rust (src/convert/fonts.rs); WOFF2 is written with
+# brotli, already part of the build
+wuff = "0.2"
+# JPEG XL photos as input, on every system (src/convert/input.rs), pure Rust
+jxl-oxide = { version = "0.12", default-features = false, features = ["image", "rayon"] }
+# JPEG XL output, lossless (src/convert/encode.rs), pure Rust
+zune-jpegxl = "0.5"
+zune-core = "0.5"
+brotli = "9"
 roxmltree = "0.21.1"
 typst-layout = "0.15"
 # Font metrics (Word line heights); already part of the build through Typst
@@ -50,6 +73,9 @@ tiny-skia = "0.12"
 memmap2 = "0.9"
 # Lossy WEBP (libwebp): the `image` crate only writes lossless WEBP, often larger than JPG
 webp = { version = "0.3.1", default-features = false }
+# Animated WEBP (src/convert/animated.rs), through libwebp's own animation encoder; already
+# part of the build through `webp`
+libwebp-sys = "0.9"
 # Lossless PNG optimisation ("Lossless" in Photo > Tools > Compress)
 oxipng = { version = "10.2.1", default-features = false, features = ["parallel"] }
 # JPEG output: the `image` crate's encoder always stores colour at full resolution with
@@ -80,6 +106,8 @@ gif = "0.14"
 # One palette learned from the whole animation (NeuQuant), so unchanged areas stay
 # unchanged from frame to frame; already part of the build through `gif`
 color_quant = "1.1"
+# Animated PNG (APNG) output (src/convert/animated.rs); already part of the build through `image`
+png = "0.18"
 # Resampling to the 16 kHz Whisper hears
 rubato = { version = "5", default-features = false, features = ["fft_resampler"] }
 
@@ -157,9 +185,14 @@ windows = { version = "0.62", features = [
   "Win32_System_LibraryLoader",
   # Whether this is the Microsoft Store (MSIX) install (src/platform/store.rs)
   "Win32_Storage_Packaging_Appx",
+  # Free disk space before extracting an archive (src/convert/archive/staging.rs)
+  "Win32_Storage_FileSystem",
 ] }
 # AI upscaling on the GPU (src/platform/onnx.rs)
 ort = { version = "=2.0.0-rc.15", default-features = false, features = ["directml"] }
+# Local time for ZIP entries' DOS dates (src/convert/archive/clock.rs); already part of the
+# build through `zip`
+time = { version = "0.3", features = ["local-offset"] }
 
 # AI upscaling on Windows and Linux: ONNX Runtime (src/platform/onnx.rs), loaded at run time
 # from the bundled library (scripts/fetch-onnxruntime.mjs) instead of linked or downloaded

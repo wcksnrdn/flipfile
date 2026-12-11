@@ -4,17 +4,24 @@
 // - input:  inspecting and decoding input files
 // - encode: resizing and writing every image format
 // - pdf:    PDF -> images, images -> one merged PDF
+// - pdf_tools: split, rotate, extract pictures, unlock
 // - word:   Word and Excel -> PDF/images, OCR -> Word
 // - slides: PowerPoint -> PDF/images/Word/outline, anything -> PowerPoint
 // - clean:  lossless metadata removal (with strip)
 // - text:   the readable text of any document, for AI summaries (src/summary)
 // - tools:  background removal, transforms, square pad, target-size compress, animated GIF
 // - transcribe: the speech in a recording or video as subtitles or a transcript
+// - subtitles: subtitle files from one format to another (SRT, VTT, ASS, LRC, SBV)
+// - fonts:  TTF/OTF, WOFF and WOFF2
 // - compress: the Option/Alt ring's levels (Light to Extreme) for photos, PDFs, video, audio
 // - edit:   the Photo Editor's open / save (src/editor)
+// - animated: animated GIF, WebP and PNG kept animated when converted between them
+// - archive: the Files room: ZIP, 7Z, TAR archives, extracting and converting them
 // - output: unique output paths
 // - memory: the memory budget that decides how many files convert at once
 
+mod animated;
+mod archive;
 #[cfg(test)]
 mod bench;
 mod clean;
@@ -22,16 +29,19 @@ pub mod compress;
 pub mod edit;
 mod encode;
 mod faces;
+mod fonts;
 mod input;
 mod media;
 mod memory;
 mod office_extra;
 mod output;
 mod pdf;
+mod pdf_tools;
 mod slides;
 #[cfg(test)]
 mod stress;
 mod strip;
+mod subtitles;
 pub mod text;
 mod tools;
 pub mod transcribe;
@@ -121,6 +131,8 @@ pub async fn convert_batch(
     on_progress: Channel<Progress>,
     to_downloads: bool,
     preset: Option<String>,
+    // Locking an archive or opening a locked one (src/convert/archive); kept in memory only
+    password: Option<String>,
 ) -> Result<BatchResult, String> {
     // Only files the user dropped or pasted (see grants.rs)
     if let Err(denied) = app.state::<Grants>().check(&paths) {
@@ -138,7 +150,13 @@ pub async fn convert_batch(
     let suffix = preset_suffix(preset.as_deref());
     // Runs on a separate thread so the UI never freezes
     let result = tauri::async_runtime::spawn_blocking(move || {
-        let result = run_batch(&paths, &format, out_dir.as_deref(), &options, suffix, &on_progress);
+        let result = match password.as_deref() {
+            Some(password) if archive::is_archive_target(&format) => {
+                let _names = Reservations::start();
+                archive::run(&paths, &format, out_dir.as_deref(), &on_progress, Some(password))
+            }
+            _ => run_batch(&paths, &format, out_dir.as_deref(), &options, suffix, &on_progress),
+        };
         // An idle flipfile should not hold on to what the last document needed
         office::typeset::release_caches();
         crate::platform::upscale::release();
@@ -189,6 +207,9 @@ fn run_batch(
     on_progress: &Channel<Progress>,
 ) -> Result<BatchResult, String> {
     let _names = Reservations::start();
+    if archive::is_archive_target(format) {
+        return archive::run(paths, format, out_dir, on_progress, None);
+    }
     let all_images = paths.iter().all(|p| {
         let path = Path::new(p);
         word_kind(path).is_none() && sheet_kind(path).is_none() && !is_extra_office_input(path)
@@ -299,10 +320,20 @@ fn convert(
     let input = Path::new(path);
     let name = file_name(input);
     if is_transcribe_target(format) {
+        // A subtitle file dropped on Subtitles/Transcribe is converted, not listened to
+        if subtitles::is_subtitle(input) {
+            return subtitles::convert_subtitles(input, format, out_dir);
+        }
         return transcribe_file(input, format, out_dir, on_page);
     }
     if compress::Level::from_format(format).is_some() {
         return compress::compress_file(input, format, out_dir, on_page);
+    }
+    if fonts::is_font_target(format) {
+        return fonts::convert_font(input, format, out_dir);
+    }
+    if pdf_tools::is_pdf_tool(format) {
+        return pdf_tools::run_pdf_tool(input, format, out_dir, on_page);
     }
     if is_media_target(format) {
         return convert_media(input, format, out_dir);
@@ -356,7 +387,7 @@ fn convert(
     let (ext, suffix) = match format {
         SAME_FORMAT => (same_format_ext(input)?, suffix),
         "jpg" | "jpeg" | "png" | "webp" | "heic" | "bmp" | "pdf" | "tiff" | "gif" | "ico" | "icns" | "avif"
-        | "tga" | "qoi" | "exr" | "hdr" | "ppm" | "svg" => (format.to_string(), "converted"),
+        | "tga" | "qoi" | "jxl" | "exr" | "hdr" | "ppm" | "svg" => (format.to_string(), "converted"),
         _ => return Err("This format is not supported yet".into()),
     };
     let ext = ext.as_str();
@@ -365,6 +396,9 @@ fn convert(
         return pdf_to_images(input, input, ext, out_dir, options, on_page);
     }
 
+    if animated::keeps_animation(input, ext) {
+        return animated::convert(input, ext, out_dir, options, suffix);
+    }
     let (img, _) = open_oriented(input)?;
     let img = resize(img, options.resize);
     let output = unique_output_path(input, out_dir, suffix, ext);
