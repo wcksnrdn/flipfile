@@ -1,4 +1,5 @@
-// Menu bar / system tray icon: show/hide, keep on top, recent conversions, undo, quit.
+// Menu bar / system tray icon: show/hide, keep on top, the Dock icon (macOS), recent
+// conversions, undo, quit.
 
 use std::path::Path;
 use std::sync::Mutex;
@@ -23,6 +24,8 @@ const REVEAL_PREFIX: &str = "reveal:";
 const RESIZE_PREFIX: &str = "resize:";
 const QUALITY_PREFIX: &str = "quality:";
 const KEEP_ON_TOP: &str = "keep-on-top";
+#[cfg(target_os = "macos")]
+const SHOW_IN_DOCK: &str = "show-in-dock";
 
 #[derive(Clone, Serialize)]
 pub struct Undone {
@@ -57,6 +60,21 @@ pub fn apply_keep_on_top(app: &AppHandle) {
             let _ = window.set_always_on_top(on);
         }
     }
+}
+
+/// Whether flipfile has an icon in the Dock ("Show in Dock", macOS)
+#[cfg(target_os = "macos")]
+fn show_in_dock(app: &AppHandle) -> bool {
+    app.state::<Mutex<Settings>>().lock().unwrap().show_in_dock()
+}
+
+/// Shows or hides the Dock icon as "Show in Dock" says. Without it flipfile lives in the
+/// menu bar: the menu bar icon, the shortcut and the circle all still work, and it leaves
+/// the Cmd+Tab switcher too. (An Info.plist LSUIElement would be overridden by Tauri's
+/// activation policy at launch, so this runs from setup.)
+#[cfg(target_os = "macos")]
+pub fn apply_dock_visibility(app: &AppHandle) {
+    let _ = app.set_dock_visibility(show_in_dock(app));
 }
 
 /// Asks again for "on top" when one of flipfile's windows comes to the front. Windows can
@@ -96,6 +114,8 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
 
     let toggle = MenuItem::with_id(app, "toggle", "Show / Hide flipfile", true, Some(SHORTCUT))?;
     let on_top = CheckMenuItem::with_id(app, KEEP_ON_TOP, "Keep on Top", true, keep_on_top(app), None::<&str>)?;
+    #[cfg(target_os = "macos")]
+    let in_dock = CheckMenuItem::with_id(app, SHOW_IN_DOCK, "Show in Dock", true, show_in_dock(app), None::<&str>)?;
     let workshop = MenuItem::with_id(app, "workshop", "Ring Workshop...", true, Some("CmdOrCtrl+,"))?;
 
     let mut recent_items: Vec<Box<dyn IsMenuItem<Wry>>> = Vec::new();
@@ -152,7 +172,10 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         PredefinedMenuItem::separator(app)?,
     ];
 
-    let mut items: Vec<&dyn IsMenuItem<Wry>> = vec![&toggle, &on_top, &workshop];
+    let mut items: Vec<&dyn IsMenuItem<Wry>> = vec![&toggle, &on_top];
+    #[cfg(target_os = "macos")]
+    items.push(&in_dock);
+    items.push(&workshop);
     // The Microsoft Store install is updated by the Store, never by the app
     if !crate::platform::store::is_store_install() {
         items.push(&check_update);
@@ -234,6 +257,18 @@ fn on_menu_event(app: &AppHandle, event: MenuEvent) {
             app.state::<Mutex<Settings>>().lock().unwrap().set_keep_on_top(on);
             apply_keep_on_top(app);
             refresh(app); // the check mark follows the setting, not the click
+        }
+        #[cfg(target_os = "macos")]
+        SHOW_IN_DOCK => {
+            let on = !show_in_dock(app);
+            app.state::<Mutex<Settings>>().lock().unwrap().set_show_in_dock(on);
+            apply_dock_visibility(app);
+            // Losing the Dock icon can leave no app in front: bring the circle back
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.show();
+                let _ = w.set_focus();
+            }
+            refresh(app);
         }
         "undo" => undo_last(app),
         "clear" => {
