@@ -109,7 +109,7 @@ pub(crate) fn read(bytes: &[u8]) -> Result<Font, String> {
     }
 }
 
-fn parse_sfnt(bytes: &[u8]) -> Result<Font, String> {
+pub(crate) fn parse_sfnt(bytes: &[u8]) -> Result<Font, String> {
     let bad = || "is a damaged font".to_string();
     let flavor = be32(bytes, 0).ok_or_else(bad)?;
     let count = be16(bytes, 4).ok_or_else(bad)? as usize;

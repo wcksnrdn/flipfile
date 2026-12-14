@@ -1,0 +1,158 @@
+/* ===== Pages (src/pages/PagesPanel.tsx): a PDF's pages to arrange, in the editor's card ===== */
+.pg-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-radius: 16px;
+  background: rgba(8, 9, 13, 0.42);
+  overflow: hidden;
+  transition: background 0.15s ease;
+}
+
+.pg-body.dropping {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.pg-hint,
+.pg-error {
+  margin: 0;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.pg-error {
+  color: #ff6b62;
+}
+
+.pg-grid {
+  --thumb-w: 132px;
+  --thumb-h: 160px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--thumb-w) + 20px), 1fr));
+  gap: 12px;
+  align-content: start;
+  padding: 2px;
+}
+
+.pg-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  cursor: grab;
+  touch-action: none;
+  transition:
+    background 0.15s ease,
+    box-shadow 0.15s ease,
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+
+.pg-card:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.pg-card.dragging {
+  cursor: grabbing;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+    0 8px 20px rgba(0, 0, 0, 0.35);
+  transform: scale(1.03);
+}
+
+.pg-card.removed .pg-thumb {
+  opacity: 0.25;
+}
+
+.pg-thumb {
+  height: var(--thumb-h);
+  display: grid;
+  place-items: center;
+  transition: opacity 0.15s ease;
+}
+
+.pg-canvas {
+  max-width: var(--thumb-w);
+  max-height: var(--thumb-h);
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s ease;
+}
+
+/* Turned a quarter: fitted with its sides swapped */
+.pg-canvas.sideways {
+  max-width: var(--thumb-h);
+  max-height: var(--thumb-w);
+}
+
+.pg-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pg-number {
+  flex: 1;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.pg-tool {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.pg-tool:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.pg-tool:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.pg-tool[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.9);
+  color: #1c1c1e;
+}
+
+.pg-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.ws-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+}

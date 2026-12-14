@@ -271,7 +271,10 @@ No time to read a 40-page report? Drop it on **AI ✦** in the lobby. A glass pa
 - **Merge PDFs**: drop several PDFs (and photos, if you like) on **PDF** and they become one PDF, in the order you dropped them. Pages are copied as they are, so text stays text; photos get pages the size of the documents around them.
 - **WORD OCR**: scans and photos of documents become editable Word, read by your computer's own text recognition, with the scan kept behind the text so stamps and signatures stay.
 - **Documents and data**: Markdown, TXT, HTML, RTF, EPUB, ODT; Excel, CSV, TSV, JSON, YAML, XML, SQL and Markdown tables, in any direction.
-- **PDF tools** (Office → PDF): **Split** every page into its own PDF, **Rotate** all pages a quarter turn (nothing else in the file changes), pull out the **Images** inside (photos come out as the exact JPEG stored in the PDF, a logo on every page once), and **Unlock** a PDF that opens freely but forbids printing or copying. PDFs that need a password to open stay locked. Several PDFs dropped on **PDF** are merged.
+- **PDF tools** (Office → PDF): **Split** every page into its own PDF, **Rotate** all pages a quarter turn (nothing else in the file changes), pull out the **Images** inside (photos come out as the exact JPEG stored in the PDF, a logo on every page once), and **Unlock** a PDF that opens freely but forbids printing or copying. PDFs that need a password to open stay locked. Several PDFs dropped on **PDF** are merged, with their fillable forms and bookmarks.
+- **Searchable** (Office → PDF): a scanned PDF, or a photo of a document, becomes a PDF whose text can be searched, selected and copied. Each word is recognised by your computer's own text recognition and written invisibly over the scan, so the page looks exactly as it did *(macOS and Windows)*.
+- **Numbers** and **Watermark** (Office → PDF): every page numbered at the bottom, or your own words ("CONFIDENTIAL", "DRAFT") across every page, light and see-through. Both stay upright on turned pages.
+- **Pages** (Office → PDF): a PDF's pages open in a card beside the circle; drag them into another order, turn them, or leave some out, and save a new PDF next to the original. Each page is kept as it is, with its text, links and form fields.
 
 Microsoft Office or LibreOffice are used when installed; otherwise flipfile's own engine (built on [Typst](https://typst.app) and PDFium) does it. **Nothing to install either way.** [Engine details ↓](#office-in-detail)
 
@@ -402,7 +405,7 @@ Hold <kbd>⌥ Option</kbd> / <kbd>Alt</kbd> while dragging for the **compress le
 | **Office** | PDF · WORD *(docx)* · **WORD OCR** · EXCEL *(xlsx)* · **SLIDES** *(pptx)* · CSV · **Docs •••** · **Data •••** · **PDF Tools ✦** · Back ‹ |
 | **Office → Docs** | MD · TXT · HTML · RTF · EPUB · ODT · Back ‹ |
 | **Office → Data** | JSON · TSV · YAML · XML · SQL *(insert)* · MD *(table)* · Back ‹ |
-| **Office → PDF Tools** | Split *(pages)* · Rotate *(90° ›)* · Images *(extract)* · Unlock *(no limits)* · Back ‹ |
+| **Office → PDF Tools** | Split *(pages)* · Rotate *(90° ›)* · Images *(extract)* · Unlock *(no limits)* · Searchable *(OCR)* · Numbers · Watermark · Pages *(arrange)* · Back ‹ |
 | **Video** | MP4 · MOV · WEBM · MKV · AVI · **GIF** *(clip)* · **Tools ✦** · Back ‹ |
 | **Video → Tools** | **Compress** · **Mute** · **Audio** *(extract)* · **1080p** · **720p** · FLV · **Subtitles ✦** · Back ‹ |
 | **Music** | MP3 · WAV · M4A *(AAC)* · FLAC · OGG · **More •••** · **Transcribe ✦** · Back ‹ |

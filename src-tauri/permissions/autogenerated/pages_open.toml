@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-pages-open"
+description = "Enables the pages_open command without any pre-configured scope."
+commands.allow = ["pages_open"]
+
+[[permission]]
+identifier = "deny-pages-open"
+description = "Denies the pages_open command without any pre-configured scope."
+commands.deny = ["pages_open"]

@@ -8,7 +8,7 @@ import PasswordDialog, { type PasswordRequest } from "../password/PasswordDialog
 import { photoName } from "../editor/hooks/usePhoto";
 import UpdateDialog from "../update/UpdateDialog";
 import WorkshopPanel from "../workshop/WorkshopPanel";
-import { PHOTO_EDITOR } from "../workshop/workshop";
+import { PDF_PAGES, PHOTO_EDITOR } from "../workshop/workshop";
 import ChipDragGhost from "./components/ChipDragGhost";
 import CoreDisc from "./components/CoreDisc";
 import RingSvg from "./components/RingSvg";
@@ -85,9 +85,10 @@ export default function App() {
   // Locking an archive, or opening a locked one, asks for a password first
   const [passwordRequest, setPasswordRequest] = useState<PasswordRequest | null>(null);
   const convert = useConversion(statusActions, setPasswordRequest);
-  // The Edit slice opens the photo in the Photo Editor; every other one converts
+  // The Edit slice opens the photo in the Photo Editor, and Pages a PDF's pages in the
+  // same card; every other one converts
   const execute: Execute = (paths, format, toDownloads, preset) => {
-    if (format !== PHOTO_EDITOR) return convert(paths, format, toDownloads, preset);
+    if (format !== PHOTO_EDITOR && format !== PDF_PAGES) return convert(paths, format, toDownloads, preset);
     if (workshop.open) workshop.toggle(false, true);
     editor.openPhoto(paths[0], toDownloads);
   };

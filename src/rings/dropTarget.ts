@@ -262,6 +262,10 @@ const OFFICE_PDF = alignedSubRing(
     { id: "pdf-rotate", label: "Rotate", sub: "90° ›" },
     { id: "pdf-images", label: "Images", sub: "extract" },
     { id: "pdf-unlock", label: "Unlock", sub: "no limits" },
+    { id: "pdf-ocr", label: "Searchable", sub: "OCR" },
+    { id: "pdf-numbers", label: "Numbers", sub: "1 2 3" },
+    { id: "pdf-watermark", label: "Watermark", sub: "text" },
+    { id: "pdf-pages", label: "Pages", sub: "arrange" },
     { id: "back", label: "Back", sub: "‹", nav: "office" },
   ],
   OFFICE,
@@ -519,6 +523,10 @@ const CUSTOM_LABELS: Record<string, string> = {
   "pdf-rotate": "Rotate PDF",
   "pdf-images": "PDF Images",
   "pdf-unlock": "Unlock PDF",
+  "pdf-ocr": "Searchable PDF",
+  "pdf-numbers": "Number Pages",
+  "pdf-watermark": "Watermark PDF",
+  "pdf-pages": "Arrange Pages",
 };
 
 export function labelOf(id: string): string | undefined {

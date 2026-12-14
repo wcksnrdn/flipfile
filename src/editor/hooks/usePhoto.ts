@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { closePhoto, openPhoto, type Preview } from "../lib/backend";
 
-/** A photo to edit: dropped on the ring's Edit slice, pasted, or dropped on the editor */
-export type PhotoRequest = { id: number; path: string; toDownloads: boolean };
+/** A photo to edit: dropped on the ring's Edit slice, pasted, or dropped on the editor;
+ *  or a PDF whose pages to arrange (`pages`, src/pages) */
+export type PhotoRequest = { id: number; path: string; toDownloads: boolean; pages?: boolean };
 
 type Loaded = { id: number; preview?: Preview; error?: string };
 

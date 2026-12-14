@@ -36,7 +36,11 @@ mod memory;
 mod office_extra;
 mod output;
 mod pdf;
+pub mod pages;
+mod pdf_marks;
+mod pdf_structure;
 mod pdf_tools;
+mod searchable;
 mod slides;
 #[cfg(test)]
 mod stress;
@@ -123,6 +127,8 @@ pub const SAME_FORMAT: &str = "same";
 
 /// Converts every file (in parallel) and reports progress after each one.
 /// Several images dropped on PDF are merged into a single multi-page PDF.
+// Each argument is one the UI sends by name
+#[allow(clippy::too_many_arguments)]
 #[tauri::command]
 pub async fn convert_batch(
     app: AppHandle,
@@ -133,6 +139,8 @@ pub async fn convert_batch(
     preset: Option<String>,
     // Locking an archive or opening a locked one (src/convert/archive); kept in memory only
     password: Option<String>,
+    // A watermark's words (src/convert/pdf_marks.rs)
+    text: Option<String>,
 ) -> Result<BatchResult, String> {
     // Only files the user dropped or pasted (see grants.rs)
     if let Err(denied) = app.state::<Grants>().check(&paths) {
@@ -154,6 +162,13 @@ pub async fn convert_batch(
             Some(password) if archive::is_archive_target(&format) => {
                 let _names = Reservations::start();
                 archive::run(&paths, &format, out_dir.as_deref(), &on_progress, Some(password))
+            }
+            _ if format == "pdf-watermark" => {
+                let text = text.unwrap_or_default();
+                let results = par_map(&paths, &on_progress, |p| memory::cost(p, &format), |p| {
+                    isolate(p, || pdf_marks::watermark(Path::new(p), &text, out_dir.as_deref()))
+                });
+                Ok(collect(results))
             }
             _ => run_batch(&paths, &format, out_dir.as_deref(), &options, suffix, &on_progress),
         };
@@ -235,6 +250,11 @@ fn run_batch(
     let results = par_map(paths, on_progress, |p| memory::cost(p, format), |p| {
         isolate(p, || convert(p, format, out_dir, options, suffix, &on_page))
     });
+    Ok(collect(results))
+}
+
+/// What a batch made: every file's result together
+fn collect(results: Vec<Result<Converted, String>>) -> BatchResult {
     let mut batch = BatchResult {
         outputs: vec![],
         errors: vec![],
@@ -259,7 +279,7 @@ fn run_batch(
             Err(e) => batch.errors.push(e),
         }
     }
-    Ok(batch)
+    batch
 }
 
 /// Converting a file runs it through many third-party decoders and encoders: a bug that
@@ -331,6 +351,16 @@ fn convert(
     }
     if fonts::is_font_target(format) {
         return fonts::convert_font(input, format, out_dir);
+    }
+    // Scanned PDFs and photos of documents alike
+    if format == "pdf-ocr" {
+        return searchable::searchable(input, out_dir, on_page);
+    }
+    if format == "pdf-numbers" {
+        return pdf_marks::numbers(input, out_dir);
+    }
+    if format == "pdf-watermark" {
+        return Err(format!("\"{}\": type the watermark's words", file_name(input)));
     }
     if pdf_tools::is_pdf_tool(format) {
         return pdf_tools::run_pdf_tool(input, format, out_dir, on_page);

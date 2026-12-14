@@ -6,6 +6,24 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Searchable** (Office → PDF): scanned PDFs and photos of documents become PDFs whose
+  text can be searched, selected and copied, looking exactly as before. Pages that
+  already have text are left alone. macOS and Windows (their own text recognition).
+- **Numbers** (Office → PDF): every page numbered at its bottom centre.
+- **Watermark** (Office → PDF): your words across every page, light and see-through;
+  the round card asks for them, "CONFIDENTIAL" to start with.
+- **Pages** (Office → PDF): a PDF's pages in a card beside the circle, to drag into
+  another order, turn, or leave out; saved as a new PDF next to the original, each page
+  kept as it is. A PDF dropped on the Photo Editor opens here too.
+
+### Fixed
+
+- **Merge PDFs**: fillable forms stay fillable (their fields are put back into the
+  document's form, same-named fields numbered so they fill apart), and bookmarks are
+  kept: each merged file gets a bookmark holding its own. Reported by @ssaammuueell1.
+
 ## [0.15.1] - 2026-12-11
 
 ### Added
