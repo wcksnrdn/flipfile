@@ -104,7 +104,7 @@ jobs:
       # Proves each installer was built here, from this commit of the public repo.
       # Anyone can check a download with:
       #   gh attestation verify <file> --repo wcksnrdn/flipfile
-      - uses: actions/attest-build-provenance@v2
+      - uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
             src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
