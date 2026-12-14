@@ -33,7 +33,6 @@ const VERBS: { when: (job: BatchJob) => boolean; verb: string }[] = [
   { when: ({ format }) => LOCK_FORMATS.includes(format), verb: "Locking" },
   { when: ({ format }) => ARCHIVE_FORMATS.includes(format), verb: "Packing" },
   { when: ({ format }) => format.startsWith("up-"), verb: "Upscaling" },
-  { when: ({ format }) => format.startsWith("ext-"), verb: "Extending" },
   { when: ({ format }) => format === "pdf-ocr", verb: "Reading" },
   { when: ({ format }) => format === "pdf-numbers" || format === "pdf-watermark", verb: "Stamping" },
   { when: ({ format }) => format === "colorize", verb: "Colorizing" },

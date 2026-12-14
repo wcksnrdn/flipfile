@@ -44,7 +44,6 @@ export const CATEGORY_LABELS: Partial<Record<RingId, string>> = {
   "photo-compress": "Compress",
   "photo-upscale": "Upscale",
   "photo-transform": "Transform",
-  "photo-extend": "Extend",
   office: "Office",
   "office-docs": "Docs",
   "office-data": "Data",

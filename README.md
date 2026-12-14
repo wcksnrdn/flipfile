@@ -284,7 +284,6 @@ Microsoft Office or LibreOffice are used when installed; otherwise flipfile's ow
 
 - **20 formats**, read and write: JPG, PNG, WebP, HEIC, AVIF, JPEG XL, TIFF, BMP, GIF, ICO, ICNS, TGA, EXR, HDR, QOI, PPM, SVG; read PSD, JPEG 2000 and camera RAW.
 - **Remove BG** *(macOS 14+)*: the subject cut out to a transparent PNG by macOS Vision, offline.
-- **AI Extend** (Photo → Tools → Extend): a photo given the room for another shape, 1:1, 4:5, 2:3, 9:16, 16:9, 3:2 or 4:3, the new edges painted by AI from what the photo shows (big-lama). The photo itself is kept pixel for pixel. Works best on skies, water, grass, walls and soft backgrounds.
 - **Compress to a target** (1 MB · 500 KB · 200 KB · 100 KB) or **losslessly**, **transform** (rotate, flip, grayscale), **Square 1:1** (white behind JPG/BMP, transparent otherwise), **animated GIF** from several photos, **Slides** from photos, **Clean EXIF** (GPS and camera data removed, losslessly for JPG and PNG).
 - **Animations stay animated**: an animated GIF, WebP or PNG converted to GIF, WEBP or PNG keeps every frame and its timing (an animated GIF as WebP is usually a fraction of its size; PNG becomes APNG).
 - **Colours stay right**: Display P3 photos (iPhone, Mac screenshots) are converted to sRGB so they look the same everywhere.
@@ -400,8 +399,7 @@ Hold <kbd>⌥ Option</kbd> / <kbd>Alt</kbd> while dragging for the **compress le
 | **Photo** | JPG · PNG · WEBP · HEIC · PDF · **Edit** *(Photo Editor)* · **Formats •••** · **Tools ✦** · Back ‹ |
 | **Photo → Formats** | AVIF · TIFF · GIF · BMP · ICO *(multi)* · ICNS *(macOS)* · **Pro / 3D •••** · Back ‹ |
 | **Photo → Formats → Pro / 3D** | JPEG · TGA *(game)* · EXR *(32f HDR)* · HDR *(RGBE)* · QOI *(fast)* · JXL *(lossless)* · PPM *(netpbm)* · SVG *(embed)* · Back ‹ |
-| **Photo → Tools** | **Compress** *(target size)* · **Remove BG** *(macOS)* · **Upscale** *(Photo · Text · Plain, 2× / 4×)* · **Colorize** *(B&W)* · **Transform** · **Extend** *(AI)* · **GIF anim** · **Slides** *(pptx)* · **Clean EXIF** · Back ‹ |
-| **Photo → Tools → Extend** | 1:1 · 4:5 · 2:3 · 9:16 · 16:9 · 3:2 · 4:3 · **Square** *(pad)* · Back ‹ |
+| **Photo → Tools** | **Compress** *(target size)* · **Remove BG** *(macOS)* · **Upscale** *(Photo · Text · Plain, 2× / 4×)* · **Colorize** *(B&W)* · **Transform** · **Square 1:1** · **GIF anim** · **Slides** *(pptx)* · **Clean EXIF** · Back ‹ |
 | **Photo → Tools → Compress** | Auto · 1 MB max · 500 KB max · 200 KB max · 100 KB max · Lossless · Back ‹ |
 | **Photo → Tools → Transform** | Rotate 90° › · Rotate ‹ 90° · Rotate 180° · Flip horiz · Flip vert · B&W gray · Back ‹ |
 | **Office** | PDF · WORD *(docx)* · **WORD OCR** · EXCEL *(xlsx)* · **SLIDES** *(pptx)* · CSV · **Docs •••** · **Data •••** · **PDF Tools ✦** · Back ‹ |
@@ -518,8 +516,7 @@ Over **100 formats, tools and conversions**, all processed on your machine.
 | **AI Colorize** | `Colorize` | A black-and-white or sepia photo coloured (DDColor), same size and format |
 | **Remove background** | `Remove BG` *(macOS 14+)* | Subject on a transparent PNG via macOS Vision |
 | **Transform** | `Rotate` · `Flip` · `B&W` | Rotate 90°/180°, flip, grayscale, in the file's own format |
-| **AI Extend** | `Extend ›` `1:1` · `4:5` · `2:3` · `9:16` · `16:9` · `3:2` · `4:3` | Room added around the photo for that shape, painted by AI; the photo kept pixel for pixel, same format |
-| **Square 1:1** | `Extend ›` `Square` | Pads to a square without cropping (white behind JPG/BMP, transparent otherwise) |
+| **Square 1:1** | `Square 1:1` | Pads to a square without cropping (white behind JPG/BMP, transparent otherwise) |
 | **Animated GIF** | `GIF anim` | Several photos → one looping GIF |
 | **Slides** | `Slides` | One photo → a 16:9 slide; several → one presentation |
 | **Clean metadata** | `Clean EXIF` | Removes EXIF, GPS, XMP, IPTC and comments; lossless for JPG and PNG, colour profiles kept |

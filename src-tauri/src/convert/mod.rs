@@ -28,7 +28,6 @@ mod clean;
 pub mod compress;
 pub mod edit;
 mod encode;
-mod extend;
 mod faces;
 mod fonts;
 mod input;
@@ -242,11 +241,7 @@ fn run_batch(
     // A single PDF can take a while: report its pages instead of the one file
     // (or for an upscale or a transcription, its steps).
     let single = paths.len() == 1;
-    let unit = if is_upscale(format) || extend::ratio_of(format).is_some() || is_transcribe_target(format) || compress::Level::from_format(format).is_some() {
-        "step"
-    } else {
-        "page"
-    };
+    let unit = if is_upscale(format) || is_transcribe_target(format) || compress::Level::from_format(format).is_some() { "step" } else { "page" };
     let on_page = |done: usize, total: usize| {
         if single {
             let _ = on_progress.send(Progress { done, total, unit });
