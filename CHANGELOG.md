@@ -6,8 +6,20 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-14
+
 ### Added
 
+- **Liquid glass on macOS**: the circle's glass is now clear, so the desktop bends
+  through it instead of being frosted over. The slices keep a light frost, with a soft
+  shade where their labels sit so they stay readable over a bright window. The Ring
+  Workshop has real glass behind it too.
+- **Ring Look** in the Ring Workshop (macOS): colour themes for the glass (Midnight,
+  Ocean, Violet, Rose, Sunset, Forest, or your own two colours), how frosted the slices
+  are, and how dark the Workshop's card is. Every theme keeps white text readable.
+- **Show in Dock** in the menu bar menu (macOS): untick it and flipfile lives in the menu
+  bar only, out of the Dock and Cmd+Tab. The menu bar icon, the shortcut and the circle
+  keep working. Requested by @beckermattan in #80.
 - **Searchable** (Office → PDF): scanned PDFs and photos of documents become PDFs whose
   text can be searched, selected and copied, looking exactly as before. Pages that
   already have text are left alone. macOS and Windows (their own text recognition).
@@ -643,7 +655,8 @@ First public release.
 - Clipboard paste, menu bar / tray with recent conversions and undo, global shortcut.
 - Native glass look on macOS.
 
-[Unreleased]: https://github.com/wcksnrdn/flipfile/compare/v0.15.1...HEAD
+[Unreleased]: https://github.com/wcksnrdn/flipfile/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/wcksnrdn/flipfile/compare/v0.15.1...v0.16.0
 [0.15.1]: https://github.com/wcksnrdn/flipfile/compare/v0.15.0...v0.15.1
 [0.15.0]: https://github.com/wcksnrdn/flipfile/compare/v0.14.1...v0.15.0
 [0.14.1]: https://github.com/wcksnrdn/flipfile/compare/v0.14.0...v0.14.1

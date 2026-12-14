@@ -30,23 +30,21 @@ No uploads. No accounts. No waiting.
 
 <br>
 
-[**Download**](#download) &nbsp;·&nbsp; [What's new](#whats-new-in-015) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [How to use](#how-to-use) &nbsp;·&nbsp; [Formats](#supported-formats) &nbsp;·&nbsp; [Privacy](#privacy--security) &nbsp;·&nbsp; [FAQ](#faq) &nbsp;·&nbsp; [Website](https://flipfile.satria.cloud)
+[**Download**](#download) &nbsp;·&nbsp; [What's new](#whats-new-in-016) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [How to use](#how-to-use) &nbsp;·&nbsp; [Formats](#supported-formats) &nbsp;·&nbsp; [Privacy](#privacy--security) &nbsp;·&nbsp; [FAQ](#faq) &nbsp;·&nbsp; [Website](https://flipfile.satria.cloud)
 
 </div>
 
 <br>
 
-## What's new in 0.15
+## What's new in 0.16
 
 > [!TIP]
-> **Files.** A new room for archives: drop files or folders on **ZIP**, **7Z** or **TAR.GZ** to pack them, or an archive on **Extract** to open it. ZIP and 7Z can be locked with a password (AES-256).
+> **PDFs you can search.** Drop a scanned PDF, or a photo of a document, on **Searchable** (Office → PDF Tools, macOS and Windows) and its text can be searched, selected and copied, with the page looking exactly as before.
 
-- **Archives**: Extract opens ZIP, 7Z, TAR, GZ, XZ, ZST and BZ2 itself, and RAR, ISO and CAB with the archiver your system has. An archive dropped on another format is converted. [More ↓](#archives)
-- **Fonts**: TTF and OTF to WOFF2 or WOFF for websites, and back. [More ↓](#fonts)
-- **PDF Tools** (Office → PDF): split into pages, rotate, pull out the images, and unlock a PDF that forbids printing or copying.
-- **Subtitles**: SRT, VTT, ASS, LRC and SBV files convert between each other; Transcribe writes LRC and ASS too.
-- **Photos**: JPEG XL in and out, and animated GIF, WebP and PNG stay animated when converted.
-- **Keep on Top** (0.15.1): the circle stays above other windows, so it is still there when you click into Finder or Explorer. Turn it off in the menu bar or tray menu. Contributed by [@ssaammuueell1](https://github.com/ssaammuueell1).
+- **More PDF tools**: **Numbers** on every page, a **Watermark** with your own words, and **Pages** to reorder, turn or leave out pages in a card beside the circle. Merged PDFs keep their fillable forms and bookmarks. [More ↓](#office-word-excel-powerpoint)
+- **Liquid glass** *(macOS)*: the circle is clear glass now, and the Ring Workshop has real glass behind it.
+- **Ring Look** *(macOS)*: colour themes in the Ring Workshop (Midnight, Ocean, Violet, Rose, Sunset, Forest, or your own colours), plus how frosted the slices are and how dark the Workshop is.
+- **Show in Dock** *(macOS)*: untick it in the menu bar menu and flipfile stays in the menu bar only. Requested by [@beckermattan](https://github.com/beckermattan).
 
 Full details in the [CHANGELOG](CHANGELOG.md).
 
@@ -326,9 +324,9 @@ Drop files or whole folders on **Files** in the lobby.
 
 - **Ring Workshop** (<kbd>⌘ ,</kbd> / <kbd>Ctrl ,</kbd>): reorder every ring, or switch to a **Direct Ring** of 3–10 slots that opens right away. Built-in profiles (*Designer & Web*, *Developer & Data*, *Office & Docs*, *Creator & Media*) and your own.
 - **Paste** an image or copied files with <kbd>⌘ V</kbd> / <kbd>Ctrl V</kbd>; **show or hide** flipfile from anywhere with <kbd>⌘ ⇧ K</kbd> / <kbd>Ctrl ⇧ K</kbd>.
-- **Menu bar / tray**: **Keep on Top** (the circle stays above other windows), recent conversions, **Undo** (results go to the Trash, so they can be restored), default resize and quality.
+- **Menu bar / tray**: **Keep on Top** (the circle stays above other windows), **Show in Dock** (macOS), recent conversions, **Undo** (results go to the Trash, so they can be restored), default resize and quality.
 - **One-click updates**, signed and verified, from inside the app.
-- **Native glass**: Liquid Glass on macOS 26, a blurred glass circle elsewhere.
+- **Native glass**: clear Liquid Glass on macOS 26, with colour themes in the Ring Workshop; a blurred glass circle elsewhere.
 
 <br>
 
@@ -446,7 +444,9 @@ The ring only switches when you *enter* a slice, so it never flips back and fort
 | Item | What it does |
 |---|---|
 | Show / Hide flipfile | Bring the window to the front, or hide it |
-| Ring Workshop… | Customise the rings and workspace profiles |
+| Keep on Top | The circle stays above other windows |
+| Show in Dock | *(macOS)* Untick to keep flipfile in the menu bar only, out of the Dock and Cmd+Tab |
+| Ring Workshop… | Customise the rings, workspace profiles and, on macOS, the Ring Look |
 | Recent Conversions | The last 10 results; click one to show it. *Clear History* empties the list |
 | Undo Last Conversion | Moves the last results to the **Trash / Recycle Bin**, so they can still be restored |
 | Resize, Quality | Defaults for every conversion (below) |
@@ -655,7 +655,7 @@ Two small files in the app data folder:
 | Windows | `%APPDATA%\com.satria.flipfile\` |
 | Linux | `~/.local/share/com.satria.flipfile/` |
 
-Your Ring Workshop layout and workspace profiles live in the app window's own storage (`localStorage`) on your computer. Pasted clipboard images are first written to the app's cache folder; that copy is replaced on the next paste and cleared on every launch. *Clear History* in the tray menu empties `history.json`. Files dragged over the window may be read to estimate compressed sizes, but are never converted or written next to before you drop them.
+Your Ring Workshop layout, workspace profiles and Ring Look live in the app window's own storage (`localStorage`) on your computer. Pasted clipboard images are first written to the app's cache folder; that copy is replaced on the next paste and cleared on every launch. *Clear History* in the tray menu empties `history.json`. Files dragged over the window may be read to estimate compressed sizes, but are never converted or written next to before you drop them.
 
 </details>
 
