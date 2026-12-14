@@ -109,6 +109,9 @@ pub fn run() {
             tray::setup(app.handle())?;
             // "Keep on Top" (tray menu): the circle stays above other windows while shown
             tray::apply_keep_on_top(app.handle());
+            // "Show in Dock" (tray menu, macOS): off leaves flipfile in the menu bar only
+            #[cfg(target_os = "macos")]
+            tray::apply_dock_visibility(app.handle());
             appearance::init(app.handle());
             clipboard::clear_temp(app.handle());
             if let Ok(dir) = app.path().resource_dir() {

@@ -66,15 +66,28 @@ struct Stored {
     /// tray menu). On unless turned off, also for settings saved before it existed.
     #[serde(default = "keep_on_top_by_default")]
     keep_on_top: bool,
+    /// flipfile has an icon in the Dock ("Show in Dock" in the menu bar menu, macOS). Off
+    /// leaves the menu bar icon, the shortcut and the circle. On unless turned off.
+    #[serde(default = "show_in_dock_by_default")]
+    show_in_dock: bool,
 }
 
 fn keep_on_top_by_default() -> bool {
     true
 }
 
+fn show_in_dock_by_default() -> bool {
+    true
+}
+
 impl Default for Stored {
     fn default() -> Self {
-        Stored { resize: DEFAULT_RESIZE.into(), quality: DEFAULT_QUALITY.into(), keep_on_top: keep_on_top_by_default() }
+        Stored {
+            resize: DEFAULT_RESIZE.into(),
+            quality: DEFAULT_QUALITY.into(),
+            keep_on_top: keep_on_top_by_default(),
+            show_in_dock: show_in_dock_by_default(),
+        }
     }
 }
 
@@ -131,6 +144,15 @@ impl Settings {
 
     pub fn set_keep_on_top(&mut self, on: bool) {
         self.data.keep_on_top = on;
+        self.save();
+    }
+
+    pub fn show_in_dock(&self) -> bool {
+        self.data.show_in_dock
+    }
+
+    pub fn set_show_in_dock(&mut self, on: bool) {
+        self.data.show_in_dock = on;
         self.save();
     }
 
@@ -216,6 +238,27 @@ mod tests {
         let s = Settings::load(Some(file)); // persisted
         assert!(!s.keep_on_top());
         assert_eq!(s.quality_id(), "balanced");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn dock_icon_is_shown_until_turned_off() {
+        let dir = std::env::temp_dir().join(format!("flipfile-dock-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("settings.json");
+
+        assert!(Settings::load(Some(file.clone())).show_in_dock()); // no file yet
+        // Settings saved by a version without the option keep theirs, and show the icon
+        fs::write(&file, r#"{ "resize": "1080p", "quality": "balanced", "keep_on_top": false }"#).unwrap();
+        let mut s = Settings::load(Some(file.clone()));
+        assert!(s.show_in_dock());
+        assert!(!s.keep_on_top());
+
+        s.set_show_in_dock(false);
+        let s = Settings::load(Some(file)); // persisted
+        assert!(!s.show_in_dock());
+        assert!(!s.keep_on_top());
         let _ = fs::remove_dir_all(&dir);
     }
 }
