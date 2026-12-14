@@ -57,9 +57,45 @@
   filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.25));
 }
 
-/* With native glass behind, the segments only need a faint tint */
+/* With clear native glass behind, the slices get a light milky frost (the core stays
+   clear) so their labels read over a busy desktop. How much is set in the Ring Workshop
+   (src/app/lib/look.ts); the fallbacks match its default. */
 .stage.native .segment-body {
-  fill: rgba(255, 255, 255, 0.07);
+  fill: rgba(var(--theme-frost-rgb, 255, 255, 255), var(--slice-frost, 0.22));
+}
+
+/* Over a bright window the white frost alone can't hold white labels, and the webview
+   can't see what is behind: a darker band where the labels sit, fading out toward the
+   slice's edges so the rims stay bright. Hidden on the hovered (white) slice. */
+.segment-band {
+  display: none;
+}
+
+.stage.native .segment:not(.active) .segment-band {
+  display: inline;
+  fill: url(#seg-band);
+}
+
+.band-edge {
+  stop-color: rgb(var(--theme-tint-rgb, 16, 18, 26));
+  stop-opacity: 0;
+}
+
+.band-peak {
+  stop-color: rgb(var(--theme-tint-rgb, 16, 18, 26));
+  stop-opacity: var(--slice-band, 0.47);
+}
+
+/* White labels over white frost: a soft dark halo keeps every letter apart from whatever
+   is behind, stronger as the frost thickens; grey sub-labels turn near white */
+.stage.native .segment:not(.active) .segment-label,
+.stage.native .segment:not(.active) .segment-sub {
+  filter: drop-shadow(0 0 2.5px rgba(0, 0, 0, var(--slice-halo, 0.54))) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+
+.stage.native .segment:not(.active) .segment-sub,
+.stage.native .segment.nav:not(.active) .segment-label {
+  fill: rgba(255, 255, 255, 0.85);
 }
 
 .segment.active .segment-body {
@@ -107,6 +143,10 @@
   fill: var(--glass-tint-nav, rgba(255, 255, 255, 0.04));
 }
 
+.stage.native .segment.nav:not(.active) .segment-body {
+  fill: rgba(var(--theme-frost-rgb, 255, 255, 255), var(--slice-frost-nav, 0.165));
+}
+
 .segment.nav .segment-label {
   font-size: 9.5px;
   font-weight: 500;
@@ -122,8 +162,8 @@
   fill: var(--glass-tint-category, rgba(255, 255, 255, 0.06));
 }
 
-.stage.native .segment.category-item .segment-body {
-  fill: rgba(255, 255, 255, 0.09);
+.stage.native .segment.category-item:not(.active) .segment-body {
+  fill: rgba(var(--theme-frost-rgb, 255, 255, 255), var(--slice-frost-category, 0.275));
 }
 
 .segment.category-item.active .segment-body {

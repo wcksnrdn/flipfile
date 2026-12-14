@@ -3,7 +3,8 @@
 // CSS backdrop-filter can only blur what is inside the webview, never the desktop
 // behind the window, so the real material is a native view placed underneath the
 // webview and shaped as a circle that follows the UI (core while idle, full ring
-// while dragging), or as the rounded card of the summary panel. On Windows and Linux
+// while dragging), as the rounded card of the summary panel, or as the Ring Workshop's
+// card beside the circle (a second view in the main window). On Windows and Linux
 // the native effects only cover the whole window rectangle, so those platforms keep
 // the CSS-only glass.
 
@@ -13,10 +14,10 @@ mod imp {
     use std::ffi::c_void;
 
     use objc2::rc::Retained;
-    use objc2::runtime::{AnyClass, AnyObject};
-    use objc2::{msg_send, MainThreadMarker};
+    use objc2::runtime::{AnyClass, AnyObject, Bool, Imp, Sel};
+    use objc2::{msg_send, sel, MainThreadMarker};
     use objc2_app_kit::{
-        NSGlassEffectView, NSView, NSVisualEffectBlendingMode, NSVisualEffectMaterial, NSVisualEffectState,
+        NSGlassEffectView, NSGlassEffectViewStyle, NSView, NSVisualEffectBlendingMode, NSVisualEffectMaterial, NSVisualEffectState,
         NSVisualEffectView, NSWindow, NSWindowOrderingMode,
     };
     use objc2_foundation::{NSPoint, NSRect, NSSize};
@@ -51,14 +52,20 @@ mod imp {
     }
 
     thread_local! {
-        // Only ever touched on the main thread, where AppKit lives. One per window (the
-        // circle's and the summary panel's), by the address of its NSWindow.
-        static GLASS: RefCell<Vec<(usize, Glass)>> = const { RefCell::new(Vec::new()) };
+        // Only ever touched on the main thread, where AppKit lives. One per window and layer
+        // (the circle, the Workshop beside it, the summary panel), by the address of its
+        // NSWindow and whether it is the panel layer.
+        static GLASS: RefCell<Vec<(usize, bool, Glass)>> = const { RefCell::new(Vec::new()) };
     }
 
-    fn create(mtm: MainThreadMarker, frame: NSRect) -> Glass {
+    fn create(mtm: MainThreadMarker, frame: NSRect, clear: bool) -> Glass {
         if AnyClass::get(c"NSGlassEffectView").is_some() {
-            Glass::Liquid(NSGlassEffectView::initWithFrame(mtm.alloc(), frame))
+            let v = NSGlassEffectView::initWithFrame(mtm.alloc(), frame);
+            // Clear bends the desktop with barely any frost; Regular frosts it for long text
+            if clear {
+                v.setStyle(NSGlassEffectViewStyle::Clear);
+            }
+            Glass::Liquid(v)
         } else {
             let v = NSVisualEffectView::initWithFrame(mtm.alloc(), frame);
             v.setMaterial(NSVisualEffectMaterial::HUDWindow);
@@ -70,9 +77,47 @@ mod imp {
         }
     }
 
+    /// Liquid Glass dims when its window is not the active one, and the circle almost never
+    /// is: files are dragged in from Finder or another app. Like `NSVisualEffectState::Active`
+    /// for the classic blur, tell AppKit the window always looks active. Added to the window's
+    /// own class (flipfile's borderless windows), never to NSWindow itself.
+    fn keep_active_look(window: &NSWindow) {
+        extern "C-unwind" fn yes(_: &AnyObject, _: Sel) -> Bool {
+            Bool::YES
+        }
+        let cls = window.class();
+        let Some(base) = AnyClass::get(c"NSWindow") else { return };
+        if std::ptr::eq(cls, base) {
+            return;
+        }
+        for sel in [sel!(_hasActiveAppearance), sel!(_hasActiveAppearanceIgnoringKeyFocus)] {
+            // Private selectors: do nothing if this macOS doesn't have them
+            let Some(method) = base.instance_method(sel) else { continue };
+            unsafe {
+                let imp: Imp = std::mem::transmute(yes as extern "C-unwind" fn(&AnyObject, Sel) -> Bool);
+                let types = objc2::ffi::method_getTypeEncoding(method);
+                // Fails harmlessly if the class already has its own
+                objc2::ffi::class_addMethod(cls as *const AnyClass as *mut AnyClass, sel, imp, types);
+            }
+        }
+    }
+
     /// Positions a glass view of `width` x `height` with rounded corners, centered at
-    /// (cx, cy) in webview points. An empty size hides it. Must run on the main thread.
-    pub fn set_shape(ns_window: *mut c_void, cx: f64, cy: f64, width: f64, height: f64, radius: f64) {
+    /// (cx, cy) in webview points, at `alpha`. An empty size hides it. `panel` picks the
+    /// window's second view; `clear` picks the style when a view is first made. Must run on
+    /// the main thread.
+    #[allow(clippy::too_many_arguments)]
+    pub fn set_shape(
+        ns_window: *mut c_void,
+        panel: bool,
+        cx: f64,
+        cy: f64,
+        width: f64,
+        height: f64,
+        radius: f64,
+        alpha: f64,
+        clear: bool,
+    ) {
         let Some(mtm) = MainThreadMarker::new() else { return };
         let window = unsafe { &*(ns_window as *const NSWindow) };
         let Some(content) = window.contentView() else { return };
@@ -84,19 +129,23 @@ mod imp {
         let frame = NSRect::new(NSPoint::new(cx - width / 2.0, y), NSSize::new(width, height));
 
         GLASS.with_borrow_mut(|views| {
-            let index = match views.iter().position(|(owner, _)| *owner == ns_window as usize) {
+            let index = match views.iter().position(|(owner, layer, _)| *owner == ns_window as usize && *layer == panel) {
                 Some(index) => index,
                 None => {
-                    let glass = create(mtm, frame);
+                    let glass = create(mtm, frame, clear);
+                    if matches!(glass, Glass::Liquid(_)) {
+                        keep_active_look(window);
+                    }
                     // Below the webview, so the HTML draws on top of the material
                     content.addSubview_positioned_relativeTo(glass.view(), NSWindowOrderingMode::Below, None);
-                    views.push((ns_window as usize, glass));
+                    views.push((ns_window as usize, panel, glass));
                     views.len() - 1
                 }
             };
-            let glass = &views[index].1;
+            let glass = &views[index].2;
             glass.view().setFrame(frame);
             glass.set_radius(radius);
+            glass.view().setAlphaValue(alpha);
             glass.view().setHidden(width <= 0.0 || height <= 0.0);
         });
     }
@@ -104,8 +153,10 @@ mod imp {
 
 /// Returns whether native glass is available, so the UI can lighten its CSS tint.
 /// A circle of `diameter` (the main window), or a rounded rectangle when `width`,
-/// `height` and `radius` are given (the summary panel).
+/// `height` and `radius` are given (the summary panel). `panel` places the main window's
+/// second view, behind the Workshop; `alpha` fades a view as its panel slides in and out.
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 pub fn set_glass(
     window: tauri::WebviewWindow,
     cx: f64,
@@ -114,7 +165,14 @@ pub fn set_glass(
     width: Option<f64>,
     height: Option<f64>,
     radius: Option<f64>,
+    panel: Option<bool>,
+    alpha: Option<f64>,
 ) -> bool {
+    // The circle is clear glass; panels (cards full of text) are frosted, so what is behind
+    // them blurs instead of crossing their text
+    let panel = panel.unwrap_or(false);
+    let clear = width.is_none() && height.is_none();
+    let alpha = alpha.filter(|a| a.is_finite()).unwrap_or(1.0).clamp(0.0, 1.0);
     let (width, height, radius) = (width.unwrap_or(diameter), height.unwrap_or(diameter), radius.unwrap_or(diameter / 2.0));
     // Values come from the UI: keep them sane before they reach AppKit.
     if ![cx, cy, width, height, radius].iter().all(|v| v.is_finite()) {
@@ -128,12 +186,14 @@ pub fn set_glass(
         let Ok(ns_window) = window.ns_window() else { return false };
         let ns_window = ns_window as usize;
         window
-            .run_on_main_thread(move || imp::set_shape(ns_window as *mut _, cx, cy, width, height, radius))
+            .run_on_main_thread(move || {
+                imp::set_shape(ns_window as *mut _, panel, cx, cy, width, height, radius, alpha, clear)
+            })
             .is_ok()
     }
     #[cfg(not(target_os = "macos"))]
     {
-        let _ = (window, cx, cy, width, height, radius);
+        let _ = (window, cx, cy, width, height, radius, panel, alpha, clear);
         false
     }
 }

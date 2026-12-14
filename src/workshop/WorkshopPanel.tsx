@@ -1,6 +1,11 @@
+import { useRef } from "react";
+import { usePanelGlass } from "../app/hooks/usePanelGlass";
+import type { Look } from "../app/lib/look";
 import type { RingId } from "../rings/dropTarget";
+import { cls } from "../shared/cls";
 import CatalogBrowser from "./components/CatalogBrowser";
 import ModeBar from "./components/ModeBar";
+import RingLook from "./components/RingLook";
 import SlotWorkbench from "./components/SlotWorkbench";
 import WorkshopHeader from "./components/WorkshopHeader";
 import WorkspacePicker from "./components/WorkspacePicker";
@@ -32,6 +37,10 @@ type Props = {
   onWindowResized: () => void;
   onCheckUpdate?: () => void;
   onClose: () => void;
+  /** Native glass is behind the circle (macOS): the card gets its own and a lighter tint */
+  native?: boolean;
+  /** The glass look; only where the ring has native glass (macOS) */
+  look?: { value: Look; onChange: (look: Look) => void };
   /** On its way out, before the window shrinks (panel-out in styles/motion.css) */
   leaving?: boolean;
 };
@@ -52,8 +61,12 @@ export default function WorkshopPanel({
   onWindowResized,
   onCheckUpdate,
   onClose,
+  native = false,
+  look,
   leaving = false,
 }: Props) {
+  const cardRef = useRef<HTMLElement>(null);
+  usePanelGlass(cardRef, native);
   const ring = editableRing(activeWorkspace.mode, editingRing);
   const slots = getSlotsForRing(activeWorkspace, ring);
   const resize = useWindowResize(onWindowResized);
@@ -70,7 +83,7 @@ export default function WorkshopPanel({
       : (EDITABLE_RINGS.find((r) => r.id === editingRing)?.label ?? editingRing);
 
   return (
-    <section className={leaving ? "workshop glass leaving" : "workshop glass"} aria-label="Ring Workshop">
+    <section ref={cardRef} className={cls("workshop glass", native && "native", leaving && "leaving")} aria-label="Ring Workshop">
       <WorkshopHeader
         sizePreset={resize.preset}
         onSizePreset={resize.applyPreset}
@@ -106,6 +119,8 @@ export default function WorkshopPanel({
         />
 
         <CatalogBrowser ring={ring} slots={slots} onPressChip={pressChip} />
+
+        {look && <RingLook look={look.value} onLook={look.onChange} />}
       </div>
 
       <div className="ws-resize-grip" onPointerDown={resize.onGripDown} title="Drag corner to resize window">

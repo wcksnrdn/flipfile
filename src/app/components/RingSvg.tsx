@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import {
   HOVER_POP,
   LABEL_RADIUS,
+  RING_INNER,
   RING_OUTER,
   STAGE_SIZE,
   angleOf,
@@ -20,6 +21,9 @@ type Props = {
   /** The small line under a slice's label (a compress level shows its estimate there) */
   subOf: (item: Item) => string | undefined;
 };
+
+// Half the depth of the shade's darkest part: covers a label and the line under it
+const BAND_HALF = 14;
 
 /** Slice-shaped format segments, one layer per ring. Selection is by direction (see zoneAt) */
 export default function RingSvg({ rings, paths, current, hovered, preset, subOf }: Props) {
@@ -78,6 +82,7 @@ function Segment({ ring, item, index, path, active, sub }: SegmentProps) {
     <g className={cls} style={style}>
       <g className="segment-inner">
         <path className="segment-body" d={path} />
+        <path className="segment-band" d={path} />
         <path className="segment-rim" d={path} />
         <text className="segment-label" x={lx} y={item.sub ? ly - 4 : ly}>
           {item.label}
@@ -112,6 +117,13 @@ function RingGradients() {
         <stop offset="0" stopColor="var(--accent)" stopOpacity="0.95" />
         <stop offset="1" stopColor="var(--accent-2)" stopOpacity="0.85" />
       </linearGradient>
+      {/* Shade where the labels sit, fading out before the slice's edges (macOS glass, ring.css) */}
+      <radialGradient id="seg-band" gradientUnits="userSpaceOnUse" cx={0} cy={0} r={RING_OUTER}>
+        <stop offset={RING_INNER / RING_OUTER} className="band-edge" />
+        <stop offset={(LABEL_RADIUS - BAND_HALF) / RING_OUTER} className="band-peak" />
+        <stop offset={(LABEL_RADIUS + BAND_HALF) / RING_OUTER} className="band-peak" />
+        <stop offset={1} className="band-edge" />
+      </radialGradient>
       {/* Pearl for the AI Summary slice: light, not colour */}
       <linearGradient id="seg-ai" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stopColor="#ffffff" />

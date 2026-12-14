@@ -37,11 +37,26 @@
   transition: background 0.25s ease;
 }
 
-/* Native glass underneath (macOS): keep only a light tint and the highlights */
+/* Native clear glass underneath (macOS) bends the desktop itself, so anything painted on
+   top only frosts it over. Keep a faint shade for the text, a bright bezel where the rim
+   thickens, and a rim lit from the top left with a weaker reflection on the far side. */
 .stage.native .glass {
   background:
-    radial-gradient(120% 85% at 30% 10%, rgba(255, 255, 255, 0.16), transparent 55%),
-    rgba(20, 22, 30, 0.22);
+    radial-gradient(circle, transparent 64%, rgba(255, 255, 255, 0.1) 100%),
+    radial-gradient(120% 85% at 30% 10%, rgba(255, 255, 255, 0.07), transparent 50%),
+    rgba(var(--theme-tint-rgb, 16, 18, 26), 0.1);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+.stage.native .glass::after {
+  padding: 1.25px;
+  background: conic-gradient(
+    from 315deg,
+    rgba(255, 255, 255, 0.9),
+    rgba(255, 255, 255, 0.14) 25%,
+    rgba(255, 255, 255, 0.5) 50%,
+    rgba(255, 255, 255, 0.14) 75%,
+    rgba(255, 255, 255, 0.9)
+  );
 }

@@ -12,3 +12,16 @@ export const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2)
 /** Places the glass disc around `center`; resolves false where native glass is unavailable */
 export const sendGlass = (center: Point, diameter: number) =>
   invoke<boolean>("set_glass", { cx: center.x, cy: center.y, diameter });
+
+/** Places the glass card behind a panel beside the circle (`rect` in page points), or hides it with an empty one */
+export const sendPanelGlass = (rect: { x: number; y: number; width: number; height: number }, radius: number, alpha: number) =>
+  invoke<boolean>("set_glass", {
+    cx: rect.x + rect.width / 2,
+    cy: rect.y + rect.height / 2,
+    diameter: 0,
+    width: rect.width,
+    height: rect.height,
+    radius,
+    panel: true,
+    alpha,
+  });

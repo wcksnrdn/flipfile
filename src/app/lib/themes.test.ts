@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vitest";
+import { CUSTOM_THEME, THEMES, hslToRgb, themeHues, themeTokens, type Hues } from "./themes";
+
+// WCAG contrast of white text over an "r, g, b" colour
+const contrastWithWhite = (triplet: string) => {
+  const lin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const [r, g, b] = triplet.split(",").map((v) => lin(Number(v) / 255));
+  return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
+};
+
+describe("hslToRgb", () => {
+  it("converts the primaries and greys", () => {
+    expect(hslToRgb(0, 1, 0.5)).toEqual([255, 0, 0]);
+    expect(hslToRgb(120, 1, 0.5)).toEqual([0, 255, 0]);
+    expect(hslToRgb(240, 1, 0.5)).toEqual([0, 0, 255]);
+    expect(hslToRgb(77, 0, 0.5)).toEqual([128, 128, 128]);
+  });
+});
+
+describe("themeTokens", () => {
+  it("keeps every theme's shade dark under white text, at any hue", () => {
+    const tint = (hues: Hues) => themeTokens(hues)["--theme-tint-rgb"];
+    for (const t of THEMES) expect(contrastWithWhite(tint(t.hues))).toBeGreaterThan(7);
+    for (let h = 0; h < 360; h += 15) expect(contrastWithWhite(tint({ tint: h, accent: h }))).toBeGreaterThan(7);
+  });
+
+  it("is the neutral look for Midnight", () => {
+    expect(themeTokens({ tint: null, accent: null })["--accent"]).toBe("#ffffff");
+  });
+});
+
+describe("themeHues", () => {
+  it("uses the user's hues for the custom theme, and Midnight for an unknown one", () => {
+    expect(themeHues(CUSTOM_THEME, { tint: 10, accent: 20 })).toEqual({ tint: 10, accent: 20 });
+    expect(themeHues("gone", { tint: 10, accent: 20 })).toEqual(THEMES[0].hues);
+  });
+});

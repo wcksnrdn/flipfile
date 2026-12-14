@@ -1,0 +1,164 @@
+/* Step 4: the glass look (theme, slice frost, panel shade), shown where the ring has native glass */
+
+.ws-look {
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 10px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ws-look-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Side by side, or stacked when the card is narrow */
+.ws-look-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px 26px;
+}
+
+.ws-look-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.ws-look-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.ws-look-value {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-look-ends {
+  font-size: 9.5px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Clear on the left, milky white on the right */
+.ws-look-slider input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  margin: 5px 0;
+  border-radius: 3px;
+  background: linear-gradient(to right, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.7));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+}
+
+.ws-look-slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid rgba(20, 22, 30, 0.85);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.6),
+    0 2px 8px rgba(0, 0, 0, 0.5);
+  transition: transform 0.15s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.ws-look-slider input[type="range"]:hover::-webkit-slider-thumb {
+  transform: scale(1.1);
+}
+
+.ws-look-slider input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.22);
+}
+
+/* A hue: the whole colour wheel along the track */
+.ws-look-slider.hue input[type="range"] {
+  background: linear-gradient(
+    to right,
+    hsl(0, 85%, 62%),
+    hsl(60, 85%, 62%),
+    hsl(120, 85%, 62%),
+    hsl(180, 85%, 62%),
+    hsl(240, 85%, 62%),
+    hsl(300, 85%, 62%),
+    hsl(359, 85%, 62%)
+  );
+}
+
+/* ─── Theme picker: one swatch per theme ─────────────────────────────────── */
+
+.ws-themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ws-theme {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 58px;
+  padding: 7px 6px 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  font-family: inherit;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.ws-theme:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--text);
+}
+
+.ws-theme.active {
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+}
+
+/* The theme's shade, with a dot of its accent and a glassy top light */
+.ws-theme-chip {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, var(--swatch-accent) 0 6px, transparent 6.5px),
+    radial-gradient(120% 90% at 30% 10%, rgba(255, 255, 255, 0.28), transparent 60%),
+    var(--swatch-tint);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+/* Custom: a colour wheel ring around its current colours */
+.ws-theme.custom .ws-theme-chip {
+  background:
+    radial-gradient(circle at 50% 50%, var(--swatch-accent) 0 6px, var(--swatch-tint) 6.5px 10px, transparent 10.5px),
+    conic-gradient(hsl(0, 85%, 62%), hsl(60, 85%, 62%), hsl(120, 85%, 62%), hsl(180, 85%, 62%), hsl(240, 85%, 62%), hsl(300, 85%, 62%), hsl(360, 85%, 62%));
+}
+
+.ws-theme-name {
+  font-size: 10px;
+  font-weight: 500;
+}
