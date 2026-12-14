@@ -147,10 +147,13 @@ impl Settings {
         self.save();
     }
 
+    // The Dock is macOS only; the setting is still read and kept elsewhere
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     pub fn show_in_dock(&self) -> bool {
         self.data.show_in_dock
     }
 
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     pub fn set_show_in_dock(&mut self, on: bool) {
         self.data.show_in_dock = on;
         self.save();
