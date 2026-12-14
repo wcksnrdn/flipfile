@@ -10,10 +10,18 @@ describe("parseLook", () => {
   });
 
   it("keeps each level within 0..100 and fills in what is missing", () => {
-    expect(parseLook('{"frost":30,"shade":80}')).toEqual({ frost: 30, shade: 80 });
-    expect(parseLook('{"frost":250,"shade":-5}')).toEqual({ frost: 100, shade: 0 });
-    expect(parseLook('{"frost":20}')).toEqual({ frost: 20, shade: DEFAULT_LOOK.shade });
+    expect(parseLook('{"frost":30,"shade":80}')).toMatchObject({ frost: 30, shade: 80 });
+    expect(parseLook('{"frost":250,"shade":-5}')).toMatchObject({ frost: 100, shade: 0 });
+    expect(parseLook('{"frost":20}')).toEqual({ ...DEFAULT_LOOK, frost: 20 });
     expect(parseLook('{"frost":"lots"}')).toEqual(DEFAULT_LOOK);
+  });
+
+  it("keeps known themes only, and custom hues on the colour wheel", () => {
+    expect(parseLook('{"theme":"ocean"}').theme).toBe("ocean");
+    expect(parseLook('{"theme":"custom"}').theme).toBe("custom");
+    expect(parseLook('{"theme":"neon-party"}').theme).toBe(DEFAULT_LOOK.theme);
+    expect(parseLook('{"custom":{"tint":400,"accent":-30}}').custom).toEqual({ tint: 40, accent: 330 });
+    expect(parseLook('{"custom":{"tint":"red"}}').custom).toEqual(DEFAULT_LOOK.custom);
   });
 });
 

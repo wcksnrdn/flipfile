@@ -61,7 +61,7 @@
    clear) so their labels read over a busy desktop. How much is set in the Ring Workshop
    (src/app/lib/look.ts); the fallbacks match its default. */
 .stage.native .segment-body {
-  fill: rgba(255, 255, 255, var(--slice-frost, 0.22));
+  fill: rgba(var(--theme-frost-rgb, 255, 255, 255), var(--slice-frost, 0.22));
 }
 
 /* Over a bright window the white frost alone can't hold white labels, and the webview
@@ -77,12 +77,12 @@
 }
 
 .band-edge {
-  stop-color: rgb(10, 12, 18);
+  stop-color: rgb(var(--theme-tint-rgb, 16, 18, 26));
   stop-opacity: 0;
 }
 
 .band-peak {
-  stop-color: rgb(10, 12, 18);
+  stop-color: rgb(var(--theme-tint-rgb, 16, 18, 26));
   stop-opacity: var(--slice-band, 0.47);
 }
 
@@ -144,7 +144,7 @@
 }
 
 .stage.native .segment.nav:not(.active) .segment-body {
-  fill: rgba(255, 255, 255, var(--slice-frost-nav, 0.165));
+  fill: rgba(var(--theme-frost-rgb, 255, 255, 255), var(--slice-frost-nav, 0.165));
 }
 
 .segment.nav .segment-label {
@@ -163,7 +163,7 @@
 }
 
 .stage.native .segment.category-item:not(.active) .segment-body {
-  fill: rgba(255, 255, 255, var(--slice-frost-category, 0.275));
+  fill: rgba(var(--theme-frost-rgb, 255, 255, 255), var(--slice-frost-category, 0.275));
 }
 
 .segment.category-item.active .segment-body {
