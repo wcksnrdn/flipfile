@@ -25,6 +25,7 @@ import { useEditor } from "./hooks/useEditor";
 import { useFileDrop } from "./hooks/useFileDrop";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 import { useNativeGlass } from "./hooks/useNativeGlass";
+import { useLook } from "./hooks/useLook";
 import { useRingNavigation } from "./hooks/useRingNavigation";
 import { useRingPointer } from "./hooks/useRingPointer";
 import { useRingSelection } from "./hooks/useRingSelection";
@@ -75,6 +76,7 @@ export default function App() {
   const aiming = open && !workshop.open;
 
   const nativeGlass = useNativeGlass({ coreCenter, open, panelOpen: workshop.open || editor.open });
+  const [look, setLook] = useLook();
   const { estimates, sliceSub } = useCompressEstimates({
     enabled: aiming,
     ring: nav.built.rings[nav.ringId],
@@ -202,6 +204,8 @@ export default function App() {
           onWindowResized={() => sendGlass(coreCenter(), GLASS_OPEN).catch(() => {})}
           onCheckUpdate={updater.checkNow}
           onClose={() => workshop.toggle(false)}
+          native={nativeGlass}
+          look={nativeGlass ? { value: look, onChange: setLook } : undefined}
         />
       )}
 
