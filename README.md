@@ -30,6 +30,8 @@ No uploads. No accounts. No waiting.
 
 <br>
 
+**English** · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md) · [Bahasa Melayu](README.ms.md)
+
 [**Download**](#download) &nbsp;·&nbsp; [What's new](#whats-new-in-016) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [How to use](#how-to-use) &nbsp;·&nbsp; [Formats](#supported-formats) &nbsp;·&nbsp; [Privacy](#privacy--security) &nbsp;·&nbsp; [FAQ](#faq) &nbsp;·&nbsp; [Website](https://flipfile.satria.cloud)
 
 </div>
@@ -294,8 +296,8 @@ Drop a photo on **Edit** (*Photo* ring) and it opens in a card beside the circle
 - **Looks**: Vivid, Bright, Warm, Cool, Dramatic, Fade, Mono and Noir, each previewed on your photo. A look sets the sliders, so you can fine-tune it.
 - **Crop & Rotate**: drag the corners, or lock a shape (Square, 4:5, 3:4, 2:3, 9:16, 4:3, 3:2, 16:9, the original's); turn and flip, and the crop follows.
 - **Resize**: an exact width or height, 75 / 50 / 25 %, or the longest side (3840 · 2560 · 1920 · 1280 · 1080 px). The photo shrinks on screen to show its new size, and is never enlarged.
-- **Undo / redo** (<kbd>⌘ Z</kbd> / <kbd>⇧ ⌘ Z</kbd>), hold <kbd>\\</kbd> or **Hold to compare** to see it before its adjustments, **Cancel** asks before throwing edits away.
-- **Save** writes `photo_edited.jpg` next to the original, at full resolution and in its own format (HEIC, PNG with transparency, WebP...; camera RAW and PSD become JPG); the circle says **Saved**, click it to show the file. <kbd>⌘ S</kbd> saves and keeps editing.
+- **Undo / redo** (<kbd>⌘ Z</kbd> / <kbd>⇧ ⌘ Z</kbd>, on Windows and Linux <kbd>Ctrl Z</kbd> / <kbd>Ctrl Y</kbd>), hold <kbd>\\</kbd> or **Hold to compare** to see it before its adjustments, **Cancel** asks before throwing edits away.
+- **Save** writes `photo_edited.jpg` next to the original, at full resolution and in its own format (HEIC, PNG with transparency, WebP...; camera RAW and PSD become JPG); the circle says **Saved**, click it to show the file. <kbd>⌘ S</kbd> / <kbd>Ctrl S</kbd> saves and keeps editing.
 - **S · M · L** and the corner grip size the editor, and the size is remembered.
 
 The preview is computed with the same arithmetic as the saved photo, so what you see is what you get.
@@ -326,13 +328,13 @@ Drop files or whole folders on **Files** in the lobby.
 - **Paste** an image or copied files with <kbd>⌘ V</kbd> / <kbd>Ctrl V</kbd>; **show or hide** flipfile from anywhere with <kbd>⌘ ⇧ K</kbd> / <kbd>Ctrl ⇧ K</kbd>.
 - **Menu bar / tray**: **Keep on Top** (the circle stays above other windows), **Show in Dock** (macOS), recent conversions, **Undo** (results go to the Trash, so they can be restored), default resize and quality.
 - **One-click updates**, signed and verified, from inside the app.
-- **Native glass**: clear Liquid Glass on macOS 26, with colour themes in the Ring Workshop; a blurred glass circle elsewhere.
+- **Native glass**: clear Liquid Glass on macOS 26, with colour themes in the Ring Workshop; on Windows and Linux a nearly solid circle, so its labels stay readable over any window.
 
 <br>
 
 ## Download
 
-Get the latest version from **[Releases](https://github.com/wcksnrdn/flipfile/releases/latest)** (about 310 MB: the AI models for upscaling and transcription are most of it).
+Get the latest version from **[Releases](https://github.com/wcksnrdn/flipfile/releases/latest)** (about 600 MB, on Linux up to 700 MB: the AI models for upscaling, colouring and transcription are most of it).
 
 | Your computer | Install |
 |---|---|
@@ -629,7 +631,7 @@ flipfile **never overwrites** a file. If a name is taken, `_2`, `_3`, … is app
 | AI Upscale | Neural Engine + GPU | DirectX 12 GPU (DirectML) | CPU |
 | Upscale Text retyping | Vision OCR | Windows.Media.Ocr | — (enlarged faithfully) |
 | Transcribe | GPU on Apple silicon | CPU | CPU (AVX2) |
-| Glass effect | Native Liquid Glass (macOS 26+), blur before | CSS glass | CSS glass |
+| Glass effect | Native Liquid Glass (macOS 26+), blur before | Nearly solid (CSS) | Nearly solid (CSS) |
 
 </details>
 
@@ -647,7 +649,7 @@ Two small files in the app data folder:
 | File | Contents |
 |---|---|
 | `history.json` | Paths of your last 50 conversions (for *Recent Conversions* and *Undo*) |
-| `settings.json` | Your Resize and Quality choices |
+| `settings.json` | Your Resize and Quality choices, Keep on Top and Show in Dock |
 
 | OS | App data folder |
 |---|---|
@@ -702,9 +704,9 @@ No. Every conversion, compression, upscale, transcription and summary runs on yo
 </details>
 
 <details>
-<summary><b>Why is the download about 310 MB?</b></summary>
+<summary><b>Why is the download about 600 MB?</b></summary>
 
-It carries its own AI models so nothing has to be downloaded later or sent to a server: about 190 MB for Whisper (transcription) and about 140 MB for upscaling and face restoration, plus PDFium and the Typst layout engine for Office documents. On Windows and Linux it also bundles ONNX Runtime.
+It carries its own AI models so nothing has to be downloaded later or sent to a server: about 190 MB for Whisper (transcription), about 140 MB for upscaling and face restoration, and about 300 MB for Upscale Photo, Upscale Text (with the open fonts it types in) and Colorize, plus PDFium and the Typst layout engine for Office documents. On Windows and Linux it also bundles ONNX Runtime.
 
 </details>
 
@@ -732,7 +734,7 @@ AI Summary needs a Mac with Apple Intelligence (macOS 26, Apple silicon); Remove
 <details>
 <summary><b>How do I update?</b></summary>
 
-flipfile checks for updates a few seconds after it starts; when one is out, click **Update Now** in the dialog. You can also pick **Check for Updates…** in the tray menu, or run `brew upgrade --cask flipfile` / `winget upgrade wcksnrdn.flipfile`.
+flipfile checks for updates a few seconds after it starts; when one is out, click **Update Now** in the dialog. You can also pick **Check for Updates…** in the tray menu, or run `brew upgrade --cask flipfile` / `winget upgrade wcksnrdn.flipfile`. A copy installed from the Microsoft Store is kept up to date by the Store.
 
 </details>
 
@@ -964,7 +966,7 @@ Shows a red dot where flipfile thinks the cursor is, with the raw Tauri position
 | Problem | What to do |
 |---|---|
 | "The PDF engine is missing" | Reinstall flipfile. When developing, run `npm run fetch-pdfium`. |
-| HEIC photos fail on Windows | Install **HEIF Image Extensions** from the Microsoft Store (plus **AV1 Video Extension** for AVIF). |
+| HEIC photos fail on Windows | Install **HEIF Image Extensions** and **HEVC Video Extensions** from the Microsoft Store (plus **AV1 Video Extension** for AVIF). The HEVC codec some PCs come with works only inside Microsoft's own apps. |
 | <kbd>⌘ ⇧ K</kbd> / <kbd>Ctrl ⇧ K</kbd> does nothing | Another app has claimed the shortcut. Use the tray icon instead. |
 | The ⌥ / Alt ring doesn't appear on Linux | Not supported on Linux yet; set Resize / Quality in the tray menu. |
 | "Already compact" after compressing | The file was already as small as that level makes it (common for small PNG screenshots); you get a copy so you can compare. |
@@ -984,7 +986,7 @@ Bug reports, ideas and pull requests are welcome. Please read [CONTRIBUTING.md](
 
 ## Acknowledgements
 
-flipfile stands on great open-source work: [Tauri](https://tauri.app), [Typst](https://typst.app), [PDFium](https://pdfium.googlesource.com/pdfium/) (via [pdfium-binaries](https://github.com/bblanchon/pdfium-binaries)), [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and OpenAI's [Whisper](https://github.com/openai/whisper), [Silero VAD](https://github.com/snakers4/silero-vad), [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN), [RestoreFormer++](https://github.com/wzhouxiff/RestoreFormerPlusPlus), [4xFaceUpSharpLDAT](https://github.com/Phhofm/models), [YuNet](https://github.com/opencv/opencv_zoo), [ONNX Runtime](https://onnxruntime.ai), [Symphonia](https://github.com/pdeljanov/Symphonia), [lopdf](https://github.com/J-F-Liu/lopdf), [oxipng](https://github.com/shssoichiro/oxipng) and [rav1e](https://github.com/xiph/rav1e). Model licences are listed in [`src-tauri/models/LICENSES.md`](src-tauri/models/LICENSES.md).
+flipfile stands on great open-source work: [Tauri](https://tauri.app), [Typst](https://typst.app), [PDFium](https://pdfium.googlesource.com/pdfium/) (via [pdfium-binaries](https://github.com/bblanchon/pdfium-binaries)), [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and OpenAI's [Whisper](https://github.com/openai/whisper), [Silero VAD](https://github.com/snakers4/silero-vad), [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN), [RestoreFormer++](https://github.com/wzhouxiff/RestoreFormerPlusPlus), [4xFaceUpSharpLDAT](https://github.com/Phhofm/models), [YuNet](https://github.com/opencv/opencv_zoo), [ONNX Runtime](https://onnxruntime.ai), [Symphonia](https://github.com/pdeljanov/Symphonia), [lopdf](https://github.com/J-F-Liu/lopdf), [oxipng](https://github.com/shssoichiro/oxipng), [rav1e](https://github.com/xiph/rav1e), [4xNomos8kSC](https://github.com/Phhofm/models/releases/tag/4xNomos8kSC), [FBCNN](https://github.com/jiaxi-jiang/FBCNN), [DDColor](https://github.com/piddnad/DDColor), [zip](https://github.com/zip-rs/zip2), [sevenz-rust2](https://github.com/hasenbanck/sevenz-rust2), [jxl-oxide](https://github.com/tirr-c/jxl-oxide) and [ttf-parser](https://github.com/harfbuzz/ttf-parser). Model licences are listed in [`src-tauri/models/LICENSES.md`](src-tauri/models/LICENSES.md).
 
 <br>
 
