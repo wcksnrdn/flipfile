@@ -76,7 +76,7 @@ Kein Hochladen, keine Warteschlange, kein „Dein Download startet in 30 Sekunde
 <td width="33%" valign="top">
 
 ### 🧰 Kann alles
-Über 100 Formate und Werkzeuge: iPhone-HEIC, PDF ⇄ Word, Excel und PowerPoint → PDF, Datenformate, Video, Audio, OCR, Komprimieren, Hochskalieren, Hintergrund entfernen, Untertitel und Transkripte.
+Über 150 Formate und Werkzeuge: iPhone-HEIC, PDF ⇄ Word, Excel und PowerPoint → PDF, Datenformate, Video, Audio, OCR, Komprimieren, Hochskalieren, Hintergrund entfernen, Untertitel und Transkripte.
 
 </td>
 </tr>
@@ -511,7 +511,7 @@ Wenn du sie änderst, zeigt der Kreis ein kleines Abzeichen wie `1080p · 80%`. 
 
 ## Unterstützte Formate
 
-Über **100 Formate, Werkzeuge und Konvertierungen**, alle auf deinem Rechner verarbeitet.
+Über **150 Formate, Werkzeuge und Konvertierungen**, alle auf deinem Rechner verarbeitet.
 
 <details open>
 <summary><b>📸 Fotos und Bilder</b></summary>

@@ -71,7 +71,7 @@ No upload, no queue, no "your download will start in 30 seconds". Drag onto the 
 <td width="33%" valign="top">
 
 ### 🧰 Does it all
-100+ formats and tools: iPhone HEIC, PDF ⇄ Word, Excel and PowerPoint → PDF, data formats, video, audio, OCR, compress, upscale, remove background, subtitles and transcripts.
+150+ formats and tools: iPhone HEIC, PDF ⇄ Word, Excel and PowerPoint → PDF, data formats, video, audio, OCR, compress, upscale, remove background, subtitles and transcripts.
 
 </td>
 </tr>
@@ -476,7 +476,7 @@ When changed, the circle shows a small badge such as `1080p · 80%`. Images are 
 
 ## Supported formats
 
-Over **100 formats, tools and conversions**, all processed on your machine.
+Over **150 formats, tools and conversions**, all processed on your machine.
 
 <details open>
 <summary><b>📸 Photos & images</b></summary>

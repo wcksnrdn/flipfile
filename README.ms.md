@@ -76,7 +76,7 @@ Tiada muat naik, tiada giliran, tiada "muat turun anda akan bermula dalam 30 saa
 <td width="33%" valign="top">
 
 ### 🧰 Serba boleh
-100+ format dan alat: HEIC iPhone, PDF ⇄ Word, Excel dan PowerPoint → PDF, format data, video, audio, OCR, mampat, besarkan, buang latar belakang, sari kata dan transkrip.
+150+ format dan alat: HEIC iPhone, PDF ⇄ Word, Excel dan PowerPoint → PDF, format data, video, audio, OCR, mampat, besarkan, buang latar belakang, sari kata dan transkrip.
 
 </td>
 </tr>
@@ -511,7 +511,7 @@ Apabila diubah, bulatan memaparkan lencana kecil seperti `1080p · 80%`. Imej ti
 
 ## Format yang disokong
 
-Lebih **100 format, alat dan penukaran**, semuanya diproses di mesin anda.
+Lebih **150 format, alat dan penukaran**, semuanya diproses di mesin anda.
 
 <details open>
 <summary><b>📸 Foto & imej</b></summary>
