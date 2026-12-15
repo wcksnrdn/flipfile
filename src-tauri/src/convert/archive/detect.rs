@@ -122,10 +122,11 @@ pub(super) fn read_full(reader: &mut impl Read, buf: &mut [u8]) -> usize {
 }
 
 /// Extensions that name an archive. A Word file or an EPUB is a ZIP inside too, but
-/// dropping one on ZIP means "put it in a ZIP", not "convert this archive".
+/// dropping one on ZIP means "put it in a ZIP", not "convert this archive". Comic books
+/// (.cbz, .cbr, .cb7, .cbt) are archives of their pages, and convert like archives.
 const ARCHIVE_EXTENSIONS: &[&str] = &[
     "zip", "zipx", "7z", "tar", "tgz", "taz", "gz", "gzip", "tbz", "tbz2", "tb2", "bz2", "bzip2", "txz", "xz", "tzst", "zst",
-    "zstd", "lz", "tlz", "rar", "cab", "iso", "xar", "cpio", "lha", "lzh", "deb", "z",
+    "zstd", "lz", "tlz", "rar", "cab", "iso", "xar", "cpio", "lha", "lzh", "deb", "z", "cbz", "cbr", "cb7", "cbt",
 ];
 
 /// Whether `path` is an archive by both its name and its contents

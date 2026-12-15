@@ -673,3 +673,79 @@ fn merged_pdfs_keep_their_forms_and_bookmarks() {
     assert_eq!(merged.bookmarks().iter().count(), 6);
     assert_eq!(merged.form().map(|f| f.form_type()), Some(pdfium_render::prelude::PdfFormType::Acrobat));
 }
+
+#[test]
+fn reads_svg_icns_netpbm_farbfeld_and_dds() {
+    let dir = temp_dir("more-inputs");
+    let to_png = |path: &Path| image::open(run(path.to_str().unwrap(), "png", None, &Options::default()).unwrap()).unwrap().to_rgba8();
+
+    // SVG: a small icon is drawn 1024 px wide, transparency and text kept; a picture it
+    // links to on disk is left out
+    let svg = dir.join("icon.svg");
+    fs::write(
+        &svg,
+        r##"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="12" viewBox="0 0 24 12"><rect width="12" height="12" fill="#ff0000"/><text x="13" y="10" font-size="11" font-family="Helvetica, Arial, DejaVu Sans, sans-serif">A</text><image x="0" y="0" width="4" height="4" xlink:href="/etc/hosts"/></svg>"##,
+    )
+    .unwrap();
+    let png = to_png(&svg);
+    assert_eq!(png.dimensions(), (1024, 512));
+    assert_eq!(png.get_pixel(200, 256).0, [255, 0, 0, 255]);
+    assert_eq!(png.get_pixel(1020, 3).0[3], 0, "transparent where nothing is drawn");
+    let inked = png.enumerate_pixels().filter(|(x, _, p)| *x > 560 && p.0[3] > 128).count();
+    assert!(inked > 1000, "the letter is drawn ({inked} px)");
+    // Found by its contents too, and on to other formats; SVG to SVG is refused
+    let unnamed = dir.join("drawing.download");
+    fs::copy(&svg, &unnamed).unwrap();
+    assert_eq!(to_png(&unnamed).dimensions(), (1024, 512));
+    assert!(run(svg.to_str().unwrap(), "pdf", None, &Options::default()).unwrap().ends_with(".pdf"));
+    assert!(run(svg.to_str().unwrap(), "jpg", None, &Options::default()).is_ok());
+    assert!(run(svg.to_str().unwrap(), "svg", None, &Options::default()).unwrap_err().contains("already"));
+    // A large drawing keeps its own size
+    let big = dir.join("poster.svg");
+    fs::write(&big, r##"<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="2000"><circle cx="1500" cy="1000" r="900" fill="#00f"/></svg>"##).unwrap();
+    assert_eq!(to_png(&big).dimensions(), (3000, 2000));
+
+    // ICNS (as flipfile writes it): its largest size
+    let photo = dir.join("app.png");
+    sample(600, 600).save(&photo).unwrap();
+    let icns = run(photo.to_str().unwrap(), "icns", None, &Options::default()).unwrap();
+    let from_icns = to_png(Path::new(&icns));
+    assert!(from_icns.width() >= 512 && from_icns.width() == from_icns.height(), "{:?}", from_icns.dimensions());
+
+    // Netpbm bitmap, greymap and PAM, Farbfeld and DDS (DXT1)
+    let pbm = dir.join("bits.pbm");
+    fs::write(&pbm, "P1\n4 2\n0 1 0 1\n1 0 1 0\n").unwrap();
+    let bits = to_png(&pbm);
+    assert_eq!((bits.dimensions(), bits.get_pixel(0, 0).0[0], bits.get_pixel(1, 0).0[0]), ((4, 2), 255, 0));
+    let pgm = dir.join("grey.pgm");
+    fs::write(&pgm, [b"P5\n2 1\n255\n".as_slice(), &[10, 200]].concat()).unwrap();
+    assert_eq!(to_png(&pgm).get_pixel(1, 0).0[0], 200);
+    let pam = dir.join("pixels.pam");
+    fs::write(&pam, [b"P7\nWIDTH 2\nHEIGHT 1\nDEPTH 4\nMAXVAL 255\nTUPLTYPE RGB_ALPHA\nENDHDR\n".as_slice(), &[255, 0, 0, 255, 0, 0, 255, 0]].concat()).unwrap();
+    assert_eq!(to_png(&pam).get_pixel(0, 0).0, [255, 0, 0, 255]);
+    let ff = dir.join("pixels.ff");
+    let mut farbfeld = b"farbfeld".to_vec();
+    farbfeld.extend_from_slice(&1u32.to_be_bytes());
+    farbfeld.extend_from_slice(&1u32.to_be_bytes());
+    farbfeld.extend_from_slice(&[0xFF, 0xFF, 0x80, 0x00, 0x00, 0x00, 0xFF, 0xFF]);
+    fs::write(&ff, farbfeld).unwrap();
+    assert_eq!(to_png(&ff).get_pixel(0, 0).0, [255, 128, 0, 255]);
+    let dds = dir.join("texture.dds");
+    let mut header = b"DDS ".to_vec();
+    for v in [124u32, 0x1007, 4, 4, 8, 0, 0] {
+        header.extend_from_slice(&v.to_le_bytes());
+    }
+    header.extend_from_slice(&[0; 44]);
+    for v in [32u32, 0x4] {
+        header.extend_from_slice(&v.to_le_bytes());
+    }
+    header.extend_from_slice(b"DXT1");
+    header.extend_from_slice(&[0; 20]);
+    header.extend_from_slice(&0x1000u32.to_le_bytes());
+    header.extend_from_slice(&[0; 16]);
+    header.extend_from_slice(&[0x00, 0xF8, 0x00, 0x00, 0, 0, 0, 0]); // one block, all red
+    fs::write(&dds, header).unwrap();
+    let texture = to_png(&dds);
+    assert_eq!(texture.dimensions(), (4, 4));
+    assert!(texture.get_pixel(2, 2).0[0] > 240 && texture.get_pixel(2, 2).0[1] < 10);
+}

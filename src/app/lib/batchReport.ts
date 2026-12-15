@@ -18,14 +18,14 @@ const labelsOf = ({ format, preset }: BatchJob) => {
 
 // The Files room (src-tauri/src/convert/archive)
 export const LOCK_FORMATS = ["zip-lock", "7z-lock"];
-export const ARCHIVE_FORMATS = ["zip", "7z", "tar", "tar-gz", "tar-xz", "tar-zst", "tar-bz2", ...LOCK_FORMATS];
+export const ARCHIVE_FORMATS = ["zip", "7z", "tar", "tar-gz", "tar-xz", "tar-zst", "tar-bz2", "cbz", ...LOCK_FORMATS];
 export const EXTRACT = "extract";
-const FONT_FORMATS = ["font-desktop", "woff", "woff2"];
+const FONT_FORMATS = ["font-desktop", "woff", "woff2", "eot"];
 const ARCHIVE_FILE =
-  /\.(zip|zipx|7z|tar|tgz|taz|gz|gzip|tbz2?|tb2|bz2|bzip2|txz|xz|tzst|zstd?|lz|tlz|rar|cab|iso|xar|cpio|lha|lzh|deb|z)$/i;
+  /\.(zip|zipx|7z|tar|tgz|taz|gz|gzip|tbz2?|tb2|bz2|bzip2|txz|xz|tzst|zstd?|lz|tlz|rar|cab|iso|xar|cpio|lha|lzh|deb|z|cbz|cbr|cb7|cbt)$/i;
 
 // Subtitle files dropped on Transcribe are converted, not listened to
-const SUBTITLE_FILE = /\.(srt|vtt|webvtt|ass|ssa|lrc|sbv)$/i;
+const SUBTITLE_FILE = /\.(srt|vtt|webvtt|ass|ssa|lrc|sbv|ttml|dfxp|smi|sami|sub)$/i;
 
 // What the circle says while a batch runs: the first rule that matches, else "Converting"
 const VERBS: { when: (job: BatchJob) => boolean; verb: string }[] = [

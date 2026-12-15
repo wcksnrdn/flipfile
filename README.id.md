@@ -76,7 +76,7 @@ Tanpa unggah, tanpa antrean, tanpa "unduhan Anda akan dimulai dalam 30 detik". S
 <td width="33%" valign="top">
 
 ### 🧰 Serba bisa
-100+ format dan alat: HEIC dari iPhone, PDF ⇄ Word, Excel dan PowerPoint → PDF, format data, video, audio, OCR, kompres, perbesar gambar, hapus latar, subtitle, dan transkrip.
+150+ format dan alat: HEIC dari iPhone, PDF ⇄ Word, Excel dan PowerPoint → PDF, format data, video, audio, OCR, kompres, perbesar gambar, hapus latar, subtitle, dan transkrip.
 
 </td>
 </tr>
@@ -511,7 +511,7 @@ Bila diubah, lingkaran menampilkan lencana kecil seperti `1080p · 80%`. Gambar 
 
 ## Format yang didukung
 
-Lebih dari **100 format, alat, dan konversi**, semuanya diproses di komputer Anda.
+Lebih dari **150 format, alat, dan konversi**, semuanya diproses di komputer Anda.
 
 <details open>
 <summary><b>📸 Foto & gambar</b></summary>

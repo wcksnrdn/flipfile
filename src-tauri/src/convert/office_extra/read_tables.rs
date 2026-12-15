@@ -1,4 +1,4 @@
-//! Reading Tables (XLSX, CSV, TSV, JSON, YAML, XML, DOCX tables, PDF tables)
+//! Reading Tables (XLSX, CSV, TSV, JSON, JSON Lines, YAML, TOML, XML, INI, DOCX tables, PDF tables)
 
 use super::*;
 
@@ -18,6 +18,9 @@ pub(in crate::convert) fn read_any_tables(input: &Path) -> Result<Vec<TableSheet
             Ok(workbook_to_sheets(&wb))
         }
         "json" => parse_json_tables(&bytes, &default_sheet),
+        "jsonl" | "ndjson" => parse_json_lines(&bytes, &default_sheet),
+        "toml" => parse_toml_tables(&bytes, &default_sheet),
+        "ini" | "properties" => parse_ini_tables(&bytes, &default_sheet),
         "yaml" | "yml" => parse_yaml_tables(&bytes, &default_sheet),
         "xml" => parse_xml_tables(&bytes, &default_sheet),
         _ => {
@@ -103,6 +106,93 @@ fn clean_shown(s: &str) -> String {
 
 fn parse_json_tables(bytes: &[u8], default_name: &str) -> Result<Vec<TableSheet>, String> {
     let val: serde_json::Value = serde_json::from_slice(bytes).map_err(|e| format!("Invalid JSON: {e}"))?;
+    Ok(json_value_tables(val, default_name, false))
+}
+
+/// JSON Lines / NDJSON: a JSON value on each line (log files, data exports)
+fn parse_json_lines(bytes: &[u8], default_name: &str) -> Result<Vec<TableSheet>, String> {
+    let text = String::from_utf8_lossy(bytes);
+    let mut items = Vec::new();
+    for (i, line) in text.lines().enumerate() {
+        let line = line.trim();
+        if line.is_empty() {
+            continue;
+        }
+        items.push(serde_json::from_str(line).map_err(|e| format!("Invalid JSON on line {}: {e}", i + 1))?);
+    }
+    if items.is_empty() {
+        return Err("No records found in the JSON Lines file".into());
+    }
+    Ok(vec![json_array_to_sheet(default_name, &items)])
+}
+
+/// TOML: arrays of tables (`[[product]]`) become sheets; settings become key and value
+/// rows, nested tables with dotted keys (`server.port`)
+fn parse_toml_tables(bytes: &[u8], default_name: &str) -> Result<Vec<TableSheet>, String> {
+    let text = String::from_utf8_lossy(bytes);
+    let table: toml::Table = toml::from_str(&text).map_err(|e| format!("Invalid TOML: {}", e.message()))?;
+    fn to_json(v: toml::Value) -> serde_json::Value {
+        match v {
+            toml::Value::String(s) => serde_json::Value::String(s),
+            toml::Value::Integer(i) => i.into(),
+            toml::Value::Float(f) => serde_json::Number::from_f64(f).map_or_else(|| serde_json::Value::String(f.to_string()), serde_json::Value::Number),
+            toml::Value::Boolean(b) => b.into(),
+            toml::Value::Datetime(d) => serde_json::Value::String(d.to_string()),
+            toml::Value::Array(a) => serde_json::Value::Array(a.into_iter().map(to_json).collect()),
+            toml::Value::Table(t) => serde_json::Value::Object(t.into_iter().map(|(k, v)| (k, to_json(v))).collect()),
+        }
+    }
+    let val = to_json(toml::Value::Table(table));
+    Ok(json_value_tables(val, default_name, true))
+}
+
+/// INI and Java .properties settings: `key = value` (or `key: value`) lines, under
+/// `[section]` headers in INI; `;`, `#` and `!` start comments; a line ending in `\`
+/// continues on the next (.properties)
+fn parse_ini_tables(bytes: &[u8], default_name: &str) -> Result<Vec<TableSheet>, String> {
+    let text = super::super::subtitles::decode(bytes);
+    let mut rows: Vec<(String, String, String)> = Vec::new();
+    let mut section = String::new();
+    let mut pending = String::new();
+    for raw in text.lines() {
+        let mut line = raw.trim().to_string();
+        if !pending.is_empty() {
+            line = std::mem::take(&mut pending) + &line;
+        }
+        if line.ends_with('\\') && !line.ends_with("\\\\") {
+            line.pop();
+            pending = line;
+            continue;
+        }
+        if line.is_empty() || line.starts_with([';', '#', '!']) {
+            continue;
+        }
+        if line.starts_with('[') && line.ends_with(']') {
+            section = line[1..line.len() - 1].trim().to_string();
+            continue;
+        }
+        let split = line.find(['=', ':']).or_else(|| line.find(char::is_whitespace));
+        let (key, value) = match split {
+            Some(i) => (line[..i].trim(), line[i + 1..].trim()),
+            None => (line.as_str(), ""),
+        };
+        let value = value.strip_prefix('"').and_then(|v| v.strip_suffix('"')).unwrap_or(value);
+        if !key.is_empty() {
+            rows.push((section.clone(), key.to_string(), value.to_string()));
+        }
+    }
+    if rows.is_empty() {
+        return Err("No settings found".into());
+    }
+    let sections = rows.iter().any(|(s, _, _)| !s.is_empty());
+    let mut table = vec![if sections { vec!["Section".into(), "Key".into(), "Value".into()] } else { vec!["Key".into(), "Value".into()] }];
+    table.extend(rows.into_iter().map(|(s, k, v)| if sections { vec![s, k, v] } else { vec![k, v] }));
+    Ok(vec![TableSheet { name: default_name.to_string(), rows: table }])
+}
+
+/// The sheets of a parsed JSON (or TOML) value. With `flatten`, a settings object's
+/// nested objects become dotted keys instead of JSON text in one cell.
+fn json_value_tables(val: serde_json::Value, default_name: &str, flatten: bool) -> Vec<TableSheet> {
     let mut sheets = Vec::new();
     match val {
         serde_json::Value::Array(items) => {
@@ -119,8 +209,18 @@ fn parse_json_tables(bytes: &[u8], default_name: &str) -> Result<Vec<TableSheet>
                 }
             } else {
                 let mut rows = vec![vec!["Key".to_string(), "Value".to_string()]];
-                for (k, v) in map {
-                    rows.push(vec![k, json_scalar(&v)]);
+                fn add(rows: &mut Vec<Vec<String>>, key: String, v: &serde_json::Value, flatten: bool) {
+                    match v {
+                        serde_json::Value::Object(inner) if flatten => {
+                            for (k, v) in inner {
+                                add(rows, format!("{key}.{k}"), v, flatten);
+                            }
+                        }
+                        _ => rows.push(vec![key, json_scalar(v)]),
+                    }
+                }
+                for (k, v) in &map {
+                    add(&mut rows, k.clone(), v, flatten);
                 }
                 sheets.push(TableSheet { name: default_name.to_string(), rows });
             }
@@ -132,7 +232,7 @@ fn parse_json_tables(bytes: &[u8], default_name: &str) -> Result<Vec<TableSheet>
             });
         }
     }
-    Ok(sheets)
+    sheets
 }
 
 fn json_array_to_sheet(name: &str, items: &[serde_json::Value]) -> TableSheet {

@@ -76,7 +76,7 @@ Sem upload, sem fila, sem "seu download começa em 30 segundos". Arraste até o 
 <td width="33%" valign="top">
 
 ### 🧰 Faz de tudo
-Mais de 100 formatos e ferramentas: HEIC do iPhone, PDF ⇄ Word, Excel e PowerPoint → PDF, formatos de dados, vídeo, áudio, OCR, compressão, ampliação, remoção de fundo, legendas e transcrições.
+Mais de 150 formatos e ferramentas: HEIC do iPhone, PDF ⇄ Word, Excel e PowerPoint → PDF, formatos de dados, vídeo, áudio, OCR, compressão, ampliação, remoção de fundo, legendas e transcrições.
 
 </td>
 </tr>
@@ -511,7 +511,7 @@ Quando você muda, o círculo mostra um pequeno selo como `1080p · 80%`. As ima
 
 ## Formatos compatíveis
 
-Mais de **100 formatos, ferramentas e conversões**, todos no seu computador.
+Mais de **150 formatos, ferramentas e conversões**, todos no seu computador.
 
 <details open>
 <summary><b>📸 Fotos e imagens</b></summary>

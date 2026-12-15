@@ -3,7 +3,7 @@ import { DEVICE_NAME, IS_MAC, IS_WINDOWS } from "../../shared/platform";
 
 // Office documents, data tables, and audio/video files convert one by one; only images merge into one PDF
 export const OFFICE_FILE =
-  /\.(docx|docm|dotx|dotm|doc|dot|xlsx|xlsm|xltx|xltm|xls|xlt|ods|csv|tsv|tab|json|yaml|yml|xml|odt|rtf|md|markdown|txt|text|log|html|htm|epub|pptx|pptm|ppsx|ppsm|potx|potm|ppt|pps|pot|odp|mp3|wav|wave|m4a|flac|ogg|oga|aif|aiff|opus|aac|caf|wma|mp4|m4v|mov|webm|mkv|avi|flv|wmv|mpg|mpeg|ts|mts|3gp)$/i;
+  /\.(docx|docm|dotx|dotm|doc|dot|xlsx|xlsm|xltx|xltm|xls|xlt|ods|csv|tsv|tab|json|jsonl|ndjson|yaml|yml|toml|ini|properties|xml|odt|rtf|md|markdown|txt|text|log|html|htm|xhtml|xht|epub|fb2|pptx|pptm|ppsx|ppsm|potx|potm|ppt|pps|pot|odp|mp3|wav|wave|m4a|flac|ogg|oga|aif|aiff|opus|aac|caf|wma|mp4|m4v|mov|webm|mkv|avi|flv|wmv|mpg|mpeg|ts|mts|3gp)$/i;
 
 // Dropping on a size preset keeps each file's own format (see SAME_FORMAT in convert.rs)
 export const SAME_FORMAT = "same";

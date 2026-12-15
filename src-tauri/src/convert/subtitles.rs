@@ -1,5 +1,6 @@
 // Subtitles and synced lyrics from one format to another: SRT, WebVTT, ASS/SSA, LRC,
-// YouTube's SBV, and plain text or a transcript. Video > Tools > Subtitles and
+// YouTube's SBV, TTML/DFXP (broadcast and streaming), SAMI, MicroDVD and SubViewer,
+// and plain text or a transcript. Video > Tools > Subtitles and
 // Music > Transcribe convert a subtitle file dropped on them instead of listening to it,
 // and Transcribe writes its cues through the same writers (ASS, LRC).
 //
@@ -27,7 +28,7 @@ pub struct Cue {
 /// Whether `path` is a subtitle or lyrics file, by its name
 pub(super) fn is_subtitle(path: &Path) -> bool {
     let ext = path.extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase).unwrap_or_default();
-    matches!(ext.as_str(), "srt" | "vtt" | "webvtt" | "ass" | "ssa" | "lrc" | "sbv")
+    matches!(ext.as_str(), "srt" | "vtt" | "webvtt" | "ass" | "ssa" | "lrc" | "sbv" | "ttml" | "dfxp" | "smi" | "sami" | "sub")
 }
 
 /// Converts the subtitle file `input` for a Transcribe target (`tr-srt`, `tr-lrc`...)
@@ -42,6 +43,7 @@ pub(super) fn convert_subtitles(input: &Path, format: &str, out_dir: Option<&Pat
         "tr-ass" => "ass",
         "tr-lrc" => "lrc",
         "tr-sbv" => "sbv",
+        "tr-ttml" => "ttml",
         "tr-txt" => "txt",
         "tr-md" => "md",
         "tr-docx" => "docx",
@@ -58,6 +60,7 @@ pub(super) fn convert_subtitles(input: &Path, format: &str, out_dir: Option<&Pat
         "ass" => write_ass(&cues, title).into_bytes(),
         "lrc" => write_lrc(&cues).into_bytes(),
         "sbv" => write_sbv(&cues).into_bytes(),
+        "ttml" => write_ttml(&cues).into_bytes(),
         "txt" => write_text(&cues).into_bytes(),
         "md" => format!("# {title}\n\n{}", write_text(&cues).replace('\n', "\n\n")).into_bytes(),
         _ => {
@@ -109,14 +112,23 @@ pub(crate) fn parse(text: &str, path: &Path) -> Option<Vec<Cue>> {
     let text = text.replace("\r\n", "\n").replace('\r', "\n");
     let ext = path.extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase).unwrap_or_default();
     let head = text.trim_start();
-    let mut cues = if head.starts_with("WEBVTT") {
+    let lower_head: String = head.chars().take(2048).collect::<String>().to_ascii_lowercase();
+    // XML formats first: their comments hold "-->" too
+    let mut cues = if matches!(ext.as_str(), "ttml" | "dfxp") || (lower_head.starts_with('<') && (lower_head.contains("<tt ") || lower_head.contains("<tt>") || lower_head.contains("<tt:tt"))) {
+        parse_ttml(&text)
+    } else if matches!(ext.as_str(), "smi" | "sami") || lower_head.contains("<sami") {
+        parse_sami(&text)
+    } else if is_microdvd(&text) {
+        parse_microdvd(&text)
+    } else if head.starts_with("WEBVTT") {
         parse_timed_blocks(&text, true)
     } else if head.starts_with("[Script Info]") || text.contains("\nDialogue:") || ext == "ass" || ext == "ssa" {
         parse_ass(&text)
     } else if ext == "lrc" || is_lrc(&text) {
         parse_lrc(&text)
     } else if ext == "sbv" || is_sbv(&text) {
-        parse_sbv(&text)
+        // SubViewer (.sub) is SBV with a header and [br] for line breaks
+        parse_sbv(&text.replace("[br]", "\n").replace("[BR]", "\n"))
     } else {
         parse_timed_blocks(&text, false)
     };
@@ -377,6 +389,198 @@ fn parse_sbv(text: &str) -> Vec<Cue> {
     cues
 }
 
+// ─── TTML / DFXP, SAMI, MicroDVD ──────────────────────────────────────────
+
+/// A TTML time: a clock (`00:01:02.500`, or `00:01:02:12` with frames), or an offset
+/// (`62.5s`, `1500ms`, `90f`, `2h`, `1.5m`, `10000t` in ticks)
+fn ttml_time(s: &str, frame_rate: f64, tick_rate: f64) -> Option<f64> {
+    let s = s.trim();
+    let parts: Vec<&str> = s.split(':').collect();
+    if parts.len() == 4 {
+        let clock = timestamp(&parts[..3].join(":"))?;
+        return Some(clock + parts[3].parse::<f64>().ok()? / frame_rate);
+    }
+    if parts.len() >= 2 {
+        return timestamp(s);
+    }
+    let unit_at = s.find(|c: char| c.is_ascii_alphabetic())?;
+    let value: f64 = s[..unit_at].parse().ok()?;
+    Some(match &s[unit_at..] {
+        "h" => value * 3600.0,
+        "m" => value * 60.0,
+        "s" => value,
+        "ms" => value / 1000.0,
+        "f" => value / frame_rate,
+        "t" => value / tick_rate,
+        _ => return None,
+    })
+}
+
+/// TTML (and DFXP, its older name): `<p begin end>` paragraphs, timed against the
+/// `<body>` and `<div>` around them, with `<br/>` and styled `<span>`s inside
+fn parse_ttml(text: &str) -> Vec<Cue> {
+    if crate::office::xml_too_deep(text) {
+        return vec![];
+    }
+    let Ok(doc) = roxmltree::Document::parse_with_options(text, roxmltree::ParsingOptions { allow_dtd: true, ..Default::default() }) else {
+        return vec![];
+    };
+    let root = doc.root_element();
+    let attr = |node: roxmltree::Node, name: &str| node.attributes().find(|a| a.name() == name).map(|a| a.value().to_string());
+    let frame_rate = attr(root, "frameRate").and_then(|r| r.parse::<f64>().ok()).filter(|r| *r > 0.0).unwrap_or(30.0)
+        * attr(root, "frameRateMultiplier")
+            .and_then(|m| m.split_once(' ').and_then(|(a, b)| Some(a.parse::<f64>().ok()? / b.parse::<f64>().ok()?)))
+            .unwrap_or(1.0);
+    let tick_rate = attr(root, "tickRate").and_then(|r| r.parse::<f64>().ok()).filter(|r| *r > 0.0).unwrap_or(frame_rate);
+    let time = |node: roxmltree::Node, name: &str| attr(node, name).and_then(|t| ttml_time(&t, frame_rate, tick_rate));
+    // Named styles, for spans that say style="s1" instead of tts:fontStyle
+    let styles: std::collections::HashMap<String, roxmltree::Node> = doc
+        .descendants()
+        .filter(|n| n.tag_name().name() == "style")
+        .filter_map(|n| Some((attr(n, "id")?, n)))
+        .collect();
+    let style_of = |node: roxmltree::Node, name: &str| {
+        attr(node, name).or_else(|| attr(node, "style").and_then(|id| id.split_whitespace().find_map(|id| styles.get(id).and_then(|s| attr(*s, name)))))
+    };
+
+    fn body_text(node: roxmltree::Node, out: &mut String, style: &dyn Fn(roxmltree::Node, &str) -> Option<String>) {
+        for child in node.children() {
+            if child.is_text() {
+                // Line breaks in the file are layout, not the subtitle's
+                let t = child.text().unwrap_or("").replace(['\n', '\t'], " ");
+                out.push_str(&t);
+            } else if child.tag_name().name() == "br" {
+                out.push('\n');
+            } else if child.is_element() {
+                let tags: Vec<&str> = [
+                    (style(child, "fontStyle").is_some_and(|v| v == "italic" || v == "oblique"), "i"),
+                    (style(child, "fontWeight").is_some_and(|v| v == "bold"), "b"),
+                    (style(child, "textDecoration").is_some_and(|v| v.contains("underline")), "u"),
+                ]
+                .into_iter()
+                .filter_map(|(on, tag)| on.then_some(tag))
+                .collect();
+                tags.iter().for_each(|t| out.push_str(&format!("<{t}>")));
+                body_text(child, out, style);
+                tags.iter().rev().for_each(|t| out.push_str(&format!("</{t}>")));
+            }
+        }
+    }
+
+    let mut cues = Vec::new();
+    for p in doc.descendants().filter(|n| n.tag_name().name() == "p") {
+        // A paragraph's times count from the begin of the body and divs it sits in
+        let offset: f64 = p.ancestors().skip(1).filter_map(|a| time(a, "begin")).sum();
+        let Some(begin) = time(p, "begin") else { continue };
+        let Some(end) = time(p, "end").or_else(|| time(p, "dur").map(|d| begin + d)) else { continue };
+        let mut text = String::new();
+        let p_style = |n: roxmltree::Node, name: &str| style_of(n, name);
+        body_text(p, &mut text, &p_style);
+        let text = text.lines().map(|l| l.split_whitespace().collect::<Vec<_>>().join(" ")).collect::<Vec<_>>().join("\n");
+        cues.push(Cue { start: offset + begin, end: offset + end, text: text.trim().to_string() });
+    }
+    cues
+}
+
+/// Microsoft's SAMI (.smi): `<SYNC Start=ms>` marks, each showing until the next; a
+/// file with several languages (`<P Class=ENCC>`, `<P Class=KRCC>`) gives the first
+fn parse_sami(text: &str) -> Vec<Cue> {
+    let lower = text.to_ascii_lowercase();
+    let mut syncs: Vec<(f64, usize, usize)> = Vec::new(); // start, where its text begins and ends
+    let mut at = 0;
+    while let Some(found) = lower[at..].find("<sync") {
+        let tag_start = at + found;
+        let Some(tag_len) = lower[tag_start..].find('>') else { break };
+        let tag = &lower[tag_start..tag_start + tag_len];
+        let start = tag.find("start").and_then(|i| {
+            let digits: String = tag[i + 5..].chars().skip_while(|c| !c.is_ascii_digit()).take_while(|c| c.is_ascii_digit()).collect();
+            digits.parse::<f64>().ok()
+        });
+        let body_start = tag_start + tag_len + 1;
+        if let Some(last) = syncs.last_mut() {
+            last.2 = tag_start;
+        }
+        if let Some(start) = start {
+            syncs.push((start / 1000.0, body_start, lower.len()));
+        }
+        at = body_start;
+    }
+    if let Some(last) = syncs.last_mut() {
+        last.2 = lower[last.1..].find("</body").map_or(lower.len(), |i| last.1 + i);
+    }
+    let class_of = |body: &str| body.find("class").map(|i| body[i + 5..].trim_start_matches(['=', ' ', '"']).chars().take_while(|c| c.is_ascii_alphanumeric()).collect::<String>());
+    let first_class = syncs.iter().find_map(|s| class_of(&lower[s.1..s.2]));
+    let mut cues: Vec<Cue> = Vec::new();
+    let mut last_start = f64::NEG_INFINITY;
+    for (i, &(start, from, to)) in syncs.iter().enumerate() {
+        let body = &text[from..to];
+        if first_class.is_some() && class_of(&lower[from..to]).is_some_and(|c| Some(&c) != first_class.as_ref()) {
+            continue;
+        }
+        let end = syncs[i + 1..].iter().map(|s| s.0).find(|&s| s > start).unwrap_or(start + 4.0);
+        let body = body.replace("<br>", "\n").replace("<BR>", "\n").replace("<br/>", "\n").replace("<br />", "\n");
+        let text = clean_html(&body).replace('\u{a0}', " ");
+        let text = text.lines().map(str::trim).filter(|l| !l.is_empty()).collect::<Vec<_>>().join("\n");
+        if start == last_start {
+            continue;
+        }
+        last_start = start;
+        cues.push(Cue { start, end, text });
+    }
+    cues
+}
+
+/// A MicroDVD line, `{start frame}{end frame}text`
+fn microdvd_line(line: &str) -> Option<(u64, Option<u64>, &str)> {
+    let rest = line.trim_start().strip_prefix('{')?;
+    let (a, rest) = rest.split_once('}')?;
+    let rest = rest.strip_prefix('{')?;
+    let (b, text) = rest.split_once('}')?;
+    Some((a.trim().parse().ok()?, b.trim().parse().ok(), text))
+}
+
+fn is_microdvd(text: &str) -> bool {
+    text.lines().filter(|l| !l.trim().is_empty()).take(3).all(|l| microdvd_line(l).is_some()) && text.lines().any(|l| microdvd_line(l).is_some())
+}
+
+/// MicroDVD (.sub): frames instead of times, at the frame rate its first line may give
+/// (`{1}{1}23.976`), else 23.976 (most films); `|` breaks lines, `{y:i}` makes italics
+fn parse_microdvd(text: &str) -> Vec<Cue> {
+    let mut fps = 23.976;
+    let mut cues = Vec::new();
+    for (i, line) in text.lines().enumerate() {
+        let Some((a, b, body)) = microdvd_line(line) else { continue };
+        if i == 0 && a <= 1 && b.is_some_and(|b| b <= 1) && let Ok(rate) = body.trim().parse::<f64>() && rate > 0.0 {
+            fps = rate;
+            continue;
+        }
+        let mut italic_all = false;
+        let mut lines = Vec::new();
+        for part in body.split('|') {
+            let mut part = part.to_string();
+            let mut italic = italic_all;
+            // Style codes: {y:i} for this line, {Y:i} for the whole cue; others go
+            while let Some(open) = part.find('{') {
+                let Some(len) = part[open..].find('}') else { break };
+                let code = part[open + 1..open + len].to_string();
+                if code.eq_ignore_ascii_case("y:i") {
+                    italic = true;
+                    if code.starts_with('Y') {
+                        italic_all = true;
+                    }
+                }
+                part.replace_range(open..open + len + 1, "");
+            }
+            let part = part.trim();
+            lines.push(if italic && !part.is_empty() { format!("<i>{part}</i>") } else { part.to_string() });
+        }
+        let start = a as f64 / fps;
+        let end = b.map_or(start + 3.0, |b| b as f64 / fps);
+        cues.push(Cue { start, end, text: lines.join("\n") });
+    }
+    cues
+}
+
 // ─── Writing ───────────────────────────────────────────────────────────────
 
 fn stamp(seconds: f64, separator: char) -> String {
@@ -486,6 +690,45 @@ pub fn write_sbv(cues: &[Cue]) -> String {
     out
 }
 
+/// TTML, as streaming services and broadcasters take it: one `<p>` a cue, styled spans
+pub fn write_ttml(cues: &[Cue]) -> String {
+    let mut out = String::from(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<tt xmlns=\"http://www.w3.org/ns/ttml\" xmlns:tts=\"http://www.w3.org/ns/ttml#styling\">\n  <body>\n    <div>\n",
+    );
+    for cue in cues {
+        let mut text = String::new();
+        let mut rest = cue.text.as_str();
+        while !rest.is_empty() {
+            let tag = ["<i>", "</i>", "<b>", "</b>", "<u>", "</u>"].into_iter().find(|t| rest.starts_with(t));
+            match tag {
+                Some(t) => {
+                    text.push_str(match t {
+                        "<i>" => "<span tts:fontStyle=\"italic\">",
+                        "<b>" => "<span tts:fontWeight=\"bold\">",
+                        "<u>" => "<span tts:textDecoration=\"underline\">",
+                        _ => "</span>",
+                    });
+                    rest = &rest[t.len()..];
+                }
+                None => {
+                    let c = rest.chars().next().unwrap();
+                    match c {
+                        '<' => text.push_str("&lt;"),
+                        '>' => text.push_str("&gt;"),
+                        '&' => text.push_str("&amp;"),
+                        '\n' => text.push_str("<br/>"),
+                        c => text.push(c),
+                    }
+                    rest = &rest[c.len_utf8()..];
+                }
+            }
+        }
+        out.push_str(&format!("      <p begin=\"{}\" end=\"{}\">{text}</p>\n", stamp(cue.start, '.'), stamp(cue.end, '.')));
+    }
+    out.push_str("    </div>\n  </body>\n</tt>\n");
+    out
+}
+
 /// The words only: a line per cue, lines of one cue joined
 pub fn write_text(cues: &[Cue]) -> String {
     let mut out = String::new();
@@ -563,6 +806,51 @@ mod tests {
     }
 
     #[test]
+    fn reads_ttml_and_dfxp() {
+        let ttml = r#"<?xml version="1.0" encoding="utf-8"?>
+<!-- made by a tool --> 
+<tt xmlns="http://www.w3.org/ns/ttml" xmlns:tts="http://www.w3.org/ns/ttml#styling" xmlns:ttp="http://www.w3.org/ns/ttml#parameter" ttp:frameRate="25">
+  <head><styling><style xml:id="it" tts:fontStyle="italic"/></styling></head>
+  <body>
+    <div begin="10s">
+      <p begin="00:00:01.000" end="00:00:03.500">Halo &amp; <span style="it">apa</span>
+        kabar?<br/>Baik.</p>
+      <p begin="5s" dur="1500ms"><span tts:fontWeight="bold">Tebal</span></p>
+      <p begin="00:00:08:05" end="00:00:09:00">Bingkai</p>
+    </div>
+  </body>
+</tt>"#;
+        let c = cues(ttml, "a.ttml");
+        assert_eq!(c.len(), 3);
+        assert_eq!(c[0], Cue { start: 11.0, end: 13.5, text: "Halo & <i>apa</i> kabar?\nBaik.".into() });
+        assert_eq!(c[1], Cue { start: 15.0, end: 16.5, text: "<b>Tebal</b>".into() });
+        assert!((c[2].start - 18.2).abs() < 1e-9 && c[2].end == 19.0);
+        // DFXP, the same format under its older name and namespace, found by its contents
+        let dfxp = r#"<tt xmlns="http://www.w3.org/2006/10/ttaf1"><body><div><p begin="1.5s" end="2.5s">Lama</p></div></body></tt>"#;
+        assert_eq!(cues(dfxp, "a.xml"), vec![Cue { start: 1.5, end: 2.5, text: "Lama".into() }]);
+    }
+
+    #[test]
+    fn reads_sami() {
+        let smi = "<SAMI>\n<HEAD><TITLE>Film</TITLE><STYLE><!--\n.ENCC { Name: English; }\n.IDCC { Name: Indonesian; }\n--></STYLE></HEAD>\n<BODY>\n<SYNC Start=1000><P Class=ENCC>Hello<br>world\n<SYNC Start=1000><P Class=IDCC>Halo<br>dunia\n<SYNC Start=3500><P Class=ENCC>&nbsp;\n<SYNC Start=4000><P Class=ENCC><i>Bye</i>\n</BODY></SAMI>";
+        let c = cues(smi, "film.smi");
+        assert_eq!(c, vec![Cue { start: 1.0, end: 3.5, text: "Hello\nworld".into() }, Cue { start: 4.0, end: 8.0, text: "<i>Bye</i>".into() }]);
+    }
+
+    #[test]
+    fn reads_microdvd_and_subviewer() {
+        let mdvd = "{1}{1}25\n{25}{75}Satu|{y:i}dua\n{100}{150}{Y:i}Miring|semua\n";
+        let c = cues(mdvd, "film.sub");
+        assert_eq!(c[0], Cue { start: 1.0, end: 3.0, text: "Satu\n<i>dua</i>".into() });
+        assert_eq!(c[1].text, "<i>Miring</i>\n<i>semua</i>");
+        // Without a frame-rate line: 23.976 frames a second
+        assert!((cues("{2397}{2497}Satu\n", "a.sub")[0].start - 99.979).abs() < 0.01);
+        let subviewer = "[INFORMATION]\n[TITLE]Film\n[END INFORMATION]\n00:00:01.00,00:00:02.50\nBaris satu[br]baris dua\n\n00:00:03.00,00:00:04.00\nTiga\n";
+        let c = cues(subviewer, "film.sub");
+        assert_eq!(c[0], Cue { start: 1.0, end: 2.5, text: "Baris satu\nbaris dua".into() });
+    }
+
+    #[test]
     fn decodes_every_encoding() {
         assert_eq!(decode("\u{feff}Café".as_bytes()), "Café");
         let utf16: Vec<u8> = [0xFF, 0xFE].into_iter().chain("Café".encode_utf16().flat_map(|u| u.to_le_bytes())).collect();
@@ -580,6 +868,7 @@ mod tests {
             ("b.vtt", write_vtt(&original)),
             ("b.ass", write_ass(&original, "Film")),
             ("b.sbv", write_sbv(&original)),
+            ("b.ttml", write_ttml(&original)),
         ] {
             let back = cues(&text, name);
             assert_eq!(back.len(), 2, "{name}");
@@ -602,7 +891,7 @@ mod tests {
         fs::create_dir_all(&dir).unwrap();
         let input = dir.join("film.srt");
         fs::write(&input, SRT).unwrap();
-        for format in ["tr-vtt", "tr-ass", "tr-lrc", "tr-sbv", "tr-txt", "tr-md", "tr-docx"] {
+        for format in ["tr-vtt", "tr-ass", "tr-lrc", "tr-sbv", "tr-ttml", "tr-txt", "tr-md", "tr-docx"] {
             let out = convert_subtitles(&input, format, None).unwrap();
             assert!(Path::new(&out.path).exists(), "{format}");
             assert_eq!(out.note.as_deref(), Some("2 subtitles"));

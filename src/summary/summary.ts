@@ -188,9 +188,9 @@ const EXTENSION_BADGES: [RegExp, string][] = [
   [/\.(xlsx?|xlsm|xltx?|ods|csv|tsv)$/i, "XLS"],
   [/\.(md|markdown)$/i, "MD"],
   [/\.(txt|text|log|tex|typ)$/i, "TXT"],
-  [/\.html?$/i, "WEB"],
-  [/\.epub$/i, "BOOK"],
-  [/\.(json|ya?ml|xml)$/i, "DATA"],
+  [/\.(html?|xhtml?)$/i, "WEB"],
+  [/\.(epub|fb2)$/i, "BOOK"],
+  [/\.(json|jsonl|ndjson|ya?ml|xml|toml|ini|properties)$/i, "DATA"],
   // Spoken: transcribed first
   [/\.(mp3|wav|m4a|aac|flac|ogg|oga|opus|aiff?|caf|wma|amr|m4b|weba)$/i, "AUD"],
   [/\.(mp4|mov|m4v|mkv|webm|avi|flv|wmv|mpe?g|ts|3gp|ogv)$/i, "VID"],

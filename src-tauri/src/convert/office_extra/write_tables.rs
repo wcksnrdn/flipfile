@@ -8,6 +8,8 @@ pub(super) fn write_tabular(sheets: &[TableSheet], format: &str, input: &Path) -
         "csv" => Ok(write_delimited(sheets, b',')),
         "tsv" => Ok(write_delimited(sheets, b'\t')),
         "json" => Ok(write_json(sheets).into_bytes()),
+        "jsonl" => Ok(write_json_lines(sheets).into_bytes()),
+        "toml" => Ok(write_toml(sheets).into_bytes()),
         "yaml" => Ok(write_yaml(sheets).into_bytes()),
         "xml" => Ok(write_xml(sheets).into_bytes()),
         "sql" => {
@@ -110,6 +112,104 @@ fn write_json(sheets: &[TableSheet]) -> String {
         serde_json::Value::Object(map)
     };
     serde_json::to_string_pretty(&val).unwrap_or_else(|_| "[]".into())
+}
+
+/// JSON Lines: a record on each line; with several sheets, each record says its sheet
+fn write_json_lines(sheets: &[TableSheet]) -> String {
+    let mut out = String::new();
+    for sheet in sheets {
+        let serde_json::Value::Array(records) = sheet_to_json_records(sheet) else { continue };
+        for record in records {
+            let record = match record {
+                serde_json::Value::Object(map) if sheets.len() > 1 => {
+                    let mut tagged = serde_json::Map::new();
+                    tagged.insert("sheet".into(), sheet.name.clone().into());
+                    tagged.extend(map);
+                    serde_json::Value::Object(tagged)
+                }
+                other => other,
+            };
+            out.push_str(&serde_json::to_string(&record).unwrap_or_default());
+            out.push('\n');
+        }
+    }
+    out
+}
+
+/// A TOML key: bare when it can be, quoted otherwise
+fn toml_key(key: &str) -> String {
+    if !key.is_empty() && key.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-') {
+        key.to_string()
+    } else {
+        toml_string(key)
+    }
+}
+
+fn toml_string(s: &str) -> String {
+    let mut out = String::from("\"");
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if c.is_control() => out.push_str(&format!("\\u{:04X}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// A cell as a TOML value (numbers and booleans typed, as in JSON); `None` for an empty
+/// cell, since TOML has no null
+fn toml_value(cell: &str) -> Option<String> {
+    match parse_typed_json(cell) {
+        serde_json::Value::Null => None,
+        serde_json::Value::Bool(b) => Some(b.to_string()),
+        serde_json::Value::Number(n) if n.is_f64() => {
+            let f = n.as_f64().unwrap_or(0.0);
+            Some(if f.fract() == 0.0 && f.abs() < 1e15 { format!("{f:.1}") } else { f.to_string() })
+        }
+        serde_json::Value::Number(n) => Some(n.to_string()),
+        _ => Some(toml_string(cell)),
+    }
+}
+
+/// TOML: each sheet an array of tables (`[[Products]]`), a table per row
+fn write_toml(sheets: &[TableSheet]) -> String {
+    let mut out = String::new();
+    for sheet in sheets {
+        // A CSV's one sheet is named after the file ("sales.csv"); the table is "sales"
+        let trimmed = sheet.name.trim();
+        let lower = trimmed.to_ascii_lowercase();
+        let base = [".csv", ".tsv", ".tab", ".txt"].iter().find(|e| lower.ends_with(*e)).map_or(trimmed, |e| &trimmed[..trimmed.len() - e.len()]);
+        let name = toml_key(if base.is_empty() { "rows" } else { base });
+        if sheet.rows.len() < 2 {
+            let rows: Vec<String> = sheet.rows.iter().map(|r| format!("[{}]", r.iter().map(|c| toml_string(c)).collect::<Vec<_>>().join(", "))).collect();
+            out.push_str(&format!("{name} = [{}]\n\n", rows.join(", ")));
+            continue;
+        }
+        let headers: Vec<String> = sheet.rows[0]
+            .iter()
+            .enumerate()
+            .map(|(i, h)| if h.trim().is_empty() { format!("col_{}", i + 1) } else { toml_key(h.trim()) })
+            .collect();
+        for row in &sheet.rows[1..] {
+            if row.iter().all(|c| c.trim().is_empty()) {
+                continue;
+            }
+            out.push_str(&format!("[[{name}]]\n"));
+            for (i, key) in headers.iter().enumerate() {
+                if let Some(value) = row.get(i).and_then(|c| toml_value(c)) {
+                    out.push_str(&format!("{key} = {value}\n"));
+                }
+            }
+            out.push('\n');
+        }
+    }
+    out
 }
 
 fn write_yaml(sheets: &[TableSheet]) -> String {

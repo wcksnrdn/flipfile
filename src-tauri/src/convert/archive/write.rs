@@ -20,6 +20,8 @@ use super::staging::{is_junk, Counted, Meter};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Target {
     Zip,
+    /// A comic book: a ZIP of its pages under the name comic readers look for
+    Cbz,
     SevenZ,
     Tar,
     TarGz,
@@ -32,6 +34,7 @@ impl Target {
     pub(crate) fn from_format(format: &str) -> Option<Target> {
         Some(match format {
             "zip" | "zip-lock" => Target::Zip,
+            "cbz" => Target::Cbz,
             "7z" | "7z-lock" => Target::SevenZ,
             "tar" => Target::Tar,
             "tar-gz" => Target::TarGz,
@@ -45,6 +48,7 @@ impl Target {
     pub(crate) fn ext(self) -> &'static str {
         match self {
             Target::Zip => "zip",
+            Target::Cbz => "cbz",
             Target::SevenZ => "7z",
             Target::Tar => "tar",
             Target::TarGz => "tar.gz",
@@ -177,7 +181,7 @@ pub(crate) fn write(items: &[Item], target: Target, output: &Path, meter: &Meter
     let file = File::create(output).map_err(|e| format!("Could not save: {e}"))?;
     let out = BufWriter::with_capacity(1 << 20, file);
     let result = match target {
-        Target::Zip => write_zip(items, out, meter, password),
+        Target::Zip | Target::Cbz => write_zip(items, out, meter, password),
         Target::SevenZ => write_7z(items, out, meter, password),
         _ => write_tar(items, target, out, meter),
     };

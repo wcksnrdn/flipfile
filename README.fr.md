@@ -76,7 +76,7 @@ Pas d'envoi, pas de file d'attente, pas de « ton téléchargement commence dans
 <td width="33%" valign="top">
 
 ### 🧰 Il fait tout
-Plus de 100 formats et outils : HEIC d'iPhone, PDF ⇄ Word, Excel et PowerPoint → PDF, formats de données, vidéo, audio, OCR, compression, agrandissement, suppression d'arrière-plan, sous-titres et transcriptions.
+Plus de 150 formats et outils : HEIC d'iPhone, PDF ⇄ Word, Excel et PowerPoint → PDF, formats de données, vidéo, audio, OCR, compression, agrandissement, suppression d'arrière-plan, sous-titres et transcriptions.
 
 </td>
 </tr>
@@ -511,7 +511,7 @@ Quand tu les changes, le cercle affiche un petit badge comme `1080p · 80%`. Les
 
 ## Formats pris en charge
 
-Plus de **100 formats, outils et conversions**, tous sur ton ordinateur.
+Plus de **150 formats, outils et conversions**, tous sur ton ordinateur.
 
 <details open>
 <summary><b>📸 Photos et images</b></summary>

@@ -23,6 +23,15 @@ pub(super) fn open_oriented(path: &Path) -> Result<(DynamicImage, Orientation), 
         let img = system_codec::decode(path).map_err(|e| format!("\"{}\": {e}", file_name(path)))?;
         return Ok((img, Orientation::NoTransforms));
     }
+    if is_svg(path) {
+        let img = decode_svg(path).map_err(|e| format!("\"{}\": {e}", file_name(path)))?;
+        return Ok((img, Orientation::NoTransforms));
+    }
+    if header(path).starts_with(b"icns")
+        && let Some(img) = decode_icns(path)
+    {
+        return Ok((img, Orientation::NoTransforms));
+    }
 
     let decoded = ImageReader::open(path)
         .and_then(|r| r.with_guessed_format())
@@ -129,6 +138,90 @@ pub(super) fn register_codecs() {
     });
 }
 
+/// An SVG drawing (or a gzipped .svgz), by its name or its first bytes
+pub(super) fn is_svg(path: &Path) -> bool {
+    let ext = path.extension().and_then(|e| e.to_str()).map(str::to_lowercase).unwrap_or_default();
+    if matches!(ext.as_str(), "svg" | "svgz") {
+        return true;
+    }
+    let mut head = [0u8; 512];
+    let n = File::open(path).and_then(|mut f| std::io::Read::read(&mut f, &mut head)).unwrap_or(0);
+    let text = String::from_utf8_lossy(&head[..n]);
+    let text = text.trim_start_matches('\u{feff}').trim_start();
+    text.starts_with("<svg") || (text.starts_with("<?xml") && text.contains("<svg"))
+}
+
+/// The longest side a small SVG (an icon drawn at 24 or 48 px) is drawn at: it is a
+/// drawing, so it can be as large as is useful without getting blurry
+const SVG_MIN_SIDE: f32 = 1024.0;
+/// Largest picture an SVG becomes (some declare absurd sizes)
+const SVG_MAX_PIXELS: f32 = 40e6;
+const SVG_MAX_SIDE: f32 = 16384.0;
+
+/// Draws an SVG at its own size (small ones larger, up to `SVG_MIN_SIDE`), text in the
+/// computer's fonts. Pictures it links to on disk are left out: only files the user
+/// dropped are read, and pictures embedded in the SVG itself are drawn.
+fn decode_svg(path: &Path) -> Result<DynamicImage, String> {
+    use resvg::{tiny_skia, usvg};
+    static FONTS: std::sync::OnceLock<std::sync::Arc<usvg::fontdb::Database>> = std::sync::OnceLock::new();
+    let data = std::fs::read(path).map_err(|e| format!("could not be read: {e}"))?;
+    let options = usvg::Options {
+        image_href_resolver: usvg::ImageHrefResolver {
+            resolve_data: usvg::ImageHrefResolver::default_data_resolver(),
+            resolve_string: Box::new(|_, _| None),
+        },
+        fontdb: FONTS
+            .get_or_init(|| {
+                let mut db = usvg::fontdb::Database::new();
+                db.load_system_fonts();
+                std::sync::Arc::new(db)
+            })
+            .clone(),
+        ..Default::default()
+    };
+    let tree = usvg::Tree::from_data(&data, &options).map_err(|e| format!("is not a drawing flipfile can read ({e})"))?;
+    let size = tree.size();
+    let (w, h) = (size.width(), size.height());
+    let longest = w.max(h);
+    let mut scale = (SVG_MIN_SIDE / longest).max(1.0);
+    scale = scale.min(SVG_MAX_SIDE / longest).min((SVG_MAX_PIXELS / (w * h)).sqrt());
+    let (pw, ph) = ((w * scale).round().max(1.0) as u32, (h * scale).round().max(1.0) as u32);
+    let mut pixmap = tiny_skia::Pixmap::new(pw, ph).ok_or("is too large to draw")?;
+    let transform = tiny_skia::Transform::from_scale(pw as f32 / w, ph as f32 / h);
+    resvg::render(&tree, transform, &mut pixmap.as_mut());
+    // tiny-skia keeps colours premultiplied by their opacity
+    let rgba: Vec<u8> = pixmap
+        .pixels()
+        .iter()
+        .flat_map(|p| {
+            let c = p.demultiply();
+            [c.red(), c.green(), c.blue(), c.alpha()]
+        })
+        .collect();
+    image::RgbaImage::from_raw(pw, ph, rgba).map(DynamicImage::ImageRgba8).ok_or_else(|| "could not be drawn".into())
+}
+
+/// The largest picture in a macOS icon (.icns). Icons since macOS 10.7 keep their sizes
+/// as PNG; older ones (and JPEG 2000 sizes) are left to the system's codec.
+fn decode_icns(path: &Path) -> Option<DynamicImage> {
+    let bytes = std::fs::read(path).ok()?;
+    let be32 = |at: usize| bytes.get(at..at + 4).map(|b| u32::from_be_bytes(b.try_into().unwrap()));
+    let mut best: Option<(u64, &[u8])> = None;
+    let mut at = 8;
+    while let Some(len) = be32(at + 4) {
+        let len = len as usize;
+        let Some(data) = bytes.get(at + 8..at + len).filter(|_| len >= 8) else { break };
+        if data.starts_with(b"\x89PNG\r\n\x1a\n") && data.len() >= 24 {
+            let pixels = u64::from(u32::from_be_bytes(data[16..20].try_into().unwrap())) * u64::from(u32::from_be_bytes(data[20..24].try_into().unwrap()));
+            if best.is_none_or(|(p, _)| pixels > p) {
+                best = Some((pixels, data));
+            }
+        }
+        at += len;
+    }
+    image::load_from_memory_with_format(best?.1, ImageFormat::Png).ok()
+}
+
 /// JPEG XL: a bare codestream or the ISO BMFF container
 pub(super) fn is_jxl(head: &[u8]) -> bool {
     head.starts_with(&[0xFF, 0x0A]) || head.starts_with(b"\0\0\0\x0CJXL \r\n\x87\n")
@@ -183,6 +276,10 @@ pub(super) fn same_format_ext(input: &Path) -> Result<String, String> {
     }
     if is_jxl(&head) {
         return Ok("jxl".into());
+    }
+    // A drawing or an icon made smaller keeps its transparency
+    if is_svg(input) || head.starts_with(b"icns") {
+        return Ok("png".into());
     }
     let own = input.extension().and_then(|e| e.to_str()).map(str::to_lowercase);
     let format = ImageReader::open(input)

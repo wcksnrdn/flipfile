@@ -18,7 +18,7 @@ use crate::platform::whisper::{self, Segment};
 
 /// True for the Transcribe targets, which report their progress in steps (percent)
 pub(super) fn is_transcribe_target(format: &str) -> bool {
-    matches!(format, "tr-srt" | "tr-vtt" | "tr-ass" | "tr-lrc" | "tr-sbv" | "tr-txt" | "tr-docx" | "tr-md")
+    matches!(format, "tr-srt" | "tr-vtt" | "tr-ass" | "tr-lrc" | "tr-sbv" | "tr-ttml" | "tr-txt" | "tr-docx" | "tr-md")
 }
 
 /// A recording or a video, by its name: what an AI summary transcribes before reading
@@ -51,6 +51,7 @@ pub(super) fn transcribe_file(input: &Path, format: &str, out_dir: Option<&Path>
         "tr-vtt" => ("vtt", vtt(&cues(&words)).into_bytes()),
         "tr-ass" => ("ass", subtitles::write_ass(&as_cues(&cues(&words)), title).into_bytes()),
         "tr-sbv" => ("sbv", subtitles::write_sbv(&as_cues(&cues(&words))).into_bytes()),
+        "tr-ttml" => ("ttml", subtitles::write_ttml(&as_cues(&cues(&words))).into_bytes()),
         // Synced lyrics: a line per sentence (cut where it runs long), as music players show them
         "tr-lrc" => ("lrc", subtitles::write_lrc(&as_cues(&cues(&words))).into_bytes()),
         "tr-txt" => ("txt", plain(&sentences).into_bytes()),
@@ -64,7 +65,7 @@ pub(super) fn transcribe_file(input: &Path, format: &str, out_dir: Option<&Path>
     // Subtitles take the recording's own name, which is how players find them next to a
     // video (`lecture.mp4` + `lecture.srt`); transcripts say what they are
     let output = match format {
-        "tr-srt" | "tr-vtt" | "tr-ass" | "tr-lrc" | "tr-sbv" => sibling_output_path(input, out_dir, ext),
+        "tr-srt" | "tr-vtt" | "tr-ass" | "tr-lrc" | "tr-sbv" | "tr-ttml" => sibling_output_path(input, out_dir, ext),
         _ => unique_output_path(input, out_dir, "transcript", ext),
     };
     fs::write(&output, bytes).map_err(save_err)?;

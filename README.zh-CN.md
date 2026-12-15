@@ -76,7 +76,7 @@
 <td width="33%" valign="top">
 
 ### 🧰 无所不能
-100 多种格式和工具：iPhone 的 HEIC、PDF ⇄ Word、Excel 和 PowerPoint → PDF、数据格式、视频、音频、OCR、压缩、放大、去背景、字幕和转写稿。
+150 多种格式和工具：iPhone 的 HEIC、PDF ⇄ Word、Excel 和 PowerPoint → PDF、数据格式、视频、音频、OCR、压缩、放大、去背景、字幕和转写稿。
 
 </td>
 </tr>
@@ -511,7 +511,7 @@ flipfile 还没有经过 Apple 公证，也没有 Windows 代码签名（这需�
 
 ## 支持的格式
 
-超过 **100 种格式、工具和转换**，全部在你的电脑上处理。
+超过 **150 种格式、工具和转换**，全部在你的电脑上处理。
 
 <details open>
 <summary><b>📸 照片和图片</b></summary>

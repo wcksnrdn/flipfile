@@ -264,3 +264,83 @@ fn summaries_read_scanned_pdfs() {
     assert!(read.ocr, "a page without a text layer is recognised");
     assert!(read.text.contains("Revenue grew"), "{}", read.text);
 }
+
+#[test]
+fn reads_and_writes_toml_jsonl_ini_and_fb2() {
+    let dir = temp_dir("more-data");
+    let o = Options::default();
+    let csv_of = |path: &str| fs::read_to_string(run(path, "csv", None, &o).unwrap()).unwrap();
+
+    // TOML: arrays of tables are rows, settings are dotted keys
+    let products = dir.join("products.toml");
+    fs::write(&products, "[[product]]\nname = \"Widget\"\nprice = 9.5\n\n[[product]]\nname = \"Gadget\"\nprice = 19\nreleased = 2026-01-02\n").unwrap();
+    assert_eq!(csv_of(products.to_str().unwrap()), "name,price,released\nWidget,9.5,\nGadget,19,2026-01-02\n");
+    let config = dir.join("config.toml");
+    fs::write(&config, "title = \"App\"\n[server]\nhost = \"localhost\"\nport = 8080\n").unwrap();
+    assert_eq!(csv_of(config.to_str().unwrap()), "Key,Value\ntitle,App\nserver.host,localhost\nserver.port,8080\n");
+    assert!(run(products.to_str().unwrap(), "toml", None, &o).unwrap_err().contains("already"));
+
+    // A table written as TOML and JSON Lines, and read back (numbers typed, codes with
+    // leading zeros kept as text, empty cells left out of TOML, which has no null)
+    let csv = dir.join("sales.csv");
+    fs::write(&csv, "item,qty,code\nWidget,12,0012\n\"Quoted \"\"name\"\"\",5,\n").unwrap();
+    let toml_out = run(csv.to_str().unwrap(), "toml", None, &o).unwrap();
+    let parsed: toml::Table = toml::from_str(&fs::read_to_string(&toml_out).unwrap()).unwrap();
+    let rows = parsed["sales"].as_array().unwrap();
+    assert_eq!(rows[0]["qty"].as_integer(), Some(12));
+    assert_eq!(rows[0]["code"].as_str(), Some("0012"));
+    assert_eq!(rows[1]["item"].as_str(), Some("Quoted \"name\""));
+    assert!(rows[1].get("code").is_none());
+    let json = dir.join("prices.json");
+    fs::write(&json, r#"[{"item":"Widget","price":9.5,"stock":true},{"item":"Gadget","price":20.0,"stock":false}]"#).unwrap();
+    let parsed: toml::Table = toml::from_str(&fs::read_to_string(run(json.to_str().unwrap(), "toml", None, &o).unwrap()).unwrap()).unwrap();
+    let rows = parsed["prices"].as_array().unwrap();
+    assert_eq!((rows[0]["price"].as_float(), rows[1]["price"].as_float(), rows[1]["stock"].as_bool()), (Some(9.5), Some(20.0), Some(false)));
+    let jsonl = run(csv.to_str().unwrap(), "jsonl", None, &o).unwrap();
+    let text = fs::read_to_string(&jsonl).unwrap();
+    assert_eq!(text.lines().count(), 2);
+    assert_eq!(serde_json::from_str::<serde_json::Value>(text.lines().next().unwrap()).unwrap()["qty"], 12);
+    assert_eq!(csv_of(&jsonl), "item,qty,code\nWidget,12,0012\n\"Quoted \"\"name\"\"\",5,\n");
+    let ndjson = dir.join("events.ndjson");
+    fs::write(&ndjson, "{\"event\":\"open\",\"ms\":3}\n\n{\"event\":\"close\",\"ms\":9}\n").unwrap();
+    assert_eq!(csv_of(ndjson.to_str().unwrap()), "event,ms\nopen,3\nclose,9\n");
+    assert!(run(ndjson.to_str().unwrap(), "jsonl", None, &o).unwrap_err().contains("already"));
+
+    // INI with sections, .properties with a continued line
+    let ini = dir.join("settings.ini");
+    fs::write(&ini, "; app settings\n[window]\nwidth = 800\ntitle = \"My App\"\n\n[sound]\nvolume: 7\n").unwrap();
+    assert_eq!(csv_of(ini.to_str().unwrap()), "Section,Key,Value\nwindow,width,800\nwindow,title,My App\nsound,volume,7\n");
+    let props = dir.join("app.properties");
+    fs::write(&props, "# comment\ngreeting=Hello \\\n  world\n! another\nlimit 10\n").unwrap();
+    assert_eq!(csv_of(props.to_str().unwrap()), "Key,Value\ngreeting,Hello world\nlimit,10\n");
+    assert!(run(ini.to_str().unwrap(), "pdf", None, &o).unwrap().ends_with(".pdf"));
+
+    // FictionBook: the title, chapters as headings, paragraphs and verses
+    let fb2 = dir.join("story.fb2");
+    fs::write(
+        &fb2,
+        r#"<?xml version="1.0" encoding="utf-8"?>
+<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0" xmlns:l="http://www.w3.org/1999/xlink">
+  <description><title-info><book-title>Kisah Kecil</book-title><author><first-name>Ana</first-name></author></title-info></description>
+  <body>
+    <section><title><p>Bab 1</p></title>
+      <p>Pagi itu <emphasis>cerah</emphasis>.</p>
+      <poem><stanza><v>Baris puisi</v></stanza></poem>
+      <section><title><p>Bagian A</p></title><p>Lebih dalam.</p></section>
+    </section>
+  </body>
+  <binary id="cover.jpg" content-type="image/jpeg">AAAA</binary>
+</FictionBook>"#,
+    )
+    .unwrap();
+    let md = fs::read_to_string(run(fb2.to_str().unwrap(), "md", None, &o).unwrap()).unwrap();
+    for expected in ["# Kisah Kecil", "## Bab 1", "Pagi itu cerah.", "Baris puisi", "### Bagian A", "Lebih dalam."] {
+        assert!(md.contains(expected), "{expected} in {md}");
+    }
+    assert!(!md.contains("AAAA") && !md.contains("Ana"));
+    assert!(run(fb2.to_str().unwrap(), "epub", None, &o).unwrap().ends_with(".epub"));
+
+    let xhtml = dir.join("page.xhtml");
+    fs::write(&xhtml, "<?xml version=\"1.0\"?><html xmlns=\"http://www.w3.org/1999/xhtml\"><body><h1>Judul</h1><p>Isi halaman.</p></body></html>").unwrap();
+    assert!(fs::read_to_string(run(xhtml.to_str().unwrap(), "txt", None, &o).unwrap()).unwrap().contains("Isi halaman."));
+}

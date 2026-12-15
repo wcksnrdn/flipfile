@@ -25,7 +25,8 @@ tauri-plugin-opener = "2"
 tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+# Keys keep the order a file gives them (JSON or TOML -> CSV columns)
+serde_json = { version = "1", features = ["preserve_order"] }
 image = "0.25.10"
 tauri-plugin-global-shortcut = "2"
 trash = "5.2.9"
@@ -68,6 +69,12 @@ ttf-parser = "0.25"
 # Drawing glyph outlines with anti-aliasing (Upscale Text types words again,
 # src/convert/retype); already part of the build through Typst
 tiny-skia = "0.12"
+# SVG drawings as input (src/convert/input.rs), text included; already part of the build
+# through Typst's PDF export
+resvg = "0.47"
+# TOML files as data (src/convert/office_extra), keys in the file's order; already part
+# of the build through Tauri
+toml = { version = "1", features = ["preserve_order"] }
 # Fonts are memory-mapped, not read whole (src/office/typeset.rs); already part of the
 # build through Typst's font scanning
 memmap2 = "0.9"

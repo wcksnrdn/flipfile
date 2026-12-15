@@ -421,6 +421,9 @@ fn convert(
         _ => return Err("This format is not supported yet".into()),
     };
     let ext = ext.as_str();
+    if ext == "svg" && input::is_svg(input) {
+        return Err(format!("\"{name}\" is already an SVG"));
+    }
 
     if is_pdf {
         return pdf_to_images(input, input, ext, out_dir, options, on_page);

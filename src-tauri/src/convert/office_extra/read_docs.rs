@@ -1,4 +1,4 @@
-//! Reading Documents (PDF, DOCX, MD, TXT, HTML, RTF, ODT, EPUB, PPTX/ODP, Tables)
+//! Reading Documents (PDF, DOCX, MD, TXT, HTML, RTF, ODT, EPUB, FB2, PPTX/ODP, Tables)
 
 use super::*;
 
@@ -15,12 +15,14 @@ pub(in crate::convert) fn read_any_blocks(input: &Path) -> Result<Vec<DocBlock>,
         "docx" | "docm" | "dotx" | "dotm" => read_docx_blocks(&bytes),
         "md" | "markdown" => Ok(parse_markdown_blocks(&String::from_utf8_lossy(&bytes))),
         "txt" | "typ" | "tex" => Ok(parse_text_blocks(&String::from_utf8_lossy(&bytes))),
-        "html" | "htm" => Ok(parse_html_blocks(&String::from_utf8_lossy(&bytes))),
+        "html" | "htm" | "xhtml" | "xht" => Ok(parse_html_blocks(&String::from_utf8_lossy(&bytes))),
+        "fb2" => parse_fb2_blocks(&bytes, name),
         "rtf" => Ok(parse_rtf_blocks(&bytes)),
         "odt" => read_odt_blocks(&bytes),
         "epub" => read_epub_blocks(&bytes),
         "pptx" | "odp" => read_presentation_blocks(&bytes, &ext),
-        "xlsx" | "xlsm" | "xltx" | "xltm" | "csv" | "tsv" | "tab" | "json" | "yaml" | "yml" | "xml" => {
+        "xlsx" | "xlsm" | "xltx" | "xltm" | "csv" | "tsv" | "tab" | "json" | "yaml" | "yml" | "xml" | "toml" | "jsonl" | "ndjson" | "ini"
+        | "properties" => {
             let sheets = read_any_tables(input)?;
             let mut blocks = Vec::new();
             for s in sheets {
@@ -269,6 +271,79 @@ fn parse_text_blocks(txt: &str) -> Vec<DocBlock> {
         blocks.push(DocBlock::Paragraph(buf));
     }
     blocks
+}
+
+/// FictionBook (.fb2), the e-book format of Russian-speaking libraries: XML with the
+/// book's title, sections (nested, each with its title), paragraphs, poems and tables
+fn parse_fb2_blocks(bytes: &[u8], name: &str) -> Result<Vec<DocBlock>, String> {
+    let text = super::super::subtitles::decode(bytes);
+    // An encoding other than UTF-8 is named in the declaration (windows-1251 is common)
+    let text = match text.split_once("encoding=").map(|(_, rest)| rest.trim_start_matches(['"', '\'']).split(['"', '\'']).next().unwrap_or("")) {
+        Some(label) if !label.eq_ignore_ascii_case("utf-8") && std::str::from_utf8(bytes).is_err() => encoding_rs::Encoding::for_label(label.as_bytes())
+            .map(|e| e.decode_without_bom_handling(bytes).0.into_owned())
+            .unwrap_or(text),
+        _ => text,
+    };
+    if crate::office::xml_too_deep(&text) {
+        return Err(format!("\"{name}\" is nested too deeply to read"));
+    }
+    let doc = roxmltree::Document::parse_with_options(&text, roxmltree::ParsingOptions { allow_dtd: true, ..Default::default() })
+        .map_err(|e| format!("\"{name}\" is not a FictionBook e-book ({e})"))?;
+    let mut blocks = Vec::new();
+    let title = doc.descendants().find(|n| n.has_tag_name("book-title")).map(collect_node_text).filter(|t| !t.is_empty());
+    let has_title = title.is_some();
+    if let Some(title) = title {
+        blocks.push(DocBlock::Heading(1, title));
+    }
+
+    fn walk(node: roxmltree::Node, depth: u8, out: &mut Vec<DocBlock>) {
+        for child in node.children().filter(|n| n.is_element()) {
+            match child.tag_name().name() {
+                "section" => walk(child, depth + 1, out),
+                "title" => {
+                    let lines: Vec<String> = child.children().filter(|n| n.has_tag_name("p")).map(collect_node_text).filter(|t| !t.is_empty()).collect();
+                    let text = if lines.is_empty() { collect_node_text(child) } else { lines.join(" ") };
+                    if !text.is_empty() {
+                        out.push(DocBlock::Heading((depth + 1).min(6), text));
+                    }
+                }
+                "subtitle" | "text-author" => {
+                    let text = collect_node_text(child);
+                    if !text.is_empty() {
+                        out.push(DocBlock::Heading((depth + 2).min(6), text));
+                    }
+                }
+                "p" | "v" => {
+                    let text = collect_node_text(child);
+                    if !text.is_empty() {
+                        out.push(DocBlock::Paragraph(text));
+                    }
+                }
+                "table" => {
+                    let rows: Vec<Vec<String>> = child
+                        .children()
+                        .filter(|n| n.has_tag_name("tr"))
+                        .map(|tr| tr.children().filter(|c| c.has_tag_name("td") || c.has_tag_name("th")).map(collect_node_text).collect())
+                        .filter(|r: &Vec<String>| !r.is_empty())
+                        .collect();
+                    if !rows.is_empty() {
+                        out.push(DocBlock::Table(rows));
+                    }
+                }
+                // Pictures are binary attachments; the description holds the catalogue data
+                "binary" | "description" | "image" | "empty-line" => {}
+                // poem, stanza, epigraph, cite, annotation, body: what they hold
+                _ => walk(child, depth, out),
+            }
+        }
+    }
+    for body in doc.root_element().children().filter(|n| n.has_tag_name("body")) {
+        walk(body, 0, &mut blocks);
+    }
+    if blocks.len() <= usize::from(has_title) {
+        return Err(format!("\"{name}\" has no text"));
+    }
+    Ok(blocks)
 }
 
 fn parse_html_blocks(html: &str) -> Vec<DocBlock> {
