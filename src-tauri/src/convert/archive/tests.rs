@@ -461,3 +461,30 @@ fn locked_archives_need_their_password() {
     assert_eq!(file_name(Path::new(&locked.outputs[0])), "Project Files_locked.zip");
     assert!(with_password(&[Path::new(&locked.outputs[0])], EXTRACT, None).unwrap().errors[0].contains(LOCKED));
 }
+
+#[test]
+fn comic_books_pack_and_convert() {
+    let dir = temp_dir("comics");
+    let pages = dir.join("Chapter 1");
+    fs::create_dir_all(&pages).unwrap();
+    for i in 1..=3 {
+        fs::write(pages.join(format!("page-{i:02}.jpg")), vec![i as u8; 1000]).unwrap();
+    }
+    // A folder of pages becomes a comic book
+    let made = drop_on(&[&pages], "cbz");
+    assert_eq!(made.errors, Vec::<String>::new());
+    let cbz = PathBuf::from(&made.outputs[0]);
+    assert_eq!(cbz, dir.join("Chapter 1.cbz"));
+    assert_eq!(sniff(&cbz), Some(Kind::Zip));
+    // A comic book is an archive: on ZIP it converts instead of going inside a ZIP, and
+    // a .cbz on CBZ is already one
+    let zipped = drop_on(&[&cbz], "zip");
+    let zip = PathBuf::from(&zipped.outputs[0]);
+    assert_eq!(zip, dir.join("Chapter 1.zip"));
+    let back = drop_on(&[&zip], "cbz");
+    assert!(back.outputs[0].ends_with("Chapter 1_2.cbz"), "{:?}", back.outputs);
+    let again = run(&[cbz.to_string_lossy().into_owned()], "cbz", None, &quiet(), None);
+    assert!(again.err().unwrap().contains("already a CBZ"));
+    let out = drop_on(&[&cbz], EXTRACT);
+    assert_eq!(fs::read(PathBuf::from(&out.outputs[0]).join("page-02.jpg")).unwrap(), vec![2u8; 1000]);
+}

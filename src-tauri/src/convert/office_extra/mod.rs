@@ -1,6 +1,7 @@
 // Extended Office, Document, E-book, Presentation & Developer Data conversions:
-// - Document formats: PDF, DOCX, ODT, RTF, MD, TXT, HTML, EPUB, PPTX/ODP
-// - Spreadsheet & Data formats: XLSX, CSV, TSV, JSON, YAML, XML, SQL, MD-Table
+// - Document formats: PDF, DOCX, ODT, RTF, MD, TXT, HTML, EPUB, FB2, PPTX/ODP
+// - Spreadsheet & Data formats: XLSX, CSV, TSV, JSON, JSON Lines, YAML, TOML, XML, SQL,
+//   MD-Table, and INI / .properties settings as input
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -57,7 +58,8 @@ pub struct TableSheet {
 pub(super) fn is_office_target(format: &str) -> bool {
     matches!(
         format,
-        "xlsx" | "csv" | "tsv" | "json" | "yaml" | "xml" | "sql" | "md-table" | "md" | "txt" | "html" | "rtf" | "epub" | "odt"
+        "xlsx" | "csv" | "tsv" | "json" | "jsonl" | "yaml" | "toml" | "xml" | "sql" | "md-table" | "md" | "txt" | "html" | "rtf" | "epub"
+            | "odt"
     )
 }
 
@@ -84,6 +86,14 @@ pub(super) fn is_extra_office_input(path: &Path) -> bool {
             | "xml"
             | "typ"
             | "tex"
+            | "toml"
+            | "jsonl"
+            | "ndjson"
+            | "ini"
+            | "properties"
+            | "fb2"
+            | "xhtml"
+            | "xht"
     )
 }
 
@@ -94,12 +104,13 @@ pub(super) fn ext_lower(path: &Path) -> String {
 pub(super) fn is_tabular_ext(ext: &str) -> bool {
     matches!(
         ext,
-        "xlsx" | "xlsm" | "xltx" | "xltm" | "xls" | "ods" | "csv" | "tsv" | "tab" | "json" | "yaml" | "yml" | "xml"
+        "xlsx" | "xlsm" | "xltx" | "xltm" | "xls" | "ods" | "csv" | "tsv" | "tab" | "json" | "yaml" | "yml" | "xml" | "toml" | "jsonl"
+            | "ndjson" | "ini" | "properties"
     )
 }
 
 fn is_tabular_target(format: &str) -> bool {
-    matches!(format, "xlsx" | "csv" | "tsv" | "json" | "yaml" | "xml" | "sql" | "md-table")
+    matches!(format, "xlsx" | "csv" | "tsv" | "json" | "jsonl" | "yaml" | "toml" | "xml" | "sql" | "md-table")
 }
 
 /// Main entry point for converting any Office/Document/Data input or target.
@@ -113,7 +124,12 @@ pub(super) fn convert_office(
     let in_ext = ext_lower(input);
     let name = file_name(input);
 
-    if in_ext == format || (in_ext == "markdown" && format == "md") || (in_ext == "htm" && format == "html") || (in_ext == "yml" && format == "yaml") {
+    if in_ext == format
+        || (in_ext == "markdown" && format == "md")
+        || (in_ext == "htm" && format == "html")
+        || (in_ext == "yml" && format == "yaml")
+        || (in_ext == "ndjson" && format == "jsonl")
+    {
         return Err(format!("\"{name}\" is already in {} format", format.to_uppercase()));
     }
 

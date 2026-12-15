@@ -64,9 +64,10 @@ pub fn extract(path: &Path, on_page: OnPage) -> Result<Text, String> {
     } else if is_extra_office_input(path) {
         let kind = match ext_lower(path).as_str() {
             "md" | "markdown" => "Markdown document",
-            "html" | "htm" => "Web page",
-            "epub" => "E-book",
-            "json" | "yaml" | "yml" | "xml" | "tsv" | "tab" => "Data file",
+            "html" | "htm" | "xhtml" | "xht" => "Web page",
+            "epub" | "fb2" => "E-book",
+            "json" | "yaml" | "yml" | "xml" | "tsv" | "tab" | "toml" | "jsonl" | "ndjson" => "Data file",
+            "ini" | "properties" => "Settings file",
             "txt" | "typ" | "tex" => "Text document",
             _ => "Document",
         };

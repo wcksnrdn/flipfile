@@ -237,7 +237,7 @@ const OFFICE_DOCS = alignedSubRing(
   "office"
 );
 
-// ─── Office > Data (JSON, TSV, YAML, XML, SQL, Markdown Table) ──────────
+// ─── Office > Data (JSON, TSV, YAML, XML, SQL, Markdown Table, TOML, JSON Lines) ──
 const OFFICE_DATA = alignedSubRing(
   "office-data",
   [
@@ -247,6 +247,8 @@ const OFFICE_DATA = alignedSubRing(
     { id: "xml", label: "XML" },
     { id: "sql", label: "SQL", sub: "insert" },
     { id: "md-table", label: "MD", sub: "table" },
+    { id: "toml", label: "TOML", sub: "config" },
+    { id: "jsonl", label: "JSONL", sub: "lines" },
     { id: "back", label: "Back", sub: "‹", nav: "office" },
   ],
   OFFICE,
@@ -394,6 +396,7 @@ const FILES_MORE = alignedSubRing(
     { id: "tar-zst", label: "TAR.ZST", sub: "fast" },
     { id: "tar-bz2", label: "TAR.BZ2" },
     { id: "7z-lock", label: "7Z", sub: "password" },
+    { id: "cbz", label: "CBZ", sub: "comics" },
     { id: "back", label: "Back", sub: "‹", nav: "files" },
   ],
   FILES,
@@ -401,14 +404,15 @@ const FILES_MORE = alignedSubRing(
   "files"
 );
 
-// TTF/OTF <-> WOFF <-> WOFF2 (src-tauri/src/convert/fonts.rs); the desktop format
-// follows the font's outlines (TrueType .ttf, PostScript .otf)
+// TTF/OTF <-> WOFF <-> WOFF2 <-> EOT (src-tauri/src/convert/fonts.rs); the desktop format
+// follows the font's outlines (TrueType .ttf, PostScript .otf); a .ttc gives each font
 const FILES_FONTS = alignedSubRing(
   "files-fonts",
   [
     { id: "font-desktop", label: "TTF/OTF", sub: "desktop" },
     { id: "woff", label: "WOFF", sub: "web" },
     { id: "woff2", label: "WOFF2", sub: "web, small" },
+    { id: "eot", label: "EOT", sub: "old IE" },
     { id: "back", label: "Back", sub: "‹", nav: "files" },
   ],
   FILES,
@@ -511,10 +515,13 @@ const CUSTOM_LABELS: Record<string, string> = {
   "tr-lrc": "Lyrics (LRC)",
   "tr-ass": "Subtitles (ASS)",
   "tr-sbv": "Subtitles (SBV)",
+  "tr-ttml": "Subtitles (TTML)",
   "tar-gz": "TAR.GZ",
   "tar-xz": "TAR.XZ",
   "tar-zst": "TAR.ZST",
   "tar-bz2": "TAR.BZ2",
+  cbz: "Comic Book (CBZ)",
+  jsonl: "JSON Lines",
   extract: "Extract",
   "zip-lock": "Locked ZIP",
   "7z-lock": "Locked 7Z",

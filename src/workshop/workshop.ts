@@ -164,6 +164,8 @@ export const CATALOG: CatalogEntry[] = [
   { id: "xml", label: "XML", title: "XML Workbook (.xml)", category: "data" },
   { id: "sql", label: "SQL", sub: "insert", title: "SQL CREATE + INSERT (.sql)", category: "data" },
   { id: "md-table", label: "MD", sub: "table", title: "Markdown Table (.md)", category: "data" },
+  { id: "toml", label: "TOML", sub: "config", title: "TOML (.toml)", category: "data" },
+  { id: "jsonl", label: "JSONL", sub: "lines", title: "JSON Lines, a record per line (.jsonl)", category: "data" },
 
   // ─── Video Formats & Tools ────────────────────────────────────────────────
   { id: "mp4", label: "MP4", title: "MP4 Video (H.264)", category: "video" },
@@ -198,6 +200,7 @@ export const CATALOG: CatalogEntry[] = [
   { id: "tr-lrc", label: "LRC", sub: "lyrics", title: "Transcribe → Synced Lyrics (.lrc)", category: "speech" },
   { id: "tr-ass", label: "ASS", sub: "styled", title: "Transcribe → Styled Subtitles (.ass)", category: "speech" },
   { id: "tr-sbv", label: "SBV", sub: "YouTube", title: "Transcribe → YouTube Subtitles (.sbv)", category: "speech" },
+  { id: "tr-ttml", label: "TTML", sub: "broadcast", title: "Transcribe → TTML Subtitles (.ttml)", category: "speech" },
   { id: "tr-txt", label: "TXT", sub: "transcript", title: "Transcribe → Plain Text (.txt)", category: "speech" },
   { id: "tr-docx", label: "WORD", sub: "transcript", title: "Transcribe → Word Document (.docx)", category: "speech" },
   { id: "tr-md", label: "MD", sub: "notes", title: "Transcribe → Markdown Notes (.md)", category: "speech" },
@@ -213,9 +216,11 @@ export const CATALOG: CatalogEntry[] = [
   { id: "extract", label: "Extract", sub: "unzip", title: "Extract Any Archive (ZIP, 7Z, RAR, TAR, ISO…)", category: "files" },
   { id: "zip-lock", label: "ZIP", sub: "password", title: "ZIP with a Password (AES-256)", category: "files" },
   { id: "7z-lock", label: "7Z", sub: "password", title: "7Z with a Password (AES-256, names hidden)", category: "files" },
+  { id: "cbz", label: "CBZ", sub: "comics", title: "Comic Book (.cbz, from pages or a .cbr/.cb7)", category: "files" },
   { id: "font-desktop", label: "TTF/OTF", sub: "desktop", title: "Font → Desktop TTF/OTF (from WOFF/WOFF2)", category: "files" },
   { id: "woff", label: "WOFF", sub: "web", title: "Font → WOFF Web Font", category: "files" },
   { id: "woff2", label: "WOFF2", sub: "web, small", title: "Font → WOFF2 Web Font (smallest)", category: "files" },
+  { id: "eot", label: "EOT", sub: "old IE", title: "Font → EOT (Internet Explorer web font)", category: "files" },
 
   // ─── Room & Sub-Ring Navigation Shortcuts ─────────────────────────────────
   { id: "cat-photo", label: "Photo", nav: "photo", title: "Open Photo Room", category: "nav" },
@@ -262,7 +267,7 @@ export const DEFAULT_ROOM_SLOTS: Record<RingId, string[]> = {
   "photo-transform": ["rot-r", "rot-l", "rot-180", "flip-h", "flip-v", "grayscale"],
   office: ["pdf", "docx", "docx-ocr", "xlsx", "pptx", "csv", "office-docs-nav", "office-data-nav", "office-pdf-nav"],
   "office-docs": ["md", "txt", "html", "rtf", "epub", "odt"],
-  "office-data": ["json", "tsv", "yaml", "xml", "sql", "md-table"],
+  "office-data": ["json", "tsv", "yaml", "xml", "sql", "md-table", "toml", "jsonl"],
   "office-pdf": ["pdf-split", "pdf-rotate", "pdf-images", "pdf-unlock", "pdf-ocr", "pdf-numbers", "pdf-watermark", PDF_PAGES],
   video: ["mp4", "mov", "webm", "mkv", "avi", "vid-gif", "video-tools-nav"],
   "video-tools": ["vid-compress", "vid-mute", "vid-mp3", "vid-1080p", "vid-720p", "flv", "video-transcribe-nav"],
@@ -271,8 +276,8 @@ export const DEFAULT_ROOM_SLOTS: Record<RingId, string[]> = {
   "music-transcribe": ["tr-lrc", "tr-srt", "tr-vtt", "tr-ass", "tr-txt", "tr-docx", "tr-md"],
   "video-transcribe": ["tr-srt", "tr-vtt", "tr-ass", "tr-lrc", "tr-txt", "tr-docx", "tr-md"],
   files: ["zip", "7z", "tar-gz", "extract", "zip-lock", "files-more-nav", "files-fonts-nav"],
-  "files-more": ["tar", "tar-xz", "tar-zst", "tar-bz2", "7z-lock"],
-  "files-fonts": ["font-desktop", "woff", "woff2"],
+  "files-more": ["tar", "tar-xz", "tar-zst", "tar-bz2", "7z-lock", "cbz"],
+  "files-fonts": ["font-desktop", "woff", "woff2", "eot"],
   size: [],
 };
 
