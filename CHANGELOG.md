@@ -6,6 +6,39 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-16
+
+### Added
+
+- **SVG drawings** as input on every system: drawn sharp with their text, small icons
+  at 1024 px, on to PNG, JPG, PDF and every other format and photo tool. Pictures an
+  SVG links to on disk are left out; only files you drop are read.
+- **More image inputs**: macOS icons (.icns), Netpbm PBM, PGM, PNM and PAM, DDS game
+  textures (DXT1/3/5) and Farbfeld.
+- **Subtitle files**: TTML and DFXP, SAMI (.smi), MicroDVD and SubViewer (.sub) are
+  read; **TTML** is written, from subtitle files and from Transcribe (pick it in the
+  Ring Workshop).
+- **Fonts**: **EOT** (Files → Fonts) to and from TTF, WOFF and WOFF2; a font
+  collection (.ttc, .otc) gives each of its fonts in a folder, named after the font.
+- **TOML** and **JSON Lines** (Office → Data), read and written; INI and .properties
+  settings files are read as section, key and value rows.
+- **FictionBook** (.fb2) e-books and XHTML pages are read, on to EPUB, Word, PDF and
+  the other document formats.
+- **CBZ** (Files → More): a folder of pages becomes a comic book, and a .cbr, .cb7 or
+  .cbt becomes a .cbz.
+
+### Changed
+
+- JSON and TOML to CSV, Excel and the other tables keep the columns in the file's
+  order, instead of sorting them alphabetically.
+
+### Fixed
+
+- Data exports (CSV, JSON, YAML, TOML, SQL, XML, a new workbook) keep numbers as
+  numbers whatever the computer's region: 9.50 no longer becomes the text "9,5", and a
+  cell in a Rupiah or other accounting format gives its amount instead of only "Rp".
+  Tables that go into a PDF, Word or slides still show numbers as Excel does.
+
 ## [0.16.0] - 2026-12-14
 
 ### Added
@@ -655,7 +688,8 @@ First public release.
 - Clipboard paste, menu bar / tray with recent conversions and undo, global shortcut.
 - Native glass look on macOS.
 
-[Unreleased]: https://github.com/wcksnrdn/flipfile/compare/v0.16.0...HEAD
+[Unreleased]: https://github.com/wcksnrdn/flipfile/compare/v0.17.0...HEAD
+[0.17.0]: https://github.com/wcksnrdn/flipfile/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/wcksnrdn/flipfile/compare/v0.15.1...v0.16.0
 [0.15.1]: https://github.com/wcksnrdn/flipfile/compare/v0.15.0...v0.15.1
 [0.15.0]: https://github.com/wcksnrdn/flipfile/compare/v0.14.1...v0.15.0

@@ -32,21 +32,20 @@ No uploads. No accounts. No waiting.
 
 **English** · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md) · [Bahasa Melayu](README.ms.md)
 
-[**Download**](#download) &nbsp;·&nbsp; [What's new](#whats-new-in-016) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [How to use](#how-to-use) &nbsp;·&nbsp; [Formats](#supported-formats) &nbsp;·&nbsp; [Privacy](#privacy--security) &nbsp;·&nbsp; [FAQ](#faq) &nbsp;·&nbsp; [Website](https://flipfile.satria.cloud)
+[**Download**](#download) &nbsp;·&nbsp; [What's new](#whats-new-in-017) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [How to use](#how-to-use) &nbsp;·&nbsp; [Formats](#supported-formats) &nbsp;·&nbsp; [Privacy](#privacy--security) &nbsp;·&nbsp; [FAQ](#faq) &nbsp;·&nbsp; [Website](https://flipfile.satria.cloud)
 
 </div>
 
 <br>
 
-## What's new in 0.16
+## What's new in 0.17
 
 > [!TIP]
-> **PDFs you can search.** Drop a scanned PDF, or a photo of a document, on **Searchable** (Office → PDF Tools, macOS and Windows) and its text can be searched, selected and copied, with the page looking exactly as before.
+> **SVG in, anything out.** Drop an SVG logo or icon on any photo format and it comes out sharp, text included, small icons drawn at 1024 px.
 
-- **More PDF tools**: **Numbers** on every page, a **Watermark** with your own words, and **Pages** to reorder, turn or leave out pages in a card beside the circle. Merged PDFs keep their fillable forms and bookmarks. [More ↓](#office-word-excel-powerpoint)
-- **Liquid glass** *(macOS)*: the circle is clear glass now, and the Ring Workshop has real glass behind it.
-- **Ring Look** *(macOS)*: colour themes in the Ring Workshop (Midnight, Ocean, Violet, Rose, Sunset, Forest, or your own colours), plus how frosted the slices are and how dark the Workshop is.
-- **Show in Dock** *(macOS)*: untick it in the menu bar menu and flipfile stays in the menu bar only. Requested by [@beckermattan](https://github.com/beckermattan).
+- **More formats, all built in**: macOS icons, Netpbm, DDS and Farbfeld images; TTML, SAMI and MicroDVD subtitles; EOT fonts and font collections; TOML, JSON Lines, INI and .properties data; FictionBook e-books; CBZ comic books. [All formats ↓](#supported-formats)
+- **Numbers stay numbers**: CSV, JSON, SQL and the other data exports write 9.5, not "9,5", whatever your region, and Rupiah cells keep their amount.
+- **Columns in order**: JSON and TOML become tables with their columns in the file's order.
 
 Full details in the [CHANGELOG](CHANGELOG.md).
 
