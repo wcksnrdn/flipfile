@@ -2,7 +2,20 @@
 
 use super::*;
 
+/// The tables of any input, each cell as Excel shows it (in the region's separators):
+/// for tables that end up in a document, slides or a PDF
 pub(in crate::convert) fn read_any_tables(input: &Path) -> Result<Vec<TableSheet>, String> {
+    read_tables(input, false)
+}
+
+/// The tables of any input for a data file (CSV, JSON, TOML, SQL, a new workbook...):
+/// numbers as plain values (`9.5`, `1234567`, not `9,5` or `Rp 1.234.567`), whatever
+/// the computer's region, so other programs read them as numbers
+pub(in crate::convert) fn read_data_tables(input: &Path) -> Result<Vec<TableSheet>, String> {
+    read_tables(input, true)
+}
+
+fn read_tables(input: &Path, data: bool) -> Result<Vec<TableSheet>, String> {
     let name = file_name(input);
     let ext = ext_lower(input);
     let bytes = fs::read(input).map_err(|e| format!("\"{name}\" could not be read: {e}"))?;
@@ -11,11 +24,11 @@ pub(in crate::convert) fn read_any_tables(input: &Path) -> Result<Vec<TableSheet
     match ext.as_str() {
         "xlsx" | "xlsm" | "xltx" | "xltm" => {
             let wb = xlsx::read(&bytes)?;
-            Ok(workbook_to_sheets(&wb))
+            Ok(workbook_to_sheets(&wb, data))
         }
         "csv" | "tsv" | "tab" => {
             let wb = xlsx::read_csv(&bytes, name)?;
-            Ok(workbook_to_sheets(&wb))
+            Ok(workbook_to_sheets(&wb, data))
         }
         "json" => parse_json_tables(&bytes, &default_sheet),
         "jsonl" | "ndjson" => parse_json_lines(&bytes, &default_sheet),
@@ -56,8 +69,8 @@ pub(in crate::convert) fn read_any_tables(input: &Path) -> Result<Vec<TableSheet
     }
 }
 
-fn workbook_to_sheets(wb: &Workbook) -> Vec<TableSheet> {
-    let sep = Separators::system();
+fn workbook_to_sheets(wb: &Workbook, data: bool) -> Vec<TableSheet> {
+    let sep = if data { Separators::US } else { Separators::system() };
     let mut out = Vec::new();
     for sheet in &wb.sheets {
         let Some(&(max_r, _)) = sheet.cells.keys().next_back() else {
@@ -72,8 +85,12 @@ fn workbook_to_sheets(wb: &Workbook) -> Vec<TableSheet> {
                     Some(cell) => match &cell.value {
                         Some(val) => {
                             let code = wb.styles.get(cell.style).map(|s| s.num_fmt.as_str()).unwrap_or("General");
-                            let shown = numfmt::format(val, code, wb.date1904, sep);
-                            clean_shown(&shown.text)
+                            match val {
+                                // Dates stay dates; other numbers lose their currency,
+                                // percent and grouping and keep every digit
+                                Value::Number(n) if data && !numfmt::is_date_format(code) => plain_number(*n),
+                                _ => clean_shown(&numfmt::format(val, code, wb.date1904, sep).text),
+                            }
                         }
                         None => String::new(),
                     },
@@ -87,6 +104,15 @@ fn workbook_to_sheets(wb: &Workbook) -> Vec<TableSheet> {
         out.push(TableSheet { name: sheet.name.clone(), rows });
     }
     out
+}
+
+/// A number as data: `12`, `9.5`, `0.125` (the shortest text that reads back the same)
+fn plain_number(n: f64) -> String {
+    if n.fract() == 0.0 && n.abs() < 1e15 {
+        format!("{n:.0}")
+    } else {
+        n.to_string()
+    }
 }
 
 fn clean_shown(s: &str) -> String {

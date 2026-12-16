@@ -34,6 +34,7 @@ use write_tables::*;
 // documents written as Markdown, Word or PDF
 pub(super) use read_docs::read_any_blocks;
 pub(super) use read_tables::read_any_tables;
+use read_tables::read_data_tables;
 pub(super) use write_docs::{blocks_to_docx, blocks_to_markdown, blocks_to_pdf};
 
 /// Structured document block for cross-converting documents (MD, HTML, TXT, RTF, ODT, EPUB, DOCX, PDF, PPTX).
@@ -153,7 +154,7 @@ pub(super) fn convert_office(
 
     // 1b. Any tabular/data target (xlsx, csv, tsv, json, yaml, xml, sql, md-table)
     if is_tabular_target(format) {
-        let sheets = read_any_tables(input)?;
+        let sheets = read_data_tables(input)?;
         let out_ext = if format == "md-table" { "md" } else { format };
         let output = unique_output_path(input, out_dir, "converted", out_ext);
         let bytes = write_tabular(&sheets, format, input)?;

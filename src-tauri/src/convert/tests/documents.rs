@@ -344,3 +344,32 @@ fn reads_and_writes_toml_jsonl_ini_and_fb2() {
     fs::write(&xhtml, "<?xml version=\"1.0\"?><html xmlns=\"http://www.w3.org/1999/xhtml\"><body><h1>Judul</h1><p>Isi halaman.</p></body></html>").unwrap();
     assert!(fs::read_to_string(run(xhtml.to_str().unwrap(), "txt", None, &o).unwrap()).unwrap().contains("Isi halaman."));
 }
+
+#[test]
+fn data_exports_keep_numbers_as_numbers_in_any_region() {
+    let dir = temp_dir("data-numbers");
+    let o = Options::default();
+    // Rupiah and percent formats in Excel: the data gets the values behind them
+    let xlsx = sample_xlsx(&dir);
+    let json: serde_json::Value = serde_json::from_str(&fs::read_to_string(run(xlsx.to_str().unwrap(), "json", None, &o).unwrap()).unwrap()).unwrap();
+    let text = json.to_string();
+    assert!(text.contains("1500000") && text.contains("0.125"), "{text}");
+    assert!(!text.contains("Rp") && !text.contains("12,5") && !text.contains("1.500.000"), "{text}");
+    // CSV decimals stay decimals (a comma-decimal region used to make them "9,5")
+    let csv = dir.join("prices.csv");
+    fs::write(&csv, "item,price,when\nWidget,9.50,2026-01-02\nGadget,1234.5,\n").unwrap();
+    let json: serde_json::Value = serde_json::from_str(&fs::read_to_string(run(csv.to_str().unwrap(), "json", None, &o).unwrap()).unwrap()).unwrap();
+    assert_eq!((json[0]["price"].as_f64(), json[1]["price"].as_f64()), (Some(9.5), Some(1234.5)));
+    assert_eq!(json[0]["when"], "2026-01-02");
+    let sql = fs::read_to_string(run(csv.to_str().unwrap(), "sql", None, &o).unwrap()).unwrap();
+    assert!(sql.contains("9.5") && !sql.contains("9,5"), "{sql}");
+    // ...and a workbook made from the CSV holds numbers, not text
+    let book = run(csv.to_str().unwrap(), "xlsx", None, &o).unwrap();
+    let sheet = {
+        let mut zip = zip::ZipArchive::new(File::open(&book).unwrap()).unwrap();
+        let mut xml = String::new();
+        std::io::Read::read_to_string(&mut zip.by_name("xl/worksheets/sheet1.xml").unwrap(), &mut xml).unwrap();
+        xml
+    };
+    assert!(sheet.contains("<v>9.5</v>") && sheet.contains("<v>1234.5</v>"), "{sheet}");
+}
