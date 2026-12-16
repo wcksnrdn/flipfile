@@ -27,7 +27,7 @@
 
 <br>
 
-<img src="docs/media/hero.webp" width="100%" alt="flipfile 介绍：一张 HEIC 照片被拖到玻璃圆圈上，圆环展开，依次选择 Photo 和 JPG，Done；随后是 HEIC 转 JPG、PDF 转 Word、Excel 转 PDF、Compress、Upscale 4×、Transcribe、AI Summary 和 Scan to Word 的玻璃卡片；75 种以上格式，100% 离线，无需上传；flipfile 标志">
+<img src="docs/media/hero.webp" width="100%" alt="flipfile 介绍动画：一张 HEIC 照片卡片落到玻璃圆环上翻转成 JPG，随后越翻越快，每翻一次留下一张卡片，直到所有格式和工具的卡片组成一面墙，计数器超过 150；一道波浪翻转整面墙，卡片背面拼出 flipfile 的标志和名字，旁边是 No uploads、No account、Free & open source；最后卡片折回成第一张">
 
 <br>
 

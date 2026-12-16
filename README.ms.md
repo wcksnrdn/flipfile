@@ -27,7 +27,7 @@ Tiada muat naik. Tiada akaun. Tiada menunggu.
 
 <br>
 
-<img src="docs/media/hero.webp" width="100%" alt="Pengenalan flipfile: foto HEIC diseret ke bulatan kaca, cincin terbuka, Photo kemudian JPG dipilih, Done; kemudian kad kaca untuk HEIC ke JPG, PDF ke Word, Excel ke PDF, Compress, Upscale 4×, Transcribe, AI Summary dan Scan to Word; 75+ format, 100% luar talian, tiada muat naik; logo flipfile">
+<img src="docs/media/hero.webp" width="100%" alt="Pengenalan flipfile: kad foto HEIC dijatuhkan ke bulatan kaca dan terbalik menjadi JPG, kemudian terus terbalik semakin laju, setiap kali terbalik meninggalkan satu kad, sehingga kad setiap format dan alat membentuk dinding dan pembilangnya melepasi 150; satu gelombang membalikkan dinding itu dan bahagian belakang kad membentuk logo dan nama flipfile, dengan No uploads, No account, Free & open source; kemudian kad-kad dilipat kembali menjadi kad pertama">
 
 <br>
 

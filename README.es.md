@@ -27,7 +27,7 @@ Sin subidas. Sin cuentas. Sin esperas.
 
 <br>
 
-<img src="docs/media/hero.webp" width="100%" alt="Presentación de flipfile: una foto HEIC se arrastra al círculo de cristal, se abre el anillo, se elige Photo y luego JPG, Done; después tarjetas de cristal para HEIC a JPG, PDF a Word, Excel a PDF, Compress, Upscale 4×, Transcribe, AI Summary y Scan to Word; más de 75 formatos, 100% sin conexión, sin subidas; el logotipo de flipfile">
+<img src="docs/media/hero.webp" width="100%" alt="Introducción de flipfile: una tarjeta con una foto HEIC cae sobre el círculo de cristal y se voltea a JPG, y sigue volteándose cada vez más rápido, dejando una tarjeta en cada giro, hasta que las tarjetas de todos los formatos y herramientas forman un muro y el contador pasa de 150; una ola voltea el muro y el reverso de las tarjetas forma el logotipo y el nombre de flipfile, con No uploads, No account, Free & open source; luego las tarjetas se pliegan de nuevo en la primera">
 
 <br>
 

@@ -27,7 +27,7 @@ Sem upload. Sem conta. Sem espera.
 
 <br>
 
-<img src="docs/media/hero.webp" width="100%" alt="Apresentação do flipfile: uma foto HEIC é arrastada até o círculo de vidro, o anel se abre, escolhe-se Photo e depois JPG, e pronto: Done. Em seguida, cartões de vidro para HEIC→JPG, PDF→Word, Excel→PDF, Compress, Upscale 4×, Transcribe, AI Summary e Scan to Word. Mais de 75 formatos, 100% offline, sem upload. Logo do flipfile">
+<img src="docs/media/hero.webp" width="100%" alt="Introdução do flipfile: um cartão com uma foto HEIC cai no círculo de vidro e vira JPG, e continua virando cada vez mais rápido, deixando um cartão a cada giro, até que os cartões de todos os formatos e ferramentas formam um muro e o contador passa de 150; uma onda vira o muro e o verso dos cartões forma o logotipo e o nome do flipfile, com No uploads, No account, Free & open source; depois os cartões se dobram de volta no primeiro">
 
 <br>
 

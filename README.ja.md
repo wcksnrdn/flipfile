@@ -27,7 +27,7 @@
 
 <br>
 
-<img src="docs/media/hero.webp" width="100%" alt="flipfile の紹介：HEIC 写真をガラスの円にドラッグするとリングが開き、Photo、続いて JPG を選んで Done。その後 HEIC→JPG、PDF→Word、Excel→PDF、Compress、Upscale 4×、Transcribe、AI Summary、Scan to Word のガラスカード。75 以上の形式、100% オフライン、アップロードなし。flipfile のロゴ">
+<img src="docs/media/hero.webp" width="100%" alt="flipfile のイントロ：HEIC 写真のカードがガラスの円に落ちて JPG に裏返り、どんどん速く裏返り続け、裏返るたびにカードが 1 枚残り、すべての形式とツールのカードが壁になって、カウンターが 150 を超えます。波が壁を裏返すと、カードの裏面が flipfile のロゴと名前になり、No uploads、No account、Free & open source が並びます。最後にカードは最初の 1 枚に折りたたまれます">
 
 <br>
 
