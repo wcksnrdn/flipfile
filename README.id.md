@@ -27,7 +27,7 @@ Tanpa unggah. Tanpa akun. Tanpa menunggu.
 
 <br>
 
-<img src="docs/media/hero.webp" width="100%" alt="Pengenalan flipfile: sebuah foto HEIC diseret ke lingkaran kaca, cincin terbuka, Photo lalu JPG dipilih, Done; lalu kartu kaca untuk HEIC ke JPG, PDF ke Word, Excel ke PDF, Compress, Upscale 4×, Transcribe, AI Summary dan Scan to Word; 75+ format, 100% offline, tanpa unggah; logo flipfile">
+<img src="docs/media/hero.webp" width="100%" alt="Intro flipfile: kartu foto HEIC dijatuhkan ke lingkaran kaca dan berbalik menjadi JPG, lalu terus berbalik makin cepat, setiap balikan meninggalkan satu kartu, sampai kartu semua format dan alat membentuk dinding dan penghitungnya melewati 150; sebuah gelombang membalik dinding itu dan bagian belakang kartu membentuk logo dan nama flipfile, dengan No uploads, No account, Free & open source; lalu kartu-kartu kembali terlipat menjadi kartu pertama">
 
 <br>
 

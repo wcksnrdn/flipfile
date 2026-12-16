@@ -27,7 +27,7 @@ No uploads. No accounts. No waiting.
 
 <br>
 
-<img src="docs/media/hero.webp" width="100%" alt="flipfile intro: a HEIC photo is dragged onto the glass circle, the ring opens, Photo then JPG is picked, Done; then glass cards for HEIC to JPG, PDF to Word, Excel to PDF, Compress, Upscale 4×, Transcribe, AI Summary and Scan to Word; 75+ formats, 100% offline, no uploads; the flipfile logo">
+<img src="docs/media/hero.webp" width="100%" alt="flipfile intro: a HEIC photo card dropped on the glass circle flips to JPG and keeps flipping, faster and faster, each flip leaving a card, until the cards of every format and tool make a wall and the counter passes 150; a wave flips the wall and the cards' backs form the flipfile logo and name, with No uploads, No account, Free & open source; then the cards fold back into the first one">
 
 <br>
 

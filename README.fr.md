@@ -27,7 +27,7 @@ Pas d'envoi. Pas de compte. Pas d'attente.
 
 <br>
 
-<img src="docs/media/hero.webp" width="100%" alt="Présentation de flipfile : une photo HEIC est glissée sur le cercle de verre, l'anneau s'ouvre, on choisit Photo puis JPG, et c'est Done. Viennent ensuite des cartes de verre pour HEIC→JPG, PDF→Word, Excel→PDF, Compress, Upscale 4×, Transcribe, AI Summary et Scan to Word. Plus de 75 formats, 100 % hors ligne, aucun envoi. Logo flipfile">
+<img src="docs/media/hero.webp" width="100%" alt="Introduction de flipfile : une carte avec une photo HEIC tombe sur le cercle de verre et se retourne en JPG, puis continue de se retourner de plus en plus vite, chaque retournement laissant une carte, jusqu'à ce que les cartes de tous les formats et outils forment un mur et que le compteur dépasse 150 ; une vague retourne le mur et le dos des cartes forme le logo et le nom de flipfile, avec No uploads, No account, Free & open source ; puis les cartes se replient dans la première">
 
 <br>
 

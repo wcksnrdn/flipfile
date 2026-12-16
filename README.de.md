@@ -27,7 +27,7 @@ Kein Hochladen. Kein Konto. Kein Warten.
 
 <br>
 
-<img src="docs/media/hero.webp" width="100%" alt="flipfile-Vorstellung: Ein HEIC-Foto wird auf den Glaskreis gezogen, der Ring öffnet sich, Photo und dann JPG werden gewählt, Done; danach Glaskarten für HEIC zu JPG, PDF zu Word, Excel zu PDF, Compress, Upscale 4×, Transcribe, AI Summary und Scan to Word; über 75 Formate, 100 % offline, kein Hochladen; das flipfile-Logo">
+<img src="docs/media/hero.webp" width="100%" alt="flipfile-Intro: Eine Karte mit einem HEIC-Foto fällt auf den Glaskreis und dreht sich zu JPG, dann dreht sie sich immer schneller weiter und hinterlässt bei jeder Drehung eine Karte, bis die Karten aller Formate und Werkzeuge eine Wand bilden und der Zähler über 150 steigt; eine Welle dreht die Wand, und die Rückseiten der Karten bilden das flipfile-Logo und den Namen, mit No uploads, No account, Free & open source; dann falten sich die Karten zurück in die erste">
 
 <br>
 
