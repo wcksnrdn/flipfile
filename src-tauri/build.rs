@@ -13,6 +13,7 @@ fn main() {
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(
         tauri_build::AppManifest::new().commands(&[
             "convert_batch",
+            "cancel_conversion",
             "compress_estimate",
             "editor_open",
             "editor_save",
