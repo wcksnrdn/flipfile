@@ -223,6 +223,22 @@ fn convert_video(input: &Path, format: &str, out_dir: Option<&Path>) -> Result<C
 
     // 1. Try ffmpeg first when available
     if let Some(ffmpeg) = find_ffmpeg() {
+        // MP4 <-> MOV: copy the streams when they already fit, else encode on the GPU (macOS)
+        if matches!(format, "mp4" | "mov") {
+            let probe = probe_streams(&ffmpeg, input);
+            if let Some(args) = probe.as_ref().and_then(|p| remux_args(p, format))
+                && run_ffmpeg(&ffmpeg, input, &args, &output, name).is_ok()
+            {
+                return Ok(Converted::file(input, &output));
+            }
+            #[cfg(target_os = "macos")]
+            if has_encoder(&ffmpeg, "h264_videotoolbox")
+                && run_ffmpeg(&ffmpeg, input, &videotoolbox_args(probe.as_ref()), &output, name).is_ok()
+            {
+                return Ok(Converted::file(input, &output));
+            }
+        }
+
         let mut cmd = Command::new(ffmpeg);
         cmd.arg("-y").arg("-i").arg(input);
         match format {
@@ -315,6 +331,123 @@ fn convert_video(input: &Path, format: &str, out_dir: Option<&Path>) -> Result<C
         "\"{name}\": converting to {} requires ffmpeg (install via `brew install ffmpeg` on macOS or `winget install ffmpeg` on Windows); MP4, MOV, Mute, 1080p, 720p & Compress work built-in on macOS, and MP4, Mute, 1080p, 720p & Compress on Windows",
         format.to_uppercase()
     ))
+}
+
+/// The streams `ffprobe` finds in a video: what decides whether MP4/MOV can copy them.
+#[derive(Debug, Default, PartialEq)]
+struct Probe {
+    video: Option<String>,
+    video_bit_rate: Option<u64>,
+    audio: Vec<String>,
+}
+
+/// Probes `input` with the `ffprobe` that ships beside `ffmpeg`. The demuxer is left to
+/// auto-detect, so odd containers (NVR exports with an `.mp4` name) are read as they are.
+fn probe_streams(ffmpeg: &Path, input: &Path) -> Option<Probe> {
+    let ffprobe = ffmpeg.with_file_name(if cfg!(windows) { "ffprobe.exe" } else { "ffprobe" });
+    let out = Command::new(ffprobe)
+        .args(["-v", "error", "-show_entries", "stream=codec_type,codec_name,bit_rate:stream_disposition=attached_pic", "-of", "json"])
+        .arg(input)
+        .stdin(Stdio::null())
+        .stderr(Stdio::null())
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    parse_probe(&String::from_utf8_lossy(&out.stdout))
+}
+
+fn parse_probe(json: &str) -> Option<Probe> {
+    let root: serde_json::Value = serde_json::from_str(json).ok()?;
+    let mut probe = Probe::default();
+    for s in root.get("streams")?.as_array()? {
+        let codec = s.get("codec_name").and_then(|v| v.as_str()).unwrap_or_default().to_string();
+        match s.get("codec_type").and_then(|v| v.as_str()) {
+            Some("video") if probe.video.is_none() => {
+                // Cover art is a still picture, not the movie
+                let cover = s.pointer("/disposition/attached_pic").and_then(|v| v.as_i64()) == Some(1);
+                if !cover {
+                    probe.video_bit_rate = s.get("bit_rate").and_then(|v| v.as_str()).and_then(|b| b.parse().ok());
+                    probe.video = Some(codec);
+                }
+            }
+            Some("audio") => probe.audio.push(codec),
+            _ => {}
+        }
+    }
+    Some(probe)
+}
+
+/// ffmpeg arguments that move the streams into MP4/MOV without re-encoding the picture,
+/// or `None` when the video codec doesn't belong there. Audio the container can't hold
+/// is turned into AAC, which is quick next to a picture re-encode.
+fn remux_args(probe: &Probe, format: &str) -> Option<Vec<String>> {
+    let video = probe.video.as_deref()?;
+    if !matches!(video, "h264" | "hevc") {
+        return None;
+    }
+    let audio_fits = |a: &str| {
+        matches!(a, "aac" | "alac" | "ac3" | "eac3" | "mp3") || (format == "mov" && a.starts_with("pcm_"))
+    };
+    let mut args = vec!["-map", "0:v:0", "-map", "0:a?", "-c:v", "copy"];
+    if probe.audio.iter().all(|a| audio_fits(a)) {
+        args.extend(["-c:a", "copy"]);
+    } else {
+        args.extend(["-c:a", "aac", "-b:a", "192k"]);
+    }
+    // QuickTime only plays HEVC tagged hvc1
+    if video == "hevc" {
+        args.extend(["-tag:v", "hvc1"]);
+    }
+    args.extend(["-movflags", "+faststart"]);
+    Some(args.into_iter().map(String::from).collect())
+}
+
+/// H.264 on Apple's hardware encoder. A delivery codec's bit rate is matched (a little
+/// more for codecs that pack more into each bit); editing codecs such as ProRes run at
+/// hundreds of Mbit/s, so they, and streams with no known rate, use constant quality.
+#[cfg_attr(not(any(target_os = "macos", test)), allow(dead_code))]
+fn videotoolbox_args(probe: Option<&Probe>) -> Vec<String> {
+    let mut args: Vec<String> = ["-c:v", "h264_videotoolbox"].map(String::from).to_vec();
+    let delivery = |c: &str| {
+        matches!(c, "h264" | "hevc" | "vp8" | "vp9" | "av1" | "mpeg4" | "mpeg2video" | "mpeg1video" | "h263" | "flv1" | "theora")
+            || c.starts_with("wmv")
+            || c.starts_with("msmpeg4")
+    };
+    let known = probe.and_then(|p| Some((p.video_bit_rate?, p.video.as_deref().filter(|c| delivery(c))?)));
+    match known {
+        Some((bit_rate, codec)) => {
+            let denser = matches!(codec, "hevc" | "vp9" | "av1");
+            let target = if denser { bit_rate * 3 / 2 } else { bit_rate };
+            args.extend(["-b:v".into(), target.to_string()]);
+        }
+        None => args.extend(["-q:v", "65"].map(String::from)),
+    }
+    args.extend(["-c:a", "aac", "-movflags", "+faststart"].map(String::from));
+    args
+}
+
+#[cfg(target_os = "macos")]
+fn has_encoder(ffmpeg: &Path, encoder: &str) -> bool {
+    Command::new(ffmpeg)
+        .args(["-hide_banner", "-encoders"])
+        .stdin(Stdio::null())
+        .stderr(Stdio::null())
+        .output()
+        .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).split_whitespace().any(|w| w == encoder))
+}
+
+/// Runs one ffmpeg attempt; a failed attempt leaves no half-written file behind, so the
+/// next route can write to the same path.
+fn run_ffmpeg(ffmpeg: &Path, input: &Path, args: &[String], output: &Path, name: &str) -> Result<(), String> {
+    let mut cmd = Command::new(ffmpeg);
+    cmd.arg("-y").arg("-i").arg(input).args(args).arg(output);
+    let res = run_cmd(cmd, name);
+    if res.is_err() {
+        let _ = fs::remove_file(output);
+    }
+    res
 }
 
 #[cfg(target_os = "macos")]
@@ -682,7 +815,11 @@ pub(super) fn run_cmd(mut cmd: Command, name: &str) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{fit_short_side, muted_ext};
+    use super::{fit_short_side, muted_ext, parse_probe, remux_args, videotoolbox_args, Probe};
+
+    fn probe(video: &str, audio: &[&str], bit_rate: Option<u64>) -> Probe {
+        Probe { video: Some(video.into()), video_bit_rate: bit_rate, audio: audio.iter().map(|a| a.to_string()).collect() }
+    }
 
     #[test]
     fn muted_videos_keep_mov_where_it_can_be_written() {
@@ -702,5 +839,46 @@ mod tests {
         // Odd sizes become even
         assert_eq!(fit_short_side(1001, 1999, 1080), (1000, 1998));
     }
-}
 
+    #[test]
+    fn probe_reads_the_movie_not_the_cover() {
+        let json = r#"{"streams":[
+            {"codec_name":"mjpeg","codec_type":"video","disposition":{"attached_pic":1}},
+            {"codec_name":"hevc","codec_type":"video","bit_rate":"8000000","disposition":{"attached_pic":0}},
+            {"codec_name":"aac","codec_type":"audio","bit_rate":"128000","disposition":{"attached_pic":0}}
+        ]}"#;
+        assert_eq!(parse_probe(json), Some(probe("hevc", &["aac"], Some(8_000_000))));
+        // Raw streams often report no bit rate
+        let json = r#"{"streams":[{"codec_name":"h264","codec_type":"video","bit_rate":"N/A"}]}"#;
+        assert_eq!(parse_probe(json), Some(probe("h264", &[], None)));
+        assert_eq!(parse_probe("not json"), None);
+    }
+
+    #[test]
+    fn compatible_streams_are_copied() {
+        let args = remux_args(&probe("h264", &["aac"], None), "mov").unwrap().join(" ");
+        assert_eq!(args, "-map 0:v:0 -map 0:a? -c:v copy -c:a copy -movflags +faststart");
+        let args = remux_args(&probe("hevc", &[], None), "mp4").unwrap().join(" ");
+        assert!(args.contains("-c:v copy") && args.contains("-tag:v hvc1"));
+        // PCM fits MOV but not MP4, so only the audio is encoded there
+        assert!(remux_args(&probe("h264", &["pcm_s16le"], None), "mov").unwrap().join(" ").contains("-c:a copy"));
+        let args = remux_args(&probe("h264", &["pcm_s16le"], None), "mp4").unwrap().join(" ");
+        assert!(args.contains("-c:v copy") && args.contains("-c:a aac"));
+        // Other picture codecs are re-encoded
+        assert_eq!(remux_args(&probe("vp9", &["opus"], None), "mp4"), None);
+        assert_eq!(remux_args(&probe("prores", &["pcm_s24le"], None), "mov"), None);
+        assert_eq!(remux_args(&Probe::default(), "mp4"), None);
+    }
+
+    #[test]
+    fn videotoolbox_matches_the_source_bit_rate() {
+        let args = videotoolbox_args(Some(&probe("h264", &[], Some(5_000_000)))).join(" ");
+        assert!(args.contains("-b:v 5000000"));
+        let args = videotoolbox_args(Some(&probe("hevc", &[], Some(4_000_000)))).join(" ");
+        assert!(args.contains("-b:v 6000000"));
+        // ProRes' rate would make a huge H.264
+        assert!(videotoolbox_args(Some(&probe("prores", &[], Some(143_000_000)))).join(" ").contains("-q:v 65"));
+        assert!(videotoolbox_args(Some(&probe("vp9", &[], None))).join(" ").contains("-q:v 65"));
+        assert!(videotoolbox_args(None).join(" ").contains("-q:v 65"));
+    }
+}
