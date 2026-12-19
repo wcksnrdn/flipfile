@@ -36,6 +36,12 @@ describe("batchStartStatus", () => {
     expect(batchStartStatus({ paths: ["a"], format: "png", preset: "1080p" }).hint).toBe("→ PNG · 1080p");
     expect(batchStartStatus({ paths: ["a"], format: SAME_FORMAT, preset: "half" }).hint).toBe("→ 50%");
   });
+
+  it("says Esc stops a video conversion", () => {
+    expect(batchStartStatus({ paths: ["a.mp4"], format: "mov", preset: null }).hint).toBe("→ MOV · Esc to cancel");
+    expect(batchStartStatus({ paths: ["a.mov"], format: "vid-compress", preset: null }).hint).toContain("Esc to cancel");
+    expect(batchStartStatus({ paths: ["a.jpg"], format: "png", preset: null }).hint).not.toContain("Esc");
+  });
 });
 
 describe("batchProgressStatus", () => {
@@ -65,6 +71,19 @@ describe("batchProgressStatus", () => {
 
 describe("batchReport", () => {
   const job = (paths: string[], format: string, preset: string | null = null) => ({ paths, format, preset });
+
+  it("reports a cancelled batch without a failure bubble", () => {
+    const r = batchReport(job(["a.mov"], "mp4"), result({ outputs: [], errors: ['"a.mov": cancelled'] }));
+    expect(r.status).toEqual({ title: "Cancelled", hint: "→ MP4", tone: "err", outputs: [] });
+    expect(r.toast).toBeNull();
+    // Files done before the cancel stay, and real failures still get the bubble
+    const mixed = batchReport(
+      job(["a.mov", "b.mov", "c.mov"], "mp4"),
+      result({ outputs: ["/out/a.mp4"], errors: ['"b.mov": Invalid data found', '"c.mov": cancelled'] }),
+    );
+    expect(mixed.status).toMatchObject({ title: "Cancelled", hint: "1 file done · click to show" });
+    expect(mixed.toast).not.toBeNull();
+  });
 
   it("reports a plain conversion", () => {
     const r = batchReport(job(["a.jpg"], "png"), result());

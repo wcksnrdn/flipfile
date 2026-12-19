@@ -110,7 +110,11 @@ export default function App() {
     onEscape: () => {
       if (editor.open) return;
       if (workshop.open) workshop.toggle(false);
-      else selection.closeRing();
+      // A running conversion stops (src-tauri/src/convert/process.rs)
+      else if (!open && status?.tone === "busy" && !status.ai) {
+        statusActions.update((s) => (s?.tone === "busy" ? { ...s, title: "Stopping" } : s));
+        invoke("cancel_conversion").catch(() => {});
+      } else selection.closeRing();
     },
   });
   const pointer = useRingPointer({

@@ -40,6 +40,7 @@ pub mod pages;
 mod pdf_marks;
 mod pdf_structure;
 mod pdf_tools;
+pub(crate) mod process;
 mod searchable;
 mod slides;
 #[cfg(test)]
@@ -158,6 +159,8 @@ pub async fn convert_batch(
     let suffix = preset_suffix(preset.as_deref());
     // Runs on a separate thread so the UI never freezes
     let result = tauri::async_runtime::spawn_blocking(move || {
+        // Esc on the busy circle stops this batch (process.rs)
+        let _batch = process::begin();
         let result = match password.as_deref() {
             Some(password) if archive::is_archive_target(&format) => {
                 let _names = Reservations::start();
@@ -241,13 +244,21 @@ fn run_batch(
     // A single PDF can take a while: report its pages instead of the one file
     // (or for an upscale or a transcription, its steps).
     let single = paths.len() == 1;
-    let unit = if is_upscale(format) || is_transcribe_target(format) || compress::Level::from_format(format).is_some() { "step" } else { "page" };
+    let unit = if is_upscale(format) || is_transcribe_target(format) || compress::Level::from_format(format).is_some() || is_media_target(format) {
+        "step"
+    } else {
+        "page"
+    };
     let on_page = |done: usize, total: usize| {
         if single {
             let _ = on_progress.send(Progress { done, total, unit });
         }
     };
     let results = par_map(paths, on_progress, |p| memory::cost(p, format), |p| {
+        // A cancelled batch skips the files it hasn't started
+        if process::cancelled() {
+            return Err(process::cancelled_err(file_name(Path::new(p))));
+        }
         isolate(p, || convert(p, format, out_dir, options, suffix, &on_page))
     });
     Ok(collect(results))
@@ -304,24 +315,28 @@ fn par_map<T: Send>(
     let next = AtomicUsize::new(0);
     let done = AtomicUsize::new(0);
     let results: Mutex<Vec<Option<T>>> = Mutex::new((0..total).map(|_| None).collect());
+    let batch = process::current();
 
     std::thread::scope(|s| {
         for _ in 0..workers {
-            s.spawn(|| loop {
-                let i = next.fetch_add(1, Ordering::Relaxed);
-                if i >= total {
-                    break;
+            s.spawn(|| {
+                let _batch = process::enter(batch);
+                loop {
+                    let i = next.fetch_add(1, Ordering::Relaxed);
+                    if i >= total {
+                        break;
+                    }
+                    let r = {
+                        // (reads the file's header: a decoder bug there must not end the worker)
+                        let bytes = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| cost(&paths[i]))).unwrap_or(0);
+                        let _memory = memory::Budget::global().take(bytes);
+                        let _names = Reservations::start();
+                        f(&paths[i])
+                    };
+                    results.lock().unwrap()[i] = Some(r);
+                    let d = done.fetch_add(1, Ordering::Relaxed) + 1;
+                    let _ = progress.send(Progress { done: d, total, unit: "file" });
                 }
-                let r = {
-                    // (reads the file's header: a decoder bug there must not end the worker)
-                    let bytes = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| cost(&paths[i]))).unwrap_or(0);
-                    let _memory = memory::Budget::global().take(bytes);
-                    let _names = Reservations::start();
-                    f(&paths[i])
-                };
-                results.lock().unwrap()[i] = Some(r);
-                let d = done.fetch_add(1, Ordering::Relaxed) + 1;
-                let _ = progress.send(Progress { done: d, total, unit: "file" });
             });
         }
     });
@@ -366,7 +381,7 @@ fn convert(
         return pdf_tools::run_pdf_tool(input, format, out_dir, on_page);
     }
     if is_media_target(format) {
-        return convert_media(input, format, out_dir);
+        return convert_media(input, format, out_dir, on_page);
     }
     if let Some(legacy) = slides::slides_kind(input) {
         return slides::from_slides(input, legacy, format, out_dir, options, on_page);

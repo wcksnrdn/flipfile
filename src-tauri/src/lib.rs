@@ -129,6 +129,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             convert::convert_batch,
+            convert::process::cancel_conversion,
             convert::compress::estimate::compress_estimate,
             convert::edit::editor_open,
             convert::edit::editor_save,
@@ -163,6 +164,8 @@ pub fn run() {
         .run(|_app, _event| {
             // A summary still being written stops with the app
             if let tauri::RunEvent::Exit = _event {
+                // No ffmpeg encode keeps running after flipfile is gone
+                convert::process::kill_all();
                 summary::shutdown(_app);
                 platform::whisper::release();
             }

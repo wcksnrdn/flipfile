@@ -42,6 +42,13 @@ const VERBS: { when: (job: BatchJob) => boolean; verb: string }[] = [
 
 const verbOf = (job: BatchJob) => VERBS.find((rule) => rule.when(job))?.verb ?? "Converting";
 
+// Video conversions run ffmpeg or avconvert, which Esc stops (src-tauri/src/convert/process.rs)
+const VIDEO_FORMATS = ["mp4", "mov", "webm", "mkv", "avi", "flv"];
+const stoppable = ({ format }: BatchJob) => VIDEO_FORMATS.includes(format) || format.startsWith("vid-");
+
+/** A file a cancelled batch stopped or skipped (`"clip.mov": cancelled`) */
+const isCancelled = (error: string) => error.endsWith(": cancelled");
+
 /** What a Files room drop made: "6 files → ZIP · 42 MB → 1.8 MB", "Extracted · 6 files" */
 function archiveDone(job: BatchJob, result: BatchResult, label: string): string | null {
   const { paths, format } = job;
@@ -61,7 +68,7 @@ export function batchStartStatus(job: BatchJob): Status {
   const many = job.paths.length > 1;
   return {
     title: many ? `0/${job.paths.length}` : verbOf(job),
-    hint: `→ ${labelsOf(job).label}`,
+    hint: `→ ${labelsOf(job).label}${stoppable(job) ? " · Esc to cancel" : ""}`,
     tone: "busy",
     progress: many ? 0 : undefined,
   };
@@ -89,6 +96,21 @@ export function batchReport(job: BatchJob, result: BatchResult): BatchReport {
   const { outputs, errors, pages, bytes_before, bytes_after, note } = result;
   const { same, presetLabel, label } = labelsOf(job);
   const many = paths.length > 1;
+
+  // Stopped with Esc: what finished before stays, and only real failures get the bubble
+  if (errors.some(isCancelled)) {
+    const failed = errors.filter((e) => !isCancelled(e));
+    return {
+      status: {
+        title: "Cancelled",
+        hint: outputs.length > 0 ? `${plural(outputs.length, "file")} done · click to show` : `→ ${label}`,
+        tone: "err",
+        outputs,
+      },
+      clearAfterMs: outputs.length > 0 ? STATUS_CLEAR_MS.result : STATUS_CLEAR_MS.failure,
+      toast: failed.length > 0 ? failureToast(failed, paths.length, outputs) : null,
+    };
+  }
 
   const merged = format === "pdf" && many && outputs.length === 1;
   const mergedGif = format === "gif-anim" && outputs.length === 1;

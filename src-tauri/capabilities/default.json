@@ -16,6 +16,7 @@
     "core:window:allow-set-focus",
     "opener:allow-reveal-item-in-dir",
     "allow-convert-batch",
+    "allow-cancel-conversion",
     "allow-compress-estimate",
     "allow-editor-open",
     "allow-editor-save",
