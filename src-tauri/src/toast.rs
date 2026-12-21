@@ -10,7 +10,7 @@ use serde_json::Value;
 use tauri::{AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, WebviewUrl, WebviewWindowBuilder};
 
 pub const LABEL: &str = "toast";
-/// Radius of the circle in the middle of the main window
+/// Radius of the circle in the middle of the main window, at 100% (crate::ui_size)
 const CORE_RADIUS: f64 = 60.0;
 /// The bubble's tail touches the circle here, along its diagonal
 const TAIL_INSET: f64 = 0.62;
@@ -109,7 +109,7 @@ fn place(app: &AppHandle) -> String {
     let outer = outer.to_logical::<f64>(scale);
     let center = (position.x + outer.width / 2.0, position.y + outer.height / 2.0);
     let (width, height) = *app.state::<Toasts>().size.lock().unwrap();
-    let reach = CORE_RADIUS * TAIL_INSET;
+    let reach = CORE_RADIUS * crate::ui_size::scale(app) * TAIL_INSET;
 
     let (mut right, mut above) = (true, true);
     let area = main.current_monitor().ok().flatten().map(|monitor| {

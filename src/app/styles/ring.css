@@ -1,9 +1,19 @@
 /* The stage and the slice-shaped format segments (RingSvg.tsx) */
 
+/* The room the circle takes at its size; the stage inside is drawn at 100% and scaled
+   from its top-left corner, so the ring's own sizes and hit tests never change */
+.stage-box {
+  flex-shrink: 0;
+  width: calc(var(--stage) * var(--ring-scale));
+  height: calc(var(--stage) * var(--ring-scale));
+}
+
 .stage {
   position: relative;
   width: var(--stage);
   height: var(--stage);
+  transform: scale(var(--ring-scale));
+  transform-origin: 0 0;
 }
 
 /* ===== Format ring (slice-shaped segments) ===== */
@@ -34,6 +44,18 @@
   transition-delay: calc(var(--i) * 25ms);
 }
 
+/* Closing (the Workshop closes, files were dropped): the slices are drawn into the core.
+   Each pulls out a touch first, then falls inward faster and faster (an ease-in with a
+   little anticipation), turning as it shrinks into the core, and fades only on arrival.
+   One after another, quicker than they came out. Switching rings while open keeps the
+   rule above. */
+.stage:not(.open) .segment {
+  transform: scale(0.32) rotate(-14deg);
+  transition:
+    transform 0.42s cubic-bezier(0.36, 0, 0.66, -0.56) calc(var(--i) * 12ms),
+    opacity 0.16s ease-in calc(0.26s + var(--i) * 12ms);
+}
+
 .stage.open .ring-layer.current .segment {
   opacity: 1;
   transform: none;
@@ -57,8 +79,8 @@
   filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.25));
 }
 
-/* With clear native glass behind, the slices get a light milky frost (the core stays
-   clear) so their labels read over a busy desktop. How much is set in the Ring Workshop
+/* With clear native glass behind, the slices get a light milky frost (the core too:
+   glass.css) so their labels read over a busy desktop. How much is set in the Ring Workshop
    (src/app/lib/look.ts); the fallbacks match its default. */
 .stage.native .segment-body {
   fill: rgba(var(--theme-frost-rgb, 255, 255, 255), var(--slice-frost, 0.22));

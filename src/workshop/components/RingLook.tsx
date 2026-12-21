@@ -1,11 +1,14 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { DEFAULT_LOOK, type Look } from "../../app/lib/look";
-import { CUSTOM_THEME, THEMES, swatchColors, type Hues } from "../../app/lib/themes";
+import { CUSTOM_THEME, THEMES, swatchColors, type Hues, type Tone } from "../../app/lib/themes";
 import { cls } from "../../shared/cls";
+import { DEFAULT_UI_SIZE, UI_SIZE_MAX, UI_SIZE_MIN, type UiSize } from "../../shared/uiSize";
 
 type Props = {
-  look: Look;
-  onLook: (look: Look) => void;
+  /** The glass look; only where the ring has native glass (macOS) */
+  look?: { value: Look; onChange: (look: Look) => void };
+  size: UiSize;
+  onSize: (size: UiSize) => void;
 };
 
 type SliderProps = {
@@ -45,11 +48,11 @@ function LookSlider({ label, value, ends, onChange, onReset, hue = false }: Slid
   );
 }
 
-type SwatchProps = { name: string; hues: Hues; active: boolean; onPick: () => void; custom?: boolean };
+type SwatchProps = { name: string; hues: Hues; tone?: Tone; active: boolean; onPick: () => void; custom?: boolean };
 
 /** One theme in the picker: its shade with a dot of its accent */
-function Swatch({ name, hues, active, onPick, custom = false }: SwatchProps) {
-  const { tint, accent } = swatchColors(hues);
+function Swatch({ name, hues, tone, active, onPick, custom = false }: SwatchProps) {
+  const { tint, accent } = swatchColors(hues, tone);
   const style = { "--swatch-tint": tint, "--swatch-accent": accent } as CSSProperties;
   return (
     <button
@@ -65,24 +68,75 @@ function Swatch({ name, hues, active, onPick, custom = false }: SwatchProps) {
   );
 }
 
-/** Step 4: how the glass looks (macOS): a colour theme, the slices' frost and the Workshop card's shade */
-export default function RingLook({ look, onLook }: Props) {
-  const changed =
-    look.frost !== DEFAULT_LOOK.frost || look.shade !== DEFAULT_LOOK.shade || look.theme !== DEFAULT_LOOK.theme;
-  const custom = look.theme === CUSTOM_THEME;
-  const setCustom = (hues: Partial<Look["custom"]>) => onLook({ ...look, custom: { ...look.custom, ...hues } });
+/** How large the circle and its labels are drawn, as the slider moves; double-click to reset */
+function SizeSlider({ size, onSize }: { size: UiSize; onSize: (size: UiSize) => void }) {
+  return (
+    <label
+      className="ws-look-slider"
+      onDoubleClick={() => onSize(DEFAULT_UI_SIZE)}
+      title={`Double-click to reset to ${DEFAULT_UI_SIZE}%`}
+    >
+      <span className="ws-look-row">
+        <span>Ring size</span>
+        <span className="ws-look-value">{size}%</span>
+      </span>
+      <input
+        type="range"
+        min={UI_SIZE_MIN}
+        max={UI_SIZE_MAX}
+        step={1}
+        value={size}
+        onChange={(e) => onSize(Number(e.target.value))}
+      />
+      <span className="ws-look-row ws-look-ends" aria-hidden="true">
+        <span>Smaller</span>
+        <span>Larger</span>
+      </span>
+    </label>
+  );
+}
+
+/** One group in Ring Look: a small heading (with what is chosen on its right), then its controls */
+function LookGroup({ title, aside, children }: { title: string; aside?: string; children: ReactNode }) {
+  return (
+    <section className="ws-look-group" aria-label={title}>
+      <div className="ws-look-group-head">
+        <span className="ws-look-group-title">{title}</span>
+        {aside && <span className="ws-look-group-aside">{aside}</span>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** Step 4: how the ring looks: its size everywhere, and on macOS its colour theme and glass */
+export default function RingLook({ look: glass, size, onSize }: Props) {
+  const look = glass?.value;
+  const lookChanged =
+    !!look &&
+    (look.frost !== DEFAULT_LOOK.frost ||
+      look.shade !== DEFAULT_LOOK.shade ||
+      look.theme !== DEFAULT_LOOK.theme ||
+      look.blur !== DEFAULT_LOOK.blur);
+  const changed = lookChanged || size !== DEFAULT_UI_SIZE;
+  const reset = () => {
+    if (lookChanged) glass?.onChange(DEFAULT_LOOK);
+    if (size !== DEFAULT_UI_SIZE) onSize(DEFAULT_UI_SIZE);
+  };
   return (
     <div className="ws-look">
       <div className="ws-look-head">
         <div className="ws-workbench-title-group">
           <span className="ws-section-label">4. Ring Look</span>
-          <span className="ws-workbench-hint">Colours and glass. The center of the ring stays clear.</span>
+          <span className="ws-workbench-hint">
+            {glass ? "Size, colours and glass, for the whole circle." : "How large the circle and its labels are drawn."}
+          </span>
         </div>
         {changed && (
           <button
             type="button"
             className="ws-btn ws-btn-ghost ws-btn-sm"
-            onClick={() => onLook(DEFAULT_LOOK)}
+            onClick={reset}
             title="Back to the default look"
           >
             Reset Default
@@ -90,12 +144,63 @@ export default function RingLook({ look, onLook }: Props) {
         )}
       </div>
 
+      <LookGroup title="Size">
+        <SizeSlider size={size} onSize={onSize} />
+      </LookGroup>
+
+      {glass && look && (
+        <>
+          <ThemeGroup look={look} onLook={glass.onChange} />
+          <GlassGroup look={look} onLook={glass.onChange} />
+        </>
+      )}
+    </div>
+  );
+}
+
+/** What the circle's glass does with the window behind it */
+function BehindPicker({ blur, onBlur }: { blur: boolean; onBlur: (blur: boolean) => void }) {
+  const options = [
+    { value: true, label: "Blurred", title: "Blur what is behind the circle, so text behind it never crosses its labels" },
+    { value: false, label: "Clear", title: "Clear glass: what is behind stays sharp" },
+  ];
+  return (
+    <div className="ws-look-behind">
+      <span className="ws-look-label">Behind the circle</span>
+      <div className="ws-size-group" role="group" aria-label="Behind the circle">
+        {options.map((o) => (
+          <button
+            key={o.label}
+            type="button"
+            className={cls("ws-size-btn", blur === o.value && "active")}
+            onClick={() => onBlur(o.value)}
+            aria-pressed={blur === o.value}
+            title={o.title}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+type GroupProps = { look: Look; onLook: (look: Look) => void };
+
+/** The colour themes in an even grid, and the custom theme's two hues (macOS, native glass) */
+function ThemeGroup({ look, onLook }: GroupProps) {
+  const custom = look.theme === CUSTOM_THEME;
+  const setCustom = (hues: Partial<Look["custom"]>) => onLook({ ...look, custom: { ...look.custom, ...hues } });
+  const current = custom ? "Custom" : (THEMES.find((t) => t.id === look.theme)?.name ?? "");
+  return (
+    <LookGroup title="Theme" aside={current}>
       <div className="ws-themes" role="group" aria-label="Theme">
         {THEMES.map((t) => (
           <Swatch
             key={t.id}
             name={t.name}
             hues={t.hues}
+            tone={t.tone}
             active={look.theme === t.id}
             onPick={() => onLook({ ...look, theme: t.id })}
           />
@@ -127,10 +232,18 @@ export default function RingLook({ look, onLook }: Props) {
           />
         </div>
       )}
+    </LookGroup>
+  );
+}
 
+/** What is behind the circle, its frost and the Workshop card's shade (macOS, native glass) */
+function GlassGroup({ look, onLook }: GroupProps) {
+  return (
+    <LookGroup title="Glass">
+      <BehindPicker blur={look.blur} onBlur={(blur) => onLook({ ...look, blur })} />
       <div className="ws-look-sliders">
         <LookSlider
-          label="Slice frost"
+          label="Frost"
           value={look.frost}
           ends={["Clear", "Frosted"]}
           onChange={(frost) => onLook({ ...look, frost })}
@@ -144,6 +257,6 @@ export default function RingLook({ look, onLook }: Props) {
           onReset={() => onLook({ ...look, shade: DEFAULT_LOOK.shade })}
         />
       </div>
-    </div>
+    </LookGroup>
   );
 }

@@ -20,12 +20,26 @@ describe("hslToRgb", () => {
 describe("themeTokens", () => {
   it("keeps every theme's shade dark under white text, at any hue", () => {
     const tint = (hues: Hues) => themeTokens(hues)["--theme-tint-rgb"];
-    for (const t of THEMES) expect(contrastWithWhite(tint(t.hues))).toBeGreaterThan(7);
+    for (const t of THEMES) expect(contrastWithWhite(themeTokens(t.hues, t.tone)["--theme-tint-rgb"])).toBeGreaterThan(7);
     for (let h = 0; h < 360; h += 15) expect(contrastWithWhite(tint({ tint: h, accent: h }))).toBeGreaterThan(7);
+  });
+
+  it("tells themes that share a hue apart by their tone", () => {
+    const rose = THEMES.find((t) => t.id === "rose")!;
+    const burgundy = THEMES.find((t) => t.id === "burgundy")!;
+    expect(themeTokens(burgundy.hues, burgundy.tone)["--accent"]).not.toBe(themeTokens(rose.hues, rose.tone)["--accent"]);
   });
 
   it("is the neutral look for Midnight", () => {
     expect(themeTokens({ tint: null, accent: null })["--accent"]).toBe("#ffffff");
+  });
+});
+
+describe("THEMES", () => {
+  it("has a unique id for each theme, none of them the custom one", () => {
+    const ids = THEMES.map((t) => t.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).not.toContain(CUSTOM_THEME);
   });
 });
 

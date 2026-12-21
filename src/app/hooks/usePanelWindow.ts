@@ -14,6 +14,9 @@ export type PanelPhase = "hidden" | "shown" | "leaving";
 
 /** As long as panel-out */
 const LEAVE_MS = 260;
+/** Then the window keeps its size until the ring has fallen into the core (ring.css), so
+ *  resizing it never stalls that animation midway */
+const SHRINK_AFTER_MS = 300;
 
 export function usePanelWindow() {
   const [phase, setPhaseState] = useState<PanelPhase>("hidden");
@@ -27,12 +30,21 @@ export function usePanelWindow() {
     setPhaseState(next);
   };
 
-  useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
+  const shrinkTimer = useRef(0);
+
+  useEffect(
+    () => () => {
+      window.clearTimeout(leaveTimer.current);
+      window.clearTimeout(shrinkTimer.current);
+    },
+    []
+  );
 
   /** Grows the window to `size`, then shows the panel */
   const show = (size: Size, min: Size) => {
     const mine = ++turn.current;
     window.clearTimeout(leaveTimer.current);
+    window.clearTimeout(shrinkTimer.current);
     // Still leaving: the window has not shrunk yet, the panel just comes back
     if (phaseRef.current !== "hidden") {
       setPhase("shown");
@@ -50,10 +62,15 @@ export function usePanelWindow() {
   const hide = (done?: () => void, keepWindow = false) => {
     const mine = ++turn.current;
     window.clearTimeout(leaveTimer.current);
+    window.clearTimeout(shrinkTimer.current);
     const finish = () => {
       if (turn.current !== mine) return;
       setPhase("hidden");
-      if (!keepWindow) applyPanelWindow(false);
+      if (!keepWindow) {
+        shrinkTimer.current = window.setTimeout(() => {
+          if (turn.current === mine) applyPanelWindow(false);
+        }, SHRINK_AFTER_MS);
+      }
       done?.();
     };
     // Handing the window over: gone at once, so the two panels never share it

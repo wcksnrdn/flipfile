@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { usePanelGlass } from "../app/hooks/usePanelGlass";
 import type { Look } from "../app/lib/look";
+import type { UiSize } from "../shared/uiSize";
 import type { RingId } from "../rings/dropTarget";
 import { cls } from "../shared/cls";
 import CatalogBrowser from "./components/CatalogBrowser";
@@ -41,6 +42,9 @@ type Props = {
   native?: boolean;
   /** The glass look; only where the ring has native glass (macOS) */
   look?: { value: Look; onChange: (look: Look) => void };
+  /** The interface size (every platform) */
+  size: UiSize;
+  onSize: (size: UiSize) => void;
   /** On its way out, before the window shrinks (panel-out in styles/motion.css) */
   leaving?: boolean;
 };
@@ -63,6 +67,8 @@ export default function WorkshopPanel({
   onClose,
   native = false,
   look,
+  size,
+  onSize,
   leaving = false,
 }: Props) {
   const cardRef = useRef<HTMLElement>(null);
@@ -120,7 +126,7 @@ export default function WorkshopPanel({
 
         <CatalogBrowser ring={ring} slots={slots} onPressChip={pressChip} />
 
-        {look && <RingLook look={look.value} onLook={look.onChange} />}
+        <RingLook look={look} size={size} onSize={onSize} />
       </div>
 
       <div className="ws-resize-grip" onPointerDown={resize.onGripDown} title="Drag corner to resize window">

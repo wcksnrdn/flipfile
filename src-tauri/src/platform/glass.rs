@@ -104,8 +104,8 @@ mod imp {
 
     /// Positions a glass view of `width` x `height` with rounded corners, centered at
     /// (cx, cy) in webview points, at `alpha`. An empty size hides it. `panel` picks the
-    /// window's second view; `clear` picks the style when a view is first made. Must run on
-    /// the main thread.
+    /// window's second view; `clear` picks Liquid Glass's style (the classic blur of older
+    /// macOS versions always blurs). Must run on the main thread.
     #[allow(clippy::too_many_arguments)]
     pub fn set_shape(
         ns_window: *mut c_void,
@@ -143,6 +143,12 @@ mod imp {
                 }
             };
             let glass = &views[index].2;
+            if let Glass::Liquid(v) = glass {
+                let style = if clear { NSGlassEffectViewStyle::Clear } else { NSGlassEffectViewStyle::Regular };
+                if v.style() != style {
+                    v.setStyle(style);
+                }
+            }
             glass.view().setFrame(frame);
             glass.set_radius(radius);
             glass.view().setAlphaValue(alpha);
@@ -155,6 +161,8 @@ mod imp {
 /// A circle of `diameter` (the main window), or a rounded rectangle when `width`,
 /// `height` and `radius` are given (the summary panel). `panel` places the main window's
 /// second view, behind the Workshop; `alpha` fades a view as its panel slides in and out.
+/// The circle is clear glass unless `blurred` ("Behind the circle" in Ring Look), which
+/// blurs what is behind it so busy windows, like a page of text, don't cross its labels.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
 pub fn set_glass(
@@ -167,11 +175,12 @@ pub fn set_glass(
     radius: Option<f64>,
     panel: Option<bool>,
     alpha: Option<f64>,
+    blurred: Option<bool>,
 ) -> bool {
-    // The circle is clear glass; panels (cards full of text) are frosted, so what is behind
-    // them blurs instead of crossing their text
+    // Panels (cards full of text) are always frosted, so what is behind them blurs instead
+    // of crossing their text; the circle is too when `blurred`
     let panel = panel.unwrap_or(false);
-    let clear = width.is_none() && height.is_none();
+    let clear = width.is_none() && height.is_none() && !blurred.unwrap_or(false);
     let alpha = alpha.filter(|a| a.is_finite()).unwrap_or(1.0).clamp(0.0, 1.0);
     let (width, height, radius) = (width.unwrap_or(diameter), height.unwrap_or(diameter), radius.unwrap_or(diameter / 2.0));
     // Values come from the UI: keep them sane before they reach AppKit.

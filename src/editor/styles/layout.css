@@ -1,15 +1,17 @@
 /* The window while the editor is open: the circle on the left, the card beside it */
 
 main.editor-open {
-  align-items: stretch;
-  gap: 16px;
-  padding: 10px 16px 10px 10px;
+  --panel-gap: 16px;
+  --panel-pad-r: 16px;
+  align-items: flex-start;
+  gap: var(--panel-gap);
+  padding: 10px var(--panel-pad-r) 10px calc(10px * var(--ring-scale));
 }
 
 /* The circle stays where it was before the editor opened (see main in base.css) */
-main.editor-open .stage {
+main.editor-open .stage-box {
   flex-shrink: 0;
-  align-self: flex-start;
+  margin-top: calc(10px * var(--ring-scale) - 10px);
 }
 
 /* The card: .workshop's glass, with the photo given the room */
@@ -191,14 +193,13 @@ main.editor-open .stage {
   border-color: rgba(255, 69, 58, 0.3);
 }
 
-/* Narrow editor (size S): a little less room around the card; the circle stays put */
-@media (max-width: 960px) {
-  main.editor-open {
-    gap: 10px;
-    padding-right: 12px;
-  }
+/* Narrow editor (size S): a little less room around the card; the circle stays put.
+   By the panel's own width (workshopWindow.ts), not the window's, which grows with the circle */
+:root.panel-w-960 main.editor-open {
+  --panel-gap: 10px;
+  --panel-pad-r: 12px;
+}
 
-  .ed-file {
-    max-width: 150px;
-  }
+:root.panel-w-960 .ed-file {
+  max-width: 150px;
 }

@@ -7,7 +7,7 @@ use tauri::{AppHandle, LogicalPosition, LogicalSize, Manager, WebviewUrl, Webvie
 pub const LABEL: &str = "summary";
 const WIDTH: f64 = 420.0;
 const HEIGHT: f64 = 640.0;
-/// Radius of the circle in the middle of the main window
+/// Radius of the circle in the middle of the main window, at 100% (crate::ui_size)
 const CORE_RADIUS: f64 = 60.0;
 /// Space between the circle and the panel
 const GAP: f64 = 22.0;
@@ -59,6 +59,7 @@ fn place(app: &AppHandle, panel: &WebviewWindow) {
     let position = position.to_logical::<f64>(scale);
     let size = size.to_logical::<f64>(scale);
     let center = (position.x + size.width / 2.0, position.y + size.height / 2.0);
+    let core_radius = CORE_RADIUS * crate::ui_size::scale(app);
 
     let (mut width, mut height) = (WIDTH, HEIGHT);
     let area = main.current_monitor().ok().flatten().map(|monitor| {
@@ -75,11 +76,11 @@ fn place(app: &AppHandle, panel: &WebviewWindow) {
         let _ = panel.set_size(LogicalSize::new(width, height));
     }
 
-    let mut x = center.0 + CORE_RADIUS + GAP;
+    let mut x = center.0 + core_radius + GAP;
     let mut y = center.1 - height / 2.0;
     if let Some((left, top, area_width, area_height)) = area {
         if x + width > left + area_width - MARGIN {
-            x = center.0 - CORE_RADIUS - GAP - width;
+            x = center.0 - core_radius - GAP - width;
         }
         x = x.clamp(left + MARGIN, (left + area_width - width - MARGIN).max(left + MARGIN));
         y = y.clamp(top + MARGIN, (top + area_height - height - MARGIN).max(top + MARGIN));

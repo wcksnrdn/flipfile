@@ -31,6 +31,7 @@ import { useRingPointer } from "./hooks/useRingPointer";
 import { useRingSelection } from "./hooks/useRingSelection";
 import { useScaleFactor } from "./hooks/useScaleFactor";
 import { useStatus } from "./hooks/useStatus";
+import { useUiSize } from "./hooks/useUiSize";
 import { useUpdater } from "./hooks/useUpdater";
 import { useWorkshop } from "./hooks/useWorkshop";
 import { useWorkspaces } from "./hooks/useWorkspaces";
@@ -60,8 +61,8 @@ export default function App() {
   const workspaces = useWorkspaces();
   const nav = useRingNavigation(workspaces.active, aiSupported);
   const selection = useRingSelection({ nav, coreCenter, scale });
-  const workshop = useWorkshop({ workspaces, nav, coreCenter, clearHover: () => selection.setHovered(null) });
-  const editor = useEditor({ coreCenter });
+  const workshop = useWorkshop({ workspaces, nav, clearHover: () => selection.setHovered(null) });
+  const editor = useEditor();
   const { chipDrag, startChipDrag } = useChipDrag({
     workspace: workspaces.active,
     ringToEdit: workshop.ringToEdit,
@@ -77,6 +78,7 @@ export default function App() {
 
   const nativeGlass = useNativeGlass({ coreCenter, open, panelOpen: workshop.open || editor.open });
   const [look, setLook] = useLook();
+  const [uiSize, setUiSize] = useUiSize();
   const { estimates, sliceSub } = useCompressEstimates({
     enabled: aiming,
     ring: nav.built.rings[nav.ringId],
@@ -174,28 +176,30 @@ export default function App() {
       onMouseMove={pointer.onMouseMove}
       onClick={pointer.onClick}
     >
-      <div className={`stage ${open ? "open" : ""} ${nativeGlass ? "native" : ""}`} style={STAGE_STYLE}>
-        <RingSvg
-          rings={nav.ringList}
-          paths={nav.built.paths}
-          current={nav.ringId}
-          hovered={selection.hovered}
-          preset={selection.preset}
-          subOf={sliceSub}
-        />
-        <CoreDisc
-          coreRef={coreRef}
-          text={text}
-          open={open}
-          tone={!open && status ? status.tone : ""}
-          busy={busy}
-          aiBusy={aiBusy}
-          progress={busy ? status?.progress : undefined}
-          clickable={!open && (!!status?.outputs?.length || !!status?.ai)}
-          chipOnCore={chipDrag?.targetSlice === "core"}
-          gestures={coreGestures}
-          onOpenWorkshop={() => workshop.toggle(true)}
-        />
+      <div className="stage-box" style={STAGE_STYLE}>
+        <div className={`stage ${open ? "open" : ""} ${nativeGlass ? "native" : ""}`}>
+          <RingSvg
+            rings={nav.ringList}
+            paths={nav.built.paths}
+            current={nav.ringId}
+            hovered={selection.hovered}
+            preset={selection.preset}
+            subOf={sliceSub}
+          />
+          <CoreDisc
+            coreRef={coreRef}
+            text={text}
+            open={open}
+            tone={!open && status ? status.tone : ""}
+            busy={busy}
+            aiBusy={aiBusy}
+            progress={busy ? status?.progress : undefined}
+            clickable={!open && (!!status?.outputs?.length || !!status?.ai)}
+            chipOnCore={chipDrag?.targetSlice === "core"}
+            gestures={coreGestures}
+            onOpenWorkshop={() => workshop.toggle(true)}
+          />
+        </div>
       </div>
 
       {workshop.panel !== "hidden" && (
@@ -211,6 +215,8 @@ export default function App() {
           onClose={() => workshop.toggle(false)}
           native={nativeGlass}
           look={nativeGlass ? { value: look, onChange: setLook } : undefined}
+          size={uiSize}
+          onSize={setUiSize}
         />
       )}
 

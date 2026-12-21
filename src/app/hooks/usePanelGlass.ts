@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from "react";
+import { RING_SCALE_EVENT } from "../../shared/uiSize";
 import { sendPanelGlass } from "../lib/glass";
 
 // The card's corner radius (.workshop in workshop/styles/panel.css)
@@ -38,12 +39,15 @@ export function usePanelGlass(ref: RefObject<HTMLElement | null>, enabled: boole
     follow();
     el.addEventListener("animationstart", follow);
     window.addEventListener("resize", follow);
+    // A new circle size moves the panel without resizing it
+    window.addEventListener(RING_SCALE_EVENT, follow);
     const observer = new ResizeObserver(follow);
     observer.observe(el);
     return () => {
       cancelAnimationFrame(frame);
       el.removeEventListener("animationstart", follow);
       window.removeEventListener("resize", follow);
+      window.removeEventListener(RING_SCALE_EVENT, follow);
       observer.disconnect();
       sendPanelGlass({ x: 0, y: 0, width: 0, height: 0 }, RADIUS, 0).catch(() => {});
     };

@@ -1,20 +1,20 @@
 import { useRef, useState } from "react";
-import type { Point, RingId } from "../../rings/dropTarget";
+import type { RingId } from "../../rings/dropTarget";
 import { useTauriEvent } from "../../shared/tauri";
 import { editableRing } from "../../workshop/workshop";
 import { WORKSHOP_DEFAULT, WORKSHOP_MIN } from "../../workshop/workshopWindow";
-import { GLASS_IDLE, GLASS_OPEN, sendGlass } from "../lib/glass";
+import { followGlass } from "../lib/glass";
 import { usePanelWindow } from "./usePanelWindow";
 import type { RingNavigation } from "./useRingNavigation";
 import type { Workspaces } from "./useWorkspaces";
 
-// Lets the window finish resizing before the glass disc is recentred
+// Lets the window finish resizing before the glass disc is recentred (its size is
+// useNativeGlass's, which is animating it at that moment)
 const GLASS_RECENTER_DELAY_MS = 80;
 
 type Options = {
   workspaces: Workspaces;
   nav: RingNavigation;
-  coreCenter: () => Point;
   clearHover: () => void;
 };
 
@@ -23,7 +23,7 @@ type Options = {
  * which ring is being edited, and the panel's actions, which also keep the ring shown in
  * step with what is being edited.
  */
-export function useWorkshop({ workspaces, nav, coreCenter, clearHover }: Options) {
+export function useWorkshop({ workspaces, nav, clearHover }: Options) {
   const [open, setOpen] = useState(false);
   const openRef = useRef(false);
   const [editingRing, setEditingRing] = useState<RingId>("photo");
@@ -47,10 +47,7 @@ export function useWorkshop({ workspaces, nav, coreCenter, clearHover }: Options
       nav.resetRing();
       clearHover();
     }
-    window.setTimeout(
-      () => sendGlass(coreCenter(), target ? GLASS_OPEN : GLASS_IDLE).catch(() => {}),
-      GLASS_RECENTER_DELAY_MS
-    );
+    window.setTimeout(followGlass, GLASS_RECENTER_DELAY_MS);
   };
 
   /** Edits a room ring and shows it */

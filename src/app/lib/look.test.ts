@@ -23,6 +23,13 @@ describe("parseLook", () => {
     expect(parseLook('{"custom":{"tint":400,"accent":-30}}').custom).toEqual({ tint: 40, accent: 330 });
     expect(parseLook('{"custom":{"tint":"red"}}').custom).toEqual(DEFAULT_LOOK.custom);
   });
+
+  it("blurs behind the circle unless that was turned off", () => {
+    expect(DEFAULT_LOOK.blur).toBe(true);
+    expect(parseLook('{"frost":20}').blur).toBe(true); // saved before the option existed
+    expect(parseLook('{"blur":false}').blur).toBe(false);
+    expect(parseLook('{"blur":"no"}').blur).toBe(true);
+  });
 });
 
 describe("frostAlphas", () => {
@@ -40,6 +47,12 @@ describe("frostAlphas", () => {
   it("darkens the labels' band and halo as the frost thickens", () => {
     expect(frostAlphas(100).halo).toBeGreaterThan(frostAlphas(0).halo);
     expect(frostAlphas(100).band).toBeGreaterThan(frostAlphas(0).band);
+  });
+
+  it("keeps a shade under the core's text, even with no frost", () => {
+    expect(frostAlphas(0).core).toBeGreaterThan(0);
+    expect(frostAlphas(100).core).toBeGreaterThan(frostAlphas(0).core);
+    expect(frostAlphas(100).core).toBeLessThanOrEqual(1);
   });
 });
 

@@ -1,5 +1,6 @@
 import type { PhysicalPosition } from "@tauri-apps/api/dpi";
 import { IS_MAC, IS_WINDOWS } from "../shared/platform";
+import { ringScale } from "../shared/uiSize";
 
 // Single source of truth for the ring layout. Both the segment layout (App.tsx)
 // and the drop hit-testing below are derived from these values, so they cannot drift.
@@ -582,6 +583,13 @@ export function toCssPoint(position: PhysicalPosition, scaleFactor: number): Poi
     return { x: p.x, y: p.y };
   }
   return { x: position.x, y: position.y };
+}
+
+/** Where a page point falls on the ring as drawn at 100%: the ring's sizes (RING_OUTER,
+ *  DEAD_ZONE, ...) are 100% ones, and the circle may be drawn larger or smaller (uiSize.ts) */
+export function toRingPoint(point: Point, center: Point): Point {
+  const s = ringScale();
+  return { x: center.x + (point.x - center.x) / s, y: center.y + (point.y - center.y) / s };
 }
 
 export type Zone = { kind: "core" } | { kind: "item"; index: number; item: Item };

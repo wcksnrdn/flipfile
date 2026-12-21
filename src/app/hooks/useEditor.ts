@@ -1,11 +1,11 @@
 import { useRef, useState } from "react";
-import type { Point } from "../../rings/dropTarget";
 import { EDITOR_SIZING, loadEditorSize } from "../../editor/editorWindow";
 import type { PhotoRequest } from "../../editor/hooks/usePhoto";
-import { GLASS_IDLE, sendGlass } from "../lib/glass";
+import { followGlass } from "../lib/glass";
 import { usePanelWindow } from "./usePanelWindow";
 
-// Lets the window finish resizing before the glass disc is recentred
+// Lets the window finish resizing before the glass disc is recentred (its size is
+// useNativeGlass's, which may be animating it at that moment)
 const GLASS_RECENTER_DELAY_MS = 80;
 
 /**
@@ -13,14 +13,13 @@ const GLASS_RECENTER_DELAY_MS = 80;
  * card beside the circle, at the size the user last chose, until it is closed. A PDF
  * opens the same card as Pages (src/pages).
  */
-export function useEditor({ coreCenter }: { coreCenter: () => Point }) {
+export function useEditor() {
   const [request, setRequest] = useState<PhotoRequest | null>(null);
   const nextId = useRef(0);
   // The card comes in once the window has grown, and goes before it shrinks
   const panel = usePanelWindow();
 
-  const recenterGlass = () =>
-    window.setTimeout(() => sendGlass(coreCenter(), GLASS_IDLE).catch(() => {}), GLASS_RECENTER_DELAY_MS);
+  const recenterGlass = () => window.setTimeout(followGlass, GLASS_RECENTER_DELAY_MS);
 
   /** Edits `path` (a pasted image's temporary file saves to Downloads); a PDF opens in
    *  Pages, to arrange its pages */

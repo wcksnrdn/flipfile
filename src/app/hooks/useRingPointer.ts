@@ -1,5 +1,5 @@
 import type { MouseEvent, RefObject } from "react";
-import { CORE_SIZE, RING_OUTER, zoneAt, type Point } from "../../rings/dropTarget";
+import { CORE_SIZE, RING_OUTER, toRingPoint, zoneAt, type Point } from "../../rings/dropTarget";
 import type { WorkspaceConfig } from "../../workshop/workshop";
 import type { Execute } from "../lib/types";
 import type { RingNavigation } from "./useRingNavigation";
@@ -28,8 +28,9 @@ export function useRingPointer({ coreRef, coreCenter, nav, selection, workshop, 
   const { picking } = selection;
 
   // The ring item under a Workshop pointer, if it is between innerRadius and the ring's reach
-  const workshopItemAt = (pt: Point, innerRadius: number) => {
+  const workshopItemAt = (point: Point, innerRadius: number) => {
     const center = coreCenter();
+    const pt = toRingPoint(point, center);
     const dist = Math.hypot(pt.x - center.x, pt.y - center.y);
     if (dist <= innerRadius || dist > RING_OUTER + RING_REACH) return null;
     const { zone } = zoneAt(pt, center, nav.getRings()[nav.getCurrentRing()]);

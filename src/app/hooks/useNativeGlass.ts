@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { Point } from "../../rings/dropTarget";
-import { easeInOut, easeOutBack, GLASS_IDLE, GLASS_OPEN, sendGlass } from "../lib/glass";
+import { RING_SCALE_EVENT } from "../../shared/uiSize";
+import { easeInCubic, easeOutBack, GLASS_FOLLOW_EVENT, GLASS_IDLE, GLASS_OPEN, sendGlass } from "../lib/glass";
 
 const GROW_MS = 420;
-const SHRINK_MS = 260;
+// As long as the segments take to fall into the core (ring.css), so the disc never leaves them outside
+const SHRINK_MS = 480;
 
 type Options = {
   coreCenter: () => Point;
@@ -32,7 +34,7 @@ export function useNativeGlass({ coreCenter, open, panelOpen }: Options) {
     const to = open ? GLASS_OPEN : GLASS_IDLE;
     if (from === to) return;
     const duration = open ? GROW_MS : SHRINK_MS;
-    const ease = open ? easeOutBack : easeInOut;
+    const ease = open ? easeOutBack : easeInCubic;
     const start = performance.now();
     let frame = 0;
 
@@ -45,6 +47,20 @@ export function useNativeGlass({ coreCenter, open, panelOpen }: Options) {
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
   }, [open, nativeGlass, coreCenter]);
+
+  // A new ring size moves the circle and changes its size, a new glass style (blurred or
+  // clear) changes the disc, and a resized window may move the core: the disc follows at
+  // the size it has right now, so a grow or shrink in progress carries on. Not tied to
+  // nativeGlass, which may still be unknown then.
+  useEffect(() => {
+    const follow = () => sendGlass(coreCenter(), size.current).catch(() => {});
+    window.addEventListener(RING_SCALE_EVENT, follow);
+    window.addEventListener(GLASS_FOLLOW_EVENT, follow);
+    return () => {
+      window.removeEventListener(RING_SCALE_EVENT, follow);
+      window.removeEventListener(GLASS_FOLLOW_EVENT, follow);
+    };
+  }, [coreCenter]);
 
   // Keep the disc aligned with the ring center whenever the panel's window is resized
   useEffect(() => {

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { DEFAULT_PRESET, resizePanelWindow, WORKSHOP_SIZING, type PanelSizing, type Size } from "../workshopWindow";
+import { DEFAULT_PRESET, panelSize, resizePanelWindow, WORKSHOP_SIZING, type PanelSizing, type Size } from "../workshopWindow";
 
 // A second nudge after resizing, for platforms that settle the size a moment later
 const SETTLE_MS = 60;
@@ -46,7 +46,7 @@ export function useWindowResize(
   const onGripDown = (e: ReactPointerEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    const start = { x: e.screenX, y: e.screenY, width: window.innerWidth, height: window.innerHeight };
+    const start = { x: e.screenX, y: e.screenY, ...panelSize() };
     setPreset("");
 
     let raf = 0;
