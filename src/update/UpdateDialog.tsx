@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { Update } from "@tauri-apps/plugin-updater";
+import { megabytes, parseNotes, type Inline } from "./releaseNotes";
 import { installUpdate, type UpdateState } from "./updater";
 import "./update.css";
 
@@ -16,6 +17,12 @@ interface UpdateDialogProps {
 const UpArrow = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M12 18V6.5M6.5 12 12 6.5l5.5 5.5" />
+  </svg>
+);
+
+const Download = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 5v10M7.5 10.5 12 15l4.5-4.5M6 19h12" />
   </svg>
 );
 
@@ -77,10 +84,17 @@ export default function UpdateDialog({
     return null;
   }
 
-  const percent =
-    downloadProgress && downloadProgress.total && downloadProgress.total > 0
-      ? Math.round((downloadProgress.downloaded / downloadProgress.total) * 100)
-      : null;
+  const total = downloadProgress?.total ?? 0;
+  const downloaded = downloadProgress?.downloaded ?? 0;
+  const percent = total > 0 ? Math.min(100, Math.round((downloaded / total) * 100)) : null;
+  // Before the first bytes, while they come (with the size when it is known), then the rest
+  const progressText = !downloadProgress
+    ? "Starting the download…"
+    : percent === null
+      ? `${megabytes(downloaded)} downloaded`
+      : percent < 100
+        ? `${megabytes(downloaded)} of ${megabytes(total)} · ${percent}%`
+        : "Installing and restarting…";
 
   return (
     // A clear layer: clicking beside the card dismisses it, without dimming anything
@@ -98,35 +112,81 @@ export default function UpdateDialog({
           </div>
           <div className="update-card-titles">
             <h3 id="update-title">{installing ? "Updating flipfile" : "Update available"}</h3>
-            <span>Version {update.version}</span>
+            <span className="update-versions">
+              <span className="update-version old">v{update.currentVersion}</span>
+              <span className="update-version-arrow" aria-label="to">
+                →
+              </span>
+              <span className="update-version new">v{update.version}</span>
+            </span>
           </div>
         </div>
 
-        {update.body && !installing && <div className="update-notes">{update.body}</div>}
+        {!installing && <ReleaseNotes body={update.body} />}
 
         {installing && (
-          <div className="update-progress">
+          <div className="update-progress" role="status">
             <div className="update-progress-track">
               <div
                 className={`update-progress-fill ${percent === null ? "indeterminate" : ""}`}
                 style={percent !== null ? { width: `${percent}%` } : undefined}
               />
             </div>
-            <span>{percent !== null ? `Downloading… ${percent}%` : "Installing and restarting…"}</span>
+            <span>{progressText}</span>
           </div>
         )}
 
         {!installing && (
-          <div className="update-actions">
-            <button type="button" className="update-button primary" onClick={handleInstall}>
-              Update now
-            </button>
-            <button type="button" className="update-button" onClick={onDismiss}>
-              Later
-            </button>
+          <div className="update-footer">
+            <div className="update-actions">
+              <button type="button" className="update-button primary" onClick={handleInstall}>
+                <Download />
+                Update now
+              </button>
+              <button type="button" className="update-button" onClick={onDismiss}>
+                Later
+              </button>
+            </div>
+            <span className="update-hint">flipfile restarts when it is done.</span>
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+function InlineText({ parts }: { parts: Inline[] }) {
+  return (
+    <>
+      {parts.map((p, i) =>
+        p.code ? <code key={i}>{p.text}</code> : p.bold ? <strong key={i}>{p.text}</strong> : <span key={i}>{p.text}</span>
+      )}
+    </>
+  );
+}
+
+/** What's new: the release's sections and points, scrolling within the card */
+function ReleaseNotes({ body }: { body?: string }) {
+  const blocks = useMemo(() => parseNotes(body), [body]);
+  if (!blocks.length) return null;
+  return (
+    <div className="update-notes" aria-label="What's new">
+      <div className="update-notes-title">What's new</div>
+      {blocks.map((b, i) =>
+        b.kind === "heading" ? (
+          <div key={i} className="update-notes-heading">
+            {b.text}
+          </div>
+        ) : b.kind === "item" ? (
+          <div key={i} className="update-notes-item">
+            <InlineText parts={b.parts} />
+          </div>
+        ) : (
+          <p key={i}>
+            <InlineText parts={b.parts} />
+          </p>
+        )
+      )}
     </div>
   );
 }
