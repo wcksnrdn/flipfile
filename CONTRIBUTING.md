@@ -106,7 +106,7 @@ Before opening a Pull Request, please run the full verification suite:
 
 ```bash
 # 1. TypeScript strict type-checking & Vite production bundle
-npx tsc --noEmit && npm run build
+npm run typecheck && npm run build
 
 # 2. Rust compiler checks & unit tests
 cd src-tauri && cargo check
