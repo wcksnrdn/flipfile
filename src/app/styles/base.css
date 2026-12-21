@@ -1,6 +1,8 @@
 /* Tokens, and a transparent page so only the circle shows */
 
 :root {
+  /* How many times its 100% size the circle is drawn (Ring Look's Size, uiSize.ts) */
+  --ring-scale: 1;
   /* Monochrome glass accent: bright frosted white, dark text on top */
   --accent: #ffffff;
   --accent-2: #dfe2e8;
@@ -60,13 +62,13 @@ body,
 /* The circle sits at the same spot in every mode: centred in the bare 320 px window, and
    kept there when a panel (the Workshop, the Photo Editor) widens the window from its
    top-left corner. Centring it in the window instead would make it jump while the window
-   grows and shrinks. (10 px = (COMPACT_SIZE - STAGE_SIZE) / 2) */
+   grows and shrinks. (10 px = (COMPACT_SIZE - STAGE_SIZE) / 2, at the circle's size) */
 main {
   height: 100%;
   display: flex;
   align-items: flex-start;
   justify-content: flex-start;
-  padding: 10px;
+  padding: calc(10px * var(--ring-scale));
 }
 
 /* Choosing a format for a pasted file: the hovered segment is clickable */

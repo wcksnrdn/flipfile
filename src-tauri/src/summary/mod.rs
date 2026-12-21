@@ -17,7 +17,7 @@
 
 mod helper;
 mod report;
-pub(crate) mod window;
+mod window;
 
 use serde::Serialize;
 use serde_json::Value;

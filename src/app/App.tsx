@@ -176,28 +176,30 @@ export default function App() {
       onMouseMove={pointer.onMouseMove}
       onClick={pointer.onClick}
     >
-      <div className={`stage ${open ? "open" : ""} ${nativeGlass ? "native" : ""}`} style={STAGE_STYLE}>
-        <RingSvg
-          rings={nav.ringList}
-          paths={nav.built.paths}
-          current={nav.ringId}
-          hovered={selection.hovered}
-          preset={selection.preset}
-          subOf={sliceSub}
-        />
-        <CoreDisc
-          coreRef={coreRef}
-          text={text}
-          open={open}
-          tone={!open && status ? status.tone : ""}
-          busy={busy}
-          aiBusy={aiBusy}
-          progress={busy ? status?.progress : undefined}
-          clickable={!open && (!!status?.outputs?.length || !!status?.ai)}
-          chipOnCore={chipDrag?.targetSlice === "core"}
-          gestures={coreGestures}
-          onOpenWorkshop={() => workshop.toggle(true)}
-        />
+      <div className="stage-box" style={STAGE_STYLE}>
+        <div className={`stage ${open ? "open" : ""} ${nativeGlass ? "native" : ""}`}>
+          <RingSvg
+            rings={nav.ringList}
+            paths={nav.built.paths}
+            current={nav.ringId}
+            hovered={selection.hovered}
+            preset={selection.preset}
+            subOf={sliceSub}
+          />
+          <CoreDisc
+            coreRef={coreRef}
+            text={text}
+            open={open}
+            tone={!open && status ? status.tone : ""}
+            busy={busy}
+            aiBusy={aiBusy}
+            progress={busy ? status?.progress : undefined}
+            clickable={!open && (!!status?.outputs?.length || !!status?.ai)}
+            chipOnCore={chipDrag?.targetSlice === "core"}
+            gestures={coreGestures}
+            onOpenWorkshop={() => workshop.toggle(true)}
+          />
+        </div>
       </div>
 
       {workshop.panel !== "hidden" && (

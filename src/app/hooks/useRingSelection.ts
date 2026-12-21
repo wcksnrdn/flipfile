@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { zoneAt, type Point } from "../../rings/dropTarget";
+import { toRingPoint, zoneAt, type Point } from "../../rings/dropTarget";
 import { DEBUG_DROP, type DropDebugInfo } from "../../debug/DebugOverlay";
 import { HOVER_GRACE_MS, SAME_FORMAT } from "../lib/constants";
 import type { Picking, ResolveType } from "../lib/types";
@@ -63,8 +63,9 @@ export function useRingSelection({ nav, coreCenter, scale }: Options) {
   // "over"/"move" may swap rings; "drop" may fall back to a hover from the last moment.
   const resolve = (type: ResolveType, point: Point, raw: Point = point): string | null => {
     const center = coreCenter();
+    const onRing = toRingPoint(point, center);
     const rings = nav.getRings();
-    let detail = zoneAt(point, center, rings[nav.getCurrentRing()]);
+    let detail = zoneAt(onRing, center, rings[nav.getCurrentRing()]);
 
     // Entering a navigation segment (category items, "More"/"Back") swaps the ring.
     // Only on entering, so the aligned segment under the cursor right after a swap
@@ -74,7 +75,7 @@ export function useRingSelection({ nav, coreCenter, scale }: Options) {
       const target = detail.zone.item.nav;
       if (target) {
         nav.switchRing(target);
-        detail = zoneAt(point, center, rings[target]);
+        detail = zoneAt(onRing, center, rings[target]);
       }
     }
     lastIndex.current = detail.zone.kind === "item" ? detail.zone.index : null;

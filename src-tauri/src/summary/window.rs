@@ -5,12 +5,9 @@
 use tauri::{AppHandle, LogicalPosition, LogicalSize, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 pub const LABEL: &str = "summary";
-// Sizes are page pixels: the window takes them at the interface size (crate::ui_size)
 const WIDTH: f64 = 420.0;
 const HEIGHT: f64 = 640.0;
-const MIN_WIDTH: f64 = 360.0;
-const MIN_HEIGHT: f64 = 420.0;
-/// Radius of the circle in the middle of the main window
+/// Radius of the circle in the middle of the main window, at 100% (crate::ui_size)
 const CORE_RADIUS: f64 = 60.0;
 /// Space between the circle and the panel
 const GAP: f64 = 22.0;
@@ -28,11 +25,10 @@ pub fn show(app: &AppHandle) -> tauri::Result<bool> {
         panel.set_focus()?;
         return Ok(false);
     }
-    let k = crate::ui_size::scale(app);
     let panel = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("index.html".into()))
         .title("Summary")
-        .inner_size(WIDTH * k, HEIGHT * k)
-        .min_inner_size(MIN_WIDTH * k, MIN_HEIGHT * k)
+        .inner_size(WIDTH, HEIGHT)
+        .min_inner_size(360.0, 420.0)
         .decorations(false)
         .transparent(true)
         .shadow(true)
@@ -41,20 +37,10 @@ pub fn show(app: &AppHandle) -> tauri::Result<bool> {
         .always_on_top(crate::platform::tray::keep_on_top(app))
         .visible(false)
         .build()?;
-    crate::ui_size::zoom(&panel);
     place(app, &panel);
     panel.show()?;
     panel.set_focus()?;
     Ok(true)
-}
-
-/// The interface size changed: the panel takes its default size at the new one
-pub fn rescale(app: &AppHandle) {
-    let Some(panel) = app.get_webview_window(LABEL) else { return };
-    let k = crate::ui_size::scale(app);
-    let _ = panel.set_min_size(Some(LogicalSize::new(MIN_WIDTH * k, MIN_HEIGHT * k)));
-    let _ = panel.set_size(LogicalSize::new(WIDTH * k, HEIGHT * k));
-    place(app, &panel);
 }
 
 pub fn hide(app: &AppHandle) {
@@ -73,10 +59,9 @@ fn place(app: &AppHandle, panel: &WebviewWindow) {
     let position = position.to_logical::<f64>(scale);
     let size = size.to_logical::<f64>(scale);
     let center = (position.x + size.width / 2.0, position.y + size.height / 2.0);
-    let k = crate::ui_size::scale(app);
-    let (core_radius, gap) = (CORE_RADIUS * k, GAP * k);
+    let core_radius = CORE_RADIUS * crate::ui_size::scale(app);
 
-    let (mut width, mut height) = (WIDTH * k, HEIGHT * k);
+    let (mut width, mut height) = (WIDTH, HEIGHT);
     let area = main.current_monitor().ok().flatten().map(|monitor| {
         let area = monitor.work_area();
         let origin = area.position.to_logical::<f64>(scale);
@@ -86,16 +71,16 @@ fn place(app: &AppHandle, panel: &WebviewWindow) {
     if let Some((_, _, _, area_height)) = area
         && height > area_height - 2.0 * MARGIN
     {
-        height = (area_height - 2.0 * MARGIN).max(MIN_HEIGHT * k);
-        width = (WIDTH * k).min(height * 0.7).max(MIN_WIDTH * k);
+        height = (area_height - 2.0 * MARGIN).max(420.0);
+        width = WIDTH.min(height * 0.7).max(360.0);
         let _ = panel.set_size(LogicalSize::new(width, height));
     }
 
-    let mut x = center.0 + core_radius + gap;
+    let mut x = center.0 + core_radius + GAP;
     let mut y = center.1 - height / 2.0;
     if let Some((left, top, area_width, area_height)) = area {
         if x + width > left + area_width - MARGIN {
-            x = center.0 - core_radius - gap - width;
+            x = center.0 - core_radius - GAP - width;
         }
         x = x.clamp(left + MARGIN, (left + area_width - width - MARGIN).max(left + MARGIN));
         y = y.clamp(top + MARGIN, (top + area_height - height - MARGIN).max(top + MARGIN));

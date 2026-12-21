@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { ringScale } from "../shared/uiSize";
 
 // The main window is the bare circle until a panel opens beside it: the Ring Workshop,
 // or the Photo Editor (set_workshop_window in src-tauri). The sizes it takes are decided
@@ -38,29 +39,45 @@ const clamp = (n: number, min: number, max: number) => Math.round(Math.max(min, 
 // once (the Workshop, then the Photo Editor) must not interleave their steps
 let resizing: Promise<unknown> = Promise.resolve();
 
-type WindowRequest = { open: boolean; width: number; height: number; minWidth: number; minHeight: number };
-// What the window was last asked for, to ask again when the interface size changes
-let last: WindowRequest = { open: false, width: COMPACT_SIZE, height: COMPACT_SIZE, minWidth: COMPACT_SIZE, minHeight: COMPACT_SIZE };
+/** The square the circle takes at its size (Ring Look's Size), and what that adds to a
+ *  panel's window over the circle at 100% */
+export const ringBox = () => Math.round(COMPACT_SIZE * ringScale());
+export const ringExtra = () => ringBox() - COMPACT_SIZE;
 
-/** Sizes are page pixels; the backend draws them at the interface size, within the screen,
- *  and answers with the size the page gets */
-const setWindow = (request: WindowRequest) => {
+// Panel sizes (the presets, the grip, the one remembered) are with the circle at 100%. The
+// window adds the room a larger circle takes beside the panel, and is never lower than it.
+const withRing = (size: Size): Size => ({ width: size.width + ringExtra(), height: Math.max(size.height, ringBox()) });
+
+type Request = { open: boolean; size: Size; min: Size };
+// What the window was last asked for, to ask again when the circle's size changes
+let last: Request = { open: false, size: WORKSHOP_DEFAULT, min: WORKSHOP_MIN };
+
+/** One backend call, which keeps the window's top-left corner (and so the circle) in place;
+ *  answers with the window's size, kept within the screen */
+const setWindow = (request: Request) => {
   last = request;
-  return invoke<[number, number]>("set_workshop_window", request).then(([width, height]) => ({ width, height }));
+  const bare = { width: ringBox(), height: ringBox() };
+  const size = request.open ? withRing(request.size) : bare;
+  const min = request.open ? withRing(request.min) : bare;
+  return invoke<[number, number]>("set_workshop_window", {
+    open: request.open,
+    width: size.width,
+    height: size.height,
+    minWidth: min.width,
+    minHeight: min.height,
+  }).then(([width, height]) => ({ width, height }));
+};
+
+const queue = (step: () => Promise<unknown>): Promise<void> => {
+  const done = resizing.then(step);
+  resizing = done.catch(() => {});
+  return done.then(() => {}).catch(() => {});
 };
 
 /** Resizes the window between the bare circle and a panel (the Workshop, the Photo Editor);
  *  resolves once the window has its new size on screen */
 export function applyPanelWindow(open: boolean, size: Size = WORKSHOP_DEFAULT, min: Size = WORKSHOP_MIN): Promise<void> {
-  const { width, height } = open ? size : { width: COMPACT_SIZE, height: COMPACT_SIZE };
-  // All in one backend call, which keeps the window's top-left corner (and so the circle) in place
-  const apply = () =>
-    setWindow({ open, width, height, minWidth: min.width, minHeight: min.height }).then((got) =>
-      settled(got.width, got.height)
-    );
-  const done = resizing.then(apply);
-  resizing = done.catch(() => {});
-  return done.catch(() => {});
+  return queue(() => setWindow({ open, size, min }).then((got) => settled(got.width, got.height)));
 }
 
 // The backend resizes the window a moment after it answers: wait until the page has the
@@ -78,15 +95,27 @@ function settled(width: number, height: number): Promise<void> {
   });
 }
 
-/** Resizes an open panel's window, kept within its limits and the screen; resolves with the size it got */
+/** Resizes an open panel's window, kept within its limits and the screen; resolves with the
+ *  panel size it got (with the circle at 100%, like the size asked for) */
 export function resizePanelWindow(width: number, height: number, { min, max }: PanelSizing): Promise<Size> {
   const size = { width: clamp(width, min.width, max.width), height: clamp(height, min.height, max.height) };
-  return setWindow({ open: true, ...size, minWidth: min.width, minHeight: min.height });
+  return setWindow({ open: true, size, min }).then((got) => ({
+    width: got.width - ringExtra(),
+    height: Math.min(got.height, size.height),
+  }));
 }
 
-/** The interface size changed: the window takes the same page size at the new one */
+/** The panel's size now, as resizePanelWindow takes it */
+export const panelSize = (): Size => ({ width: window.innerWidth - ringExtra(), height: window.innerHeight });
+
+// One refit at a time while the Size slider moves: one still waiting takes the newest size
+let refitting: Promise<void> | null = null;
+
+/** The circle's size changed: the window fits it, with any panel at the same size */
 export function refitWindow(): Promise<void> {
-  const done = resizing.then(() => setWindow(last)).then((got) => settled(got.width, got.height));
-  resizing = done.catch(() => {});
-  return done.catch(() => {});
+  refitting ??= queue(() => {
+    refitting = null;
+    return setWindow(last).then((got) => settled(got.width, got.height));
+  });
+  return refitting;
 }

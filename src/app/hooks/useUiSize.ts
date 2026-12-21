@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { loadUiSize, saveUiSize, uiSize, type UiSize } from "../../shared/uiSize";
+import { loadUiSize, saveUiSize, showUiSize, uiSize, type UiSize } from "../../shared/uiSize";
 import { refitWindow } from "../../workshop/workshopWindow";
 
-/** The interface size (Ring Workshop): kept by the backend, the window refitted as it changes.
- *  `onRefit` runs once the window has its new size (the glass disc recentres). */
+/** The circle's size (Ring Workshop), shown as it changes and kept by the backend.
+ *  `onRefit` runs once the window fits the circle (the glass disc recentres). */
 export function useUiSize(onRefit: () => void) {
   const [size, setSize] = useState<UiSize>(uiSize);
 
@@ -14,12 +14,11 @@ export function useUiSize(onRefit: () => void) {
   }, []);
 
   const change = (next: UiSize) => {
-    setSize(next);
-    saveUiSize(next)
-      .then(setSize)
-      .then(refitWindow)
+    setSize(showUiSize(next));
+    refitWindow()
       .then(onRefit)
       .catch(() => {});
+    saveUiSize(next).catch(() => {});
   };
 
   return [size, change] as const;

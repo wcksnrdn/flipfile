@@ -1,9 +1,19 @@
 /* The stage and the slice-shaped format segments (RingSvg.tsx) */
 
+/* The room the circle takes at its size; the stage inside is drawn at 100% and scaled
+   from its top-left corner, so the ring's own sizes and hit tests never change */
+.stage-box {
+  flex-shrink: 0;
+  width: calc(var(--stage) * var(--ring-scale));
+  height: calc(var(--stage) * var(--ring-scale));
+}
+
 .stage {
   position: relative;
   width: var(--stage);
   height: var(--stage);
+  transform: scale(var(--ring-scale));
+  transform-origin: 0 0;
 }
 
 /* ===== Format ring (slice-shaped segments) ===== */

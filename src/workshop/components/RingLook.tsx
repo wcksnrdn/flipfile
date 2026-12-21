@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { DEFAULT_LOOK, type Look } from "../../app/lib/look";
 import { CUSTOM_THEME, THEMES, swatchColors, type Hues } from "../../app/lib/themes";
 import { cls } from "../../shared/cls";
@@ -68,25 +68,8 @@ function Swatch({ name, hues, active, onPick, custom = false }: SwatchProps) {
   );
 }
 
-/** How large the circle, its labels and the panels are drawn; double-click to reset.
- *  The slider sits in the page it zooms, so the size is applied once it is let go:
- *  zooming under the pointer would move the thumb away from it. */
+/** How large the circle and its labels are drawn, as the slider moves; double-click to reset */
 function SizeSlider({ size, onSize }: { size: UiSize; onSize: (size: UiSize) => void }) {
-  const [draft, setDraft] = useState<UiSize | null>(null);
-  const pending = useRef<UiSize | null>(null);
-  const shown = draft ?? size;
-
-  const pick = (value: UiSize) => {
-    pending.current = value;
-    setDraft(value);
-  };
-  const commit = () => {
-    const value = pending.current;
-    pending.current = null;
-    setDraft(null);
-    if (value !== null && value !== size) onSize(value);
-  };
-
   return (
     <label
       className="ws-look-slider"
@@ -94,24 +77,19 @@ function SizeSlider({ size, onSize }: { size: UiSize; onSize: (size: UiSize) => 
       title={`Double-click to reset to ${DEFAULT_UI_SIZE}%`}
     >
       <span className="ws-look-row">
-        <span>Size</span>
-        <span className="ws-look-value">{shown}%</span>
+        <span>Ring size</span>
+        <span className="ws-look-value">{size}%</span>
       </span>
       <input
         type="range"
         min={UI_SIZE_MIN}
         max={UI_SIZE_MAX}
         step={UI_SIZE_STEP}
-        value={shown}
-        onChange={(e) => pick(Number(e.target.value))}
-        // Let go anywhere, also outside the slider
-        onPointerDown={() => window.addEventListener("pointerup", commit, { once: true })}
-        onKeyUp={commit}
-        onBlur={commit}
+        value={size}
+        onChange={(e) => onSize(Number(e.target.value))}
       />
       <span className="ws-look-row ws-look-ends" aria-hidden="true">
         <span>Smaller</span>
-        <span>Circle, labels and panels</span>
         <span>Larger</span>
       </span>
     </label>
@@ -135,7 +113,7 @@ export default function RingLook({ look: glass, size, onSize }: Props) {
         <div className="ws-workbench-title-group">
           <span className="ws-section-label">4. Ring Look</span>
           <span className="ws-workbench-hint">
-            {glass ? "Size, colours and glass. The center of the ring stays clear." : "How large the circle and its labels are."}
+            {glass ? "Size, colours and glass. The center of the ring stays clear." : "How large the circle and its labels are drawn."}
           </span>
         </div>
         {changed && (

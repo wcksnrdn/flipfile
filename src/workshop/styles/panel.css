@@ -3,11 +3,11 @@
 main.workshop-open {
   align-items: stretch;
   gap: 16px;
-  padding: 10px 16px 10px 10px;
+  padding: calc(10px * var(--ring-scale)) 16px 10px calc(10px * var(--ring-scale));
 }
 
 /* The circle stays where it was before the Workshop opened (see main in base.css) */
-main.workshop-open .stage {
+main.workshop-open .stage-box {
   flex-shrink: 0;
   align-self: flex-start;
 }

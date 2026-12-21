@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { RING_OUTER, zoneAt, type Point, type RingId } from "../../rings/dropTarget";
+import { RING_OUTER, toRingPoint, zoneAt, type Point, type RingId } from "../../rings/dropTarget";
 import { getSlotsForRing, type CatalogEntry, type WorkspaceConfig } from "../../workshop/workshop";
 import { placeChip } from "../lib/chipPlacement";
 import type { ChipDrag } from "../lib/types";
@@ -34,8 +34,9 @@ export function useChipDrag({ workspace, ringToEdit, nav, coreCenter, setHovered
 
     const targetAt = (pt: Point): ChipDrag["targetSlice"] => {
       const center = coreCenter();
-      if (Math.hypot(pt.x - center.x, pt.y - center.y) <= RING_OUTER + RING_REACH) {
-        const { zone } = zoneAt(pt, center, nav.getRings()[ring]);
+      const onRing = toRingPoint(pt, center);
+      if (Math.hypot(onRing.x - center.x, onRing.y - center.y) <= RING_OUTER + RING_REACH) {
+        const { zone } = zoneAt(onRing, center, nav.getRings()[ring]);
         // Past the editable slots (the "Back" segment) counts as the core: add to the ring
         const onSlot = zone.kind === "item" && zone.index < slots.length;
         setHovered(onSlot ? zone.item.id : null);

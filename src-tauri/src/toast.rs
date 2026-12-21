@@ -10,13 +10,13 @@ use serde_json::Value;
 use tauri::{AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, WebviewUrl, WebviewWindowBuilder};
 
 pub const LABEL: &str = "toast";
-/// Radius of the circle in the middle of the main window
+/// Radius of the circle in the middle of the main window, at 100% (crate::ui_size)
 const CORE_RADIUS: f64 = 60.0;
 /// The bubble's tail touches the circle here, along its diagonal
 const TAIL_INSET: f64 = 0.62;
 /// Space kept to the screen's edges
 const MARGIN: f64 = 8.0;
-/// The bubble is never larger than this (page pixels, drawn at the interface size: crate::ui_size)
+/// The bubble is never larger than this
 const MAX_WIDTH: f64 = 340.0;
 const MAX_HEIGHT: f64 = 360.0;
 
@@ -24,7 +24,7 @@ const MAX_HEIGHT: f64 = 360.0;
 #[derive(Default)]
 pub struct Toasts {
     current: Mutex<Option<Value>>,
-    /// Size of the bubble's window, logical pixels
+    /// Size the page measured for the bubble, logical pixels
     size: Mutex<(f64, f64)>,
 }
 
@@ -37,10 +37,9 @@ pub fn toast_show(app: AppHandle, toast: Value) -> Result<(), String> {
         let _ = window.emit_to(LABEL, "toast", toast);
         return Ok(());
     }
-    let k = crate::ui_size::scale(&app);
-    let window = WebviewWindowBuilder::new(&app, LABEL, WebviewUrl::App("index.html".into()))
+    WebviewWindowBuilder::new(&app, LABEL, WebviewUrl::App("index.html".into()))
         .title("flipfile")
-        .inner_size(MAX_WIDTH * k, 120.0 * k)
+        .inner_size(MAX_WIDTH, 120.0)
         .decorations(false)
         .transparent(true)
         .shadow(false)
@@ -53,7 +52,6 @@ pub fn toast_show(app: AppHandle, toast: Value) -> Result<(), String> {
         .accept_first_mouse(true)
         .build()
         .map_err(|e| e.to_string())?;
-    crate::ui_size::zoom(&window);
     Ok(())
 }
 
@@ -63,12 +61,11 @@ pub fn toast_current(app: AppHandle) -> Option<Value> {
     app.state::<Toasts>().current.lock().unwrap().clone()
 }
 
-/// The page measured its bubble (page pixels): sizes the window to it, places it by the circle and
+/// The page measured its bubble: sizes the window to it, places it by the circle and
 /// shows it. Returns where the circle is from the bubble ("bottom-left", ...), for the tail.
 #[tauri::command]
 pub fn toast_fit(app: AppHandle, width: f64, height: f64) -> String {
-    let k = crate::ui_size::scale(&app);
-    let size = (width.clamp(80.0, MAX_WIDTH) * k, height.clamp(40.0, MAX_HEIGHT) * k);
+    let size = (width.clamp(80.0, MAX_WIDTH), height.clamp(40.0, MAX_HEIGHT));
     *app.state::<Toasts>().size.lock().unwrap() = size;
     let side = place(&app);
     if let Some(window) = app.get_webview_window(LABEL) {

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { DEFAULT_PRESET, resizePanelWindow, WORKSHOP_SIZING, type PanelSizing, type Size } from "../workshopWindow";
+import { DEFAULT_PRESET, panelSize, resizePanelWindow, WORKSHOP_SIZING, type PanelSizing, type Size } from "../workshopWindow";
 
 // A second nudge after resizing, for platforms that settle the size a moment later
 const SETTLE_MS = 60;
@@ -46,16 +46,14 @@ export function useWindowResize(
   const onGripDown = (e: ReactPointerEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    // The window grows from its top-left corner, so client coordinates (page pixels at
-    // every interface size) move with the pointer just like screen ones
-    const start = { x: e.clientX, y: e.clientY, width: window.innerWidth, height: window.innerHeight };
+    const start = { x: e.screenX, y: e.screenY, ...panelSize() };
     setPreset("");
 
     let raf = 0;
     const onMove = (ev: PointerEvent) => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() =>
-        resize(start.width + (ev.clientX - start.x), start.height + (ev.clientY - start.y), "")
+        resize(start.width + (ev.screenX - start.x), start.height + (ev.screenY - start.y), "")
       );
     };
     const stop = () => {
