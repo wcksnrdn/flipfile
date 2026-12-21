@@ -356,6 +356,16 @@ curl -fsSL https://raw.githubusercontent.com/wcksnrdn/flipfile/main/scripts/inst
 irm https://raw.githubusercontent.com/wcksnrdn/flipfile/main/scripts/install.ps1 | iex
 ```
 
+Both scripts check the download against the release's `SHA256SUMS.txt` and stop without installing anything if it doesn't match. If you'd rather read a script before running it:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/wcksnrdn/flipfile/main/scripts/install.sh
+less install.sh
+sh install.sh
+```
+
+Or skip the script: download the installer from Releases and check it yourself (see "Verify your download" below).
+
 <details>
 <summary><b>First launch: "can't be verified" or "Windows protected your PC"</b></summary>
 

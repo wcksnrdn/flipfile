@@ -64,6 +64,7 @@ You don't have to take our word for it. Every installer can be checked against t
    shasum -a 256 -c SHA256SUMS.txt --ignore-missing      # macOS / Linux
    certutil -hashfile flipfile_0.7.1_x64-setup.exe SHA256 # Windows, compare by eye
    ```
+   The one-line installers (`scripts/install.sh`, `scripts/install.ps1`) run this same check before installing and stop on a mismatch.
 3. **Read the code.** Everything that ships is in this repo under the MIT license, including the scripts that fetch the bundled AI models and PDFium with pinned SHA-256 digests.
 4. **Try it offline.** Turn off Wi-Fi: every feature keeps working.
 
