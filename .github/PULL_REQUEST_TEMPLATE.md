@@ -20,7 +20,7 @@
 
 ## Verification & Testing
 
-- [ ] `npx tsc --noEmit && npm run build` passes with zero errors
+- [ ] `npm run typecheck && npm run build` passes with zero errors
 - [ ] `cd src-tauri && cargo check` passes with zero warnings/errors
 - [ ] `cd src-tauri && cargo test` passes (and new unit tests were added where applicable)
 - [ ] Tested interactively in `npm run tauri dev`
