@@ -24,12 +24,29 @@ export function parseInline(line: string): Inline[] {
   return parts;
 }
 
+/** The body's lines, with a wrapped line (indented, as in CHANGELOG.md) joined to the
+ *  point or paragraph it continues */
+function logicalLines(body: string): string[] {
+  const lines: string[] = [];
+  let open = false; // the last line can still be continued
+  for (const raw of body.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) {
+      open = false;
+    } else if (open && /^\s/.test(raw) && !/^[-*]\s|^#/.test(line)) {
+      lines[lines.length - 1] += ` ${line}`;
+    } else {
+      lines.push(line);
+      open = !line.startsWith("#");
+    }
+  }
+  return lines;
+}
+
 export function parseNotes(body: string | undefined): Block[] {
   const blocks: Block[] = [];
   let skipping = false;
-  for (const raw of (body ?? "").split(/\r?\n/)) {
-    const line = raw.trim();
-    if (!line) continue;
+  for (const line of logicalLines(body ?? "")) {
     // "# flipfile v0.17.0": the dialog already shows the version
     if (/^#\s/.test(line)) continue;
     const heading = /^#{2,6}\s+(.*)$/.exec(line);
