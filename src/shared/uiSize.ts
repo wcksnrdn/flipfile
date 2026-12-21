@@ -1,15 +1,19 @@
 import { invoke } from "@tauri-apps/api/core";
 
 // Interface size (Size in the Ring Workshop's Ring Look): the circle and its windows drawn
-// 100 to 175% as large. The backend zooms each page and sizes the windows
+// 80 to 200% as large. The backend zooms each page and sizes the windows
 // (src-tauri/src/ui_size.rs), so pages keep laying out in CSS pixels. Only positions that
 // come from the OS (dropped files) need converting, with uiZoom().
 
-export const UI_SIZES = [100, 125, 150, 175] as const;
-export type UiSize = (typeof UI_SIZES)[number];
+/** Percent, in steps of UI_SIZE_STEP (the same limits as ui_size.rs) */
+export type UiSize = number;
+export const UI_SIZE_MIN = 80;
+export const UI_SIZE_MAX = 200;
+export const UI_SIZE_STEP = 5;
 export const DEFAULT_UI_SIZE: UiSize = 100;
 
-export const isUiSize = (v: unknown): v is UiSize => UI_SIZES.includes(v as UiSize);
+export const isUiSize = (v: unknown): v is UiSize =>
+  typeof v === "number" && Number.isInteger(v) && v >= UI_SIZE_MIN && v <= UI_SIZE_MAX && v % UI_SIZE_STEP === 0;
 
 let current: UiSize = DEFAULT_UI_SIZE;
 

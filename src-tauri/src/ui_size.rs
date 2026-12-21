@@ -1,5 +1,5 @@
 // Interface size ("Size" in the Ring Workshop's Ring Look): the circle, its labels and
-// everything else in flipfile's windows drawn 100 to 175% as large. Each page is zoomed,
+// everything else in flipfile's windows drawn 80 to 200% as large. Each page is zoomed,
 // so it keeps laying out in the same CSS pixels at every size. What is scaled here is
 // what the OS sees: the windows' sizes and the spots measured from the circle (the
 // glass disc, the notification bubble, the summary panel).
@@ -10,8 +10,15 @@ use tauri::{AppHandle, Manager, WebviewWindow};
 
 use crate::state::settings::Settings;
 
-pub const SIZES: [u16; 4] = [100, 125, 150, 175];
+/// Percent, in steps of STEP (the slider in Ring Look)
+pub const MIN: u16 = 80;
+pub const MAX: u16 = 200;
+pub const STEP: u16 = 5;
 pub const DEFAULT: u16 = 100;
+
+pub fn valid(size: u16) -> bool {
+    (MIN..=MAX).contains(&size) && size.is_multiple_of(STEP)
+}
 
 /// Page pixels to logical (window) pixels
 pub fn scale(app: &AppHandle) -> f64 {

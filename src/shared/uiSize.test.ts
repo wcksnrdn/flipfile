@@ -7,9 +7,9 @@ const invoke = vi.hoisted(() => vi.fn());
 vi.mock("@tauri-apps/api/core", () => ({ invoke }));
 
 describe("interface size", () => {
-  it("accepts only the offered sizes", () => {
-    expect([100, 125, 150, 175].every(isUiSize)).toBe(true);
-    expect([0, 90, 200, "150", null].some(isUiSize)).toBe(false);
+  it("accepts the slider's sizes only", () => {
+    expect([80, 95, 100, 135, 200].every(isUiSize)).toBe(true);
+    expect([0, 75, 92, 137.5, 205, "150", null].some(isUiSize)).toBe(false);
   });
 
   it("takes the backend's size, and the default for anything unknown", async () => {
@@ -17,9 +17,9 @@ describe("interface size", () => {
     expect(await loadUiSize()).toBe(150);
     expect(uiZoom()).toBe(1.5);
 
-    invoke.mockResolvedValueOnce(90);
-    expect(await saveUiSize(125)).toBe(100);
-    expect(invoke).toHaveBeenLastCalledWith("ui_size_set", { size: 125 });
+    invoke.mockResolvedValueOnce(92);
+    expect(await saveUiSize(135)).toBe(100);
+    expect(invoke).toHaveBeenLastCalledWith("ui_size_set", { size: 135 });
   });
 
   it("brings dropped files' positions into page pixels", async () => {

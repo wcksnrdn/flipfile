@@ -1,8 +1,8 @@
-import type { CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { DEFAULT_LOOK, type Look } from "../../app/lib/look";
 import { CUSTOM_THEME, THEMES, swatchColors, type Hues } from "../../app/lib/themes";
 import { cls } from "../../shared/cls";
-import { DEFAULT_UI_SIZE, UI_SIZES, type UiSize } from "../../shared/uiSize";
+import { DEFAULT_UI_SIZE, UI_SIZE_MAX, UI_SIZE_MIN, UI_SIZE_STEP, type UiSize } from "../../shared/uiSize";
 
 type Props = {
   /** The glass look; only where the ring has native glass (macOS) */
@@ -68,28 +68,53 @@ function Swatch({ name, hues, active, onPick, custom = false }: SwatchProps) {
   );
 }
 
-/** How large the circle, its labels and the panels are drawn */
-function SizePicker({ size, onSize }: { size: UiSize; onSize: (size: UiSize) => void }) {
+/** How large the circle, its labels and the panels are drawn; double-click to reset.
+ *  The slider sits in the page it zooms, so the size is applied once it is let go:
+ *  zooming under the pointer would move the thumb away from it. */
+function SizeSlider({ size, onSize }: { size: UiSize; onSize: (size: UiSize) => void }) {
+  const [draft, setDraft] = useState<UiSize | null>(null);
+  const pending = useRef<UiSize | null>(null);
+  const shown = draft ?? size;
+
+  const pick = (value: UiSize) => {
+    pending.current = value;
+    setDraft(value);
+  };
+  const commit = () => {
+    const value = pending.current;
+    pending.current = null;
+    setDraft(null);
+    if (value !== null && value !== size) onSize(value);
+  };
+
   return (
-    <div className="ws-look-size">
+    <label
+      className="ws-look-slider"
+      onDoubleClick={() => onSize(DEFAULT_UI_SIZE)}
+      title={`Double-click to reset to ${DEFAULT_UI_SIZE}%`}
+    >
       <span className="ws-look-row">
         <span>Size</span>
-        <span className="ws-look-value">Circle, labels and panels</span>
+        <span className="ws-look-value">{shown}%</span>
       </span>
-      <div className="ws-size-group" role="group" aria-label="Size">
-        {UI_SIZES.map((s) => (
-          <button
-            key={s}
-            type="button"
-            className={cls("ws-size-btn", size === s && "active")}
-            onClick={() => onSize(s)}
-            aria-pressed={size === s}
-          >
-            {s}%
-          </button>
-        ))}
-      </div>
-    </div>
+      <input
+        type="range"
+        min={UI_SIZE_MIN}
+        max={UI_SIZE_MAX}
+        step={UI_SIZE_STEP}
+        value={shown}
+        onChange={(e) => pick(Number(e.target.value))}
+        // Let go anywhere, also outside the slider
+        onPointerDown={() => window.addEventListener("pointerup", commit, { once: true })}
+        onKeyUp={commit}
+        onBlur={commit}
+      />
+      <span className="ws-look-row ws-look-ends" aria-hidden="true">
+        <span>Smaller</span>
+        <span>Circle, labels and panels</span>
+        <span>Larger</span>
+      </span>
+    </label>
   );
 }
 
@@ -125,7 +150,9 @@ export default function RingLook({ look: glass, size, onSize }: Props) {
         )}
       </div>
 
-      <SizePicker size={size} onSize={onSize} />
+      <div className="ws-look-sliders">
+        <SizeSlider size={size} onSize={onSize} />
+      </div>
 
       {glass && look && <GlassLook look={look} onLook={glass.onChange} />}
     </div>
