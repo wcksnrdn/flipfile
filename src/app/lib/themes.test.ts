@@ -29,6 +29,14 @@ describe("themeTokens", () => {
   });
 });
 
+describe("THEMES", () => {
+  it("has a unique id for each theme, none of them the custom one", () => {
+    const ids = THEMES.map((t) => t.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).not.toContain(CUSTOM_THEME);
+  });
+});
+
 describe("themeHues", () => {
   it("uses the user's hues for the custom theme, and Midnight for an unknown one", () => {
     expect(themeHues(CUSTOM_THEME, { tint: 10, accent: 20 })).toEqual({ tint: 10, accent: 20 });

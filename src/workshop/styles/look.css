@@ -18,6 +18,20 @@
   gap: 8px;
 }
 
+.ws-look-behind {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ws-look-behind .ws-size-btn {
+  width: auto;
+  height: 24px;
+  padding: 0 11px;
+  font-size: 11px;
+}
+
 /* Side by side, or stacked when the card is narrow */
 .ws-look-sliders {
   display: grid;

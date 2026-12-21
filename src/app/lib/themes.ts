@@ -10,13 +10,20 @@ export type Theme = { id: string; name: string; hues: Hues };
 export const CUSTOM_THEME = "custom";
 export const DEFAULT_THEME = "midnight";
 
+// Around the colour wheel after the neutral one
 export const THEMES: Theme[] = [
   { id: "midnight", name: "Midnight", hues: { tint: null, accent: null } },
   { id: "ocean", name: "Ocean", hues: { tint: 210, accent: 198 } },
+  { id: "indigo", name: "Indigo", hues: { tint: 232, accent: 226 } },
   { id: "violet", name: "Violet", hues: { tint: 262, accent: 258 } },
+  { id: "orchid", name: "Orchid", hues: { tint: 292, accent: 298 } },
   { id: "rose", name: "Rose", hues: { tint: 338, accent: 342 } },
+  { id: "crimson", name: "Crimson", hues: { tint: 354, accent: 2 } },
   { id: "sunset", name: "Sunset", hues: { tint: 22, accent: 32 } },
+  { id: "amber", name: "Amber", hues: { tint: 40, accent: 45 } },
+  { id: "lime", name: "Lime", hues: { tint: 90, accent: 84 } },
   { id: "forest", name: "Forest", hues: { tint: 150, accent: 142 } },
+  { id: "teal", name: "Teal", hues: { tint: 178, accent: 170 } },
 ];
 
 /** The hues of a theme by id; a custom theme uses the hues the user set */

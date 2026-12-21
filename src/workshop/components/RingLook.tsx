@@ -101,7 +101,11 @@ function SizeSlider({ size, onSize }: { size: UiSize; onSize: (size: UiSize) => 
 export default function RingLook({ look: glass, size, onSize }: Props) {
   const look = glass?.value;
   const lookChanged =
-    !!look && (look.frost !== DEFAULT_LOOK.frost || look.shade !== DEFAULT_LOOK.shade || look.theme !== DEFAULT_LOOK.theme);
+    !!look &&
+    (look.frost !== DEFAULT_LOOK.frost ||
+      look.shade !== DEFAULT_LOOK.shade ||
+      look.theme !== DEFAULT_LOOK.theme ||
+      look.blur !== DEFAULT_LOOK.blur);
   const changed = lookChanged || size !== DEFAULT_UI_SIZE;
   const reset = () => {
     if (lookChanged) glass?.onChange(DEFAULT_LOOK);
@@ -137,12 +141,43 @@ export default function RingLook({ look: glass, size, onSize }: Props) {
   );
 }
 
-/** The theme picker and the frost / shade sliders (macOS, native glass) */
+/** What the circle's glass does with the window behind it */
+function BehindPicker({ blur, onBlur }: { blur: boolean; onBlur: (blur: boolean) => void }) {
+  const options = [
+    { value: true, label: "Blurred", title: "Blur what is behind the circle, so text behind it never crosses its labels" },
+    { value: false, label: "Clear", title: "Clear glass: what is behind stays sharp" },
+  ];
+  return (
+    <div className="ws-look-behind">
+      <span className="ws-look-row">
+        <span>Behind the circle</span>
+      </span>
+      <div className="ws-size-group" role="group" aria-label="Behind the circle">
+        {options.map((o) => (
+          <button
+            key={o.label}
+            type="button"
+            className={cls("ws-size-btn", blur === o.value && "active")}
+            onClick={() => onBlur(o.value)}
+            aria-pressed={blur === o.value}
+            title={o.title}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The theme picker, what is behind the circle, and the frost / shade sliders (macOS, native glass) */
 function GlassLook({ look, onLook }: { look: Look; onLook: (look: Look) => void }) {
   const custom = look.theme === CUSTOM_THEME;
   const setCustom = (hues: Partial<Look["custom"]>) => onLook({ ...look, custom: { ...look.custom, ...hues } });
   return (
     <>
+      <BehindPicker blur={look.blur} onBlur={(blur) => onLook({ ...look, blur })} />
+
       <div className="ws-themes" role="group" aria-label="Theme">
         {THEMES.map((t) => (
           <Swatch

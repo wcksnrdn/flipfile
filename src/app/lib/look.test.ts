@@ -23,6 +23,13 @@ describe("parseLook", () => {
     expect(parseLook('{"custom":{"tint":400,"accent":-30}}').custom).toEqual({ tint: 40, accent: 330 });
     expect(parseLook('{"custom":{"tint":"red"}}').custom).toEqual(DEFAULT_LOOK.custom);
   });
+
+  it("blurs behind the circle unless that was turned off", () => {
+    expect(DEFAULT_LOOK.blur).toBe(true);
+    expect(parseLook('{"frost":20}').blur).toBe(true); // saved before the option existed
+    expect(parseLook('{"blur":false}').blur).toBe(false);
+    expect(parseLook('{"blur":"no"}').blur).toBe(true);
+  });
 });
 
 describe("frostAlphas", () => {

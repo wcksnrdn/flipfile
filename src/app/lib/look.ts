@@ -2,14 +2,23 @@
 //   frost: how frosted the ring is, 0 (clear) to 100: its slices and the core in the middle
 //   shade: how dark the Workshop's card is over its glass, 0 (see-through) to 100 (solid)
 //   theme: a colour theme (themes.ts), and the two hues of the custom one
+//   blur: whether the circle blurs what is behind it (Regular glass) or bends it (Clear)
 
+import { setBlurBehind } from "./glass";
 import { CUSTOM_THEME, DEFAULT_THEME, THEMES, themeHues, themeTokens } from "./themes";
 
 export type CustomHues = { tint: number; accent: number };
-export type Look = { frost: number; shade: number; theme: string; custom: CustomHues };
+export type Look = { frost: number; shade: number; theme: string; custom: CustomHues; blur: boolean };
 
 const STORAGE_KEY = "flipfile.look.v1";
-export const DEFAULT_LOOK: Look = { frost: 55, shade: 35, theme: DEFAULT_THEME, custom: { tint: 190, accent: 172 } };
+export const DEFAULT_LOOK: Look = {
+  frost: 55,
+  shade: 35,
+  theme: DEFAULT_THEME,
+  custom: { tint: 190, accent: 172 },
+  // On, so a busy window behind (a page of text) never crosses the labels
+  blur: true,
+};
 
 // White laid over a slice at frost 100
 const MAX_FROST_ALPHA = 0.4;
@@ -44,7 +53,7 @@ export function shadeAlphas(shade: number) {
 export const clampHue = (n: number) => Math.round(((n % 360) + 360) % 360);
 
 /** Hands the theme's colours and the alphas to the stylesheets as custom properties */
-export function applyLook({ frost, shade, theme, custom }: Look) {
+export function applyLook({ frost, shade, theme, custom, blur }: Look) {
   const f = frostAlphas(frost);
   const s = shadeAlphas(shade);
   const root = document.documentElement.style;
@@ -57,6 +66,7 @@ export function applyLook({ frost, shade, theme, custom }: Look) {
   root.setProperty("--slice-halo", f.halo.toFixed(3));
   root.setProperty("--panel-shade", s.panel.toFixed(3));
   root.setProperty("--panel-card-shade", s.cards.toFixed(3));
+  setBlurBehind(blur);
 }
 
 const finite = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
@@ -79,6 +89,7 @@ export function parseLook(raw: string | null): Look {
         tint: hue(custom?.tint, DEFAULT_LOOK.custom.tint),
         accent: hue(custom?.accent, DEFAULT_LOOK.custom.accent),
       },
+      blur: typeof stored?.blur === "boolean" ? stored.blur : DEFAULT_LOOK.blur,
     };
   } catch {
     return DEFAULT_LOOK;
