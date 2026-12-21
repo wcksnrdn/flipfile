@@ -31,6 +31,7 @@ import { useRingPointer } from "./hooks/useRingPointer";
 import { useRingSelection } from "./hooks/useRingSelection";
 import { useScaleFactor } from "./hooks/useScaleFactor";
 import { useStatus } from "./hooks/useStatus";
+import { useUiSize } from "./hooks/useUiSize";
 import { useUpdater } from "./hooks/useUpdater";
 import { useWorkshop } from "./hooks/useWorkshop";
 import { useWorkspaces } from "./hooks/useWorkspaces";
@@ -77,6 +78,7 @@ export default function App() {
 
   const nativeGlass = useNativeGlass({ coreCenter, open, panelOpen: workshop.open || editor.open });
   const [look, setLook] = useLook();
+  const [uiSize, setUiSize] = useUiSize(() => sendGlass(coreCenter(), GLASS_OPEN).catch(() => {}));
   const { estimates, sliceSub } = useCompressEstimates({
     enabled: aiming,
     ring: nav.built.rings[nav.ringId],
@@ -211,6 +213,8 @@ export default function App() {
           onClose={() => workshop.toggle(false)}
           native={nativeGlass}
           look={nativeGlass ? { value: look, onChange: setLook } : undefined}
+          size={uiSize}
+          onSize={setUiSize}
         />
       )}
 

@@ -35,6 +35,8 @@
     "allow-summarize",
     "allow-summary-show",
     "allow-toast-show",
+    "allow-ui-size-get",
+    "allow-ui-size-set",
     "updater:default",
     "process:default"
   ]

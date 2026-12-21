@@ -38,14 +38,25 @@ const clamp = (n: number, min: number, max: number) => Math.round(Math.max(min, 
 // once (the Workshop, then the Photo Editor) must not interleave their steps
 let resizing: Promise<unknown> = Promise.resolve();
 
+type WindowRequest = { open: boolean; width: number; height: number; minWidth: number; minHeight: number };
+// What the window was last asked for, to ask again when the interface size changes
+let last: WindowRequest = { open: false, width: COMPACT_SIZE, height: COMPACT_SIZE, minWidth: COMPACT_SIZE, minHeight: COMPACT_SIZE };
+
+/** Sizes are page pixels; the backend draws them at the interface size, within the screen,
+ *  and answers with the size the page gets */
+const setWindow = (request: WindowRequest) => {
+  last = request;
+  return invoke<[number, number]>("set_workshop_window", request).then(([width, height]) => ({ width, height }));
+};
+
 /** Resizes the window between the bare circle and a panel (the Workshop, the Photo Editor);
  *  resolves once the window has its new size on screen */
 export function applyPanelWindow(open: boolean, size: Size = WORKSHOP_DEFAULT, min: Size = WORKSHOP_MIN): Promise<void> {
   const { width, height } = open ? size : { width: COMPACT_SIZE, height: COMPACT_SIZE };
   // All in one backend call, which keeps the window's top-left corner (and so the circle) in place
   const apply = () =>
-    invoke("set_workshop_window", { open, width, height, minWidth: min.width, minHeight: min.height }).then(() =>
-      settled(width, height)
+    setWindow({ open, width, height, minWidth: min.width, minHeight: min.height }).then((got) =>
+      settled(got.width, got.height)
     );
   const done = resizing.then(apply);
   resizing = done.catch(() => {});
@@ -67,8 +78,15 @@ function settled(width: number, height: number): Promise<void> {
   });
 }
 
-/** Resizes an open panel's window, kept within its limits; resolves once the window has the size */
+/** Resizes an open panel's window, kept within its limits and the screen; resolves with the size it got */
 export function resizePanelWindow(width: number, height: number, { min, max }: PanelSizing): Promise<Size> {
   const size = { width: clamp(width, min.width, max.width), height: clamp(height, min.height, max.height) };
-  return invoke("set_workshop_window", { open: true, ...size, minWidth: min.width, minHeight: min.height }).then(() => size);
+  return setWindow({ open: true, ...size, minWidth: min.width, minHeight: min.height });
+}
+
+/** The interface size changed: the window takes the same page size at the new one */
+export function refitWindow(): Promise<void> {
+  const done = resizing.then(() => setWindow(last)).then((got) => settled(got.width, got.height));
+  resizing = done.catch(() => {});
+  return done.catch(() => {});
 }

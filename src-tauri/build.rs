@@ -42,6 +42,8 @@ fn main() {
             "toast_current",
             "toast_fit",
             "toast_close",
+            "ui_size_get",
+            "ui_size_set",
         ]),
     ))
     .expect("failed to run tauri-build");

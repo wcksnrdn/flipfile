@@ -1,5 +1,6 @@
 import type { PhysicalPosition } from "@tauri-apps/api/dpi";
 import { IS_MAC, IS_WINDOWS } from "../shared/platform";
+import { uiZoom } from "../shared/uiSize";
 
 // Single source of truth for the ring layout. Both the segment layout (App.tsx)
 // and the drop hit-testing below are derived from these values, so they cannot drift.
@@ -574,14 +575,14 @@ export type Point = { x: number; y: number };
 // - macOS (WKWebView): NSDraggingInfo.draggingLocation -> points, i.e. already logical
 //   (dividing by devicePixelRatio halves the position on Retina; this was the drop bug).
 // - Linux (WebKitGTK): GTK widget coordinates -> already logical.
+// Either way the result is in logical pixels, which the interface size (uiSize.ts) zooms
+// into CSS pixels.
 const POSITION_IS_PHYSICAL = IS_WINDOWS;
 
 export function toCssPoint(position: PhysicalPosition, scaleFactor: number): Point {
-  if (POSITION_IS_PHYSICAL) {
-    const p = position.toLogical(scaleFactor);
-    return { x: p.x, y: p.y };
-  }
-  return { x: position.x, y: position.y };
+  const p = POSITION_IS_PHYSICAL ? position.toLogical(scaleFactor) : position;
+  const zoom = uiZoom();
+  return { x: p.x / zoom, y: p.y / zoom };
 }
 
 export type Zone = { kind: "core" } | { kind: "item"; index: number; item: Item };

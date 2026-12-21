@@ -8,6 +8,8 @@
 // the native effects only cover the whole window rectangle, so those platforms keep
 // the CSS-only glass.
 
+use tauri::Manager;
+
 #[cfg(target_os = "macos")]
 mod imp {
     use std::cell::RefCell;
@@ -174,6 +176,9 @@ pub fn set_glass(
     let clear = width.is_none() && height.is_none();
     let alpha = alpha.filter(|a| a.is_finite()).unwrap_or(1.0).clamp(0.0, 1.0);
     let (width, height, radius) = (width.unwrap_or(diameter), height.unwrap_or(diameter), radius.unwrap_or(diameter / 2.0));
+    // The page sends page pixels; the window's views are placed in logical ones
+    let k = crate::ui_size::scale(window.app_handle());
+    let (cx, cy, width, height, radius) = (cx * k, cy * k, width * k, height * k, radius * k);
     // Values come from the UI: keep them sane before they reach AppKit.
     if ![cx, cy, width, height, radius].iter().all(|v| v.is_finite()) {
         return false;

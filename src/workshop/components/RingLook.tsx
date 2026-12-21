@@ -2,10 +2,13 @@ import type { CSSProperties } from "react";
 import { DEFAULT_LOOK, type Look } from "../../app/lib/look";
 import { CUSTOM_THEME, THEMES, swatchColors, type Hues } from "../../app/lib/themes";
 import { cls } from "../../shared/cls";
+import { DEFAULT_UI_SIZE, UI_SIZES, type UiSize } from "../../shared/uiSize";
 
 type Props = {
-  look: Look;
-  onLook: (look: Look) => void;
+  /** The glass look; only where the ring has native glass (macOS) */
+  look?: { value: Look; onChange: (look: Look) => void };
+  size: UiSize;
+  onSize: (size: UiSize) => void;
 };
 
 type SliderProps = {
@@ -65,24 +68,56 @@ function Swatch({ name, hues, active, onPick, custom = false }: SwatchProps) {
   );
 }
 
-/** Step 4: how the glass looks (macOS): a colour theme, the slices' frost and the Workshop card's shade */
-export default function RingLook({ look, onLook }: Props) {
-  const changed =
-    look.frost !== DEFAULT_LOOK.frost || look.shade !== DEFAULT_LOOK.shade || look.theme !== DEFAULT_LOOK.theme;
-  const custom = look.theme === CUSTOM_THEME;
-  const setCustom = (hues: Partial<Look["custom"]>) => onLook({ ...look, custom: { ...look.custom, ...hues } });
+/** How large the circle, its labels and the panels are drawn */
+function SizePicker({ size, onSize }: { size: UiSize; onSize: (size: UiSize) => void }) {
+  return (
+    <div className="ws-look-size">
+      <span className="ws-look-row">
+        <span>Size</span>
+        <span className="ws-look-value">Circle, labels and panels</span>
+      </span>
+      <div className="ws-size-group" role="group" aria-label="Size">
+        {UI_SIZES.map((s) => (
+          <button
+            key={s}
+            type="button"
+            className={cls("ws-size-btn", size === s && "active")}
+            onClick={() => onSize(s)}
+            aria-pressed={size === s}
+          >
+            {s}%
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Step 4: how the ring looks: its size everywhere, and on macOS a colour theme, the slices'
+ *  frost and the Workshop card's shade */
+export default function RingLook({ look: glass, size, onSize }: Props) {
+  const look = glass?.value;
+  const lookChanged =
+    !!look && (look.frost !== DEFAULT_LOOK.frost || look.shade !== DEFAULT_LOOK.shade || look.theme !== DEFAULT_LOOK.theme);
+  const changed = lookChanged || size !== DEFAULT_UI_SIZE;
+  const reset = () => {
+    if (lookChanged) glass?.onChange(DEFAULT_LOOK);
+    if (size !== DEFAULT_UI_SIZE) onSize(DEFAULT_UI_SIZE);
+  };
   return (
     <div className="ws-look">
       <div className="ws-look-head">
         <div className="ws-workbench-title-group">
           <span className="ws-section-label">4. Ring Look</span>
-          <span className="ws-workbench-hint">Colours and glass. The center of the ring stays clear.</span>
+          <span className="ws-workbench-hint">
+            {glass ? "Size, colours and glass. The center of the ring stays clear." : "How large the circle and its labels are."}
+          </span>
         </div>
         {changed && (
           <button
             type="button"
             className="ws-btn ws-btn-ghost ws-btn-sm"
-            onClick={() => onLook(DEFAULT_LOOK)}
+            onClick={reset}
             title="Back to the default look"
           >
             Reset Default
@@ -90,6 +125,19 @@ export default function RingLook({ look, onLook }: Props) {
         )}
       </div>
 
+      <SizePicker size={size} onSize={onSize} />
+
+      {glass && look && <GlassLook look={look} onLook={glass.onChange} />}
+    </div>
+  );
+}
+
+/** The theme picker and the frost / shade sliders (macOS, native glass) */
+function GlassLook({ look, onLook }: { look: Look; onLook: (look: Look) => void }) {
+  const custom = look.theme === CUSTOM_THEME;
+  const setCustom = (hues: Partial<Look["custom"]>) => onLook({ ...look, custom: { ...look.custom, ...hues } });
+  return (
+    <>
       <div className="ws-themes" role="group" aria-label="Theme">
         {THEMES.map((t) => (
           <Swatch
@@ -144,6 +192,6 @@ export default function RingLook({ look, onLook }: Props) {
           onReset={() => onLook({ ...look, shade: DEFAULT_LOOK.shade })}
         />
       </div>
-    </div>
+    </>
   );
 }

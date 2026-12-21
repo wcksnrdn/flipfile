@@ -46,14 +46,16 @@ export function useWindowResize(
   const onGripDown = (e: ReactPointerEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    const start = { x: e.screenX, y: e.screenY, width: window.innerWidth, height: window.innerHeight };
+    // The window grows from its top-left corner, so client coordinates (page pixels at
+    // every interface size) move with the pointer just like screen ones
+    const start = { x: e.clientX, y: e.clientY, width: window.innerWidth, height: window.innerHeight };
     setPreset("");
 
     let raf = 0;
     const onMove = (ev: PointerEvent) => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() =>
-        resize(start.width + (ev.screenX - start.x), start.height + (ev.screenY - start.y), "")
+        resize(start.width + (ev.clientX - start.x), start.height + (ev.clientY - start.y), "")
       );
     };
     const stop = () => {

@@ -1,4 +1,5 @@
-/* Step 4: the glass look (theme, slice frost, panel shade), shown where the ring has native glass */
+/* Step 4: the ring's look: its size everywhere, and the glass look (theme, slice frost,
+   panel shade) where the ring has native glass */
 
 .ws-look {
   background: rgba(0, 0, 0, 0.28);
@@ -15,6 +16,24 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+.ws-look-size {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ws-look-size .ws-size-group {
+  align-self: flex-start;
+}
+
+.ws-look-size .ws-size-btn {
+  width: auto;
+  height: 24px;
+  padding: 0 11px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Side by side, or stacked when the card is narrow */

@@ -5,6 +5,7 @@ mod platform; // OS integration: clipboard, glass, keys, codecs, tray
 mod state; // app state: grants, history, settings
 mod summary; // AI summaries with the on-device model (Apple Intelligence)
 mod toast; // notification bubbles beside the circle
+mod ui_size; // interface size: the circle and its windows drawn larger
 
 use std::sync::Mutex;
 
@@ -21,7 +22,9 @@ fn quit_app(app: tauri::AppHandle) {
 
 /// Sizes the main window between the bare circle and a panel beside it (the Workshop,
 /// the Photo Editor). The window always grows and shrinks from its top-left corner, where
-/// the circle sits (main in base.css), so the circle never moves on screen.
+/// the circle sits (main in base.css), so the circle never moves on screen. Sizes are page
+/// pixels: the window takes them at the interface size (ui_size.rs), no larger than the
+/// screen's usable area. Returns the size the page gets.
 #[tauri::command]
 fn set_workshop_window(
     window: tauri::WebviewWindow,
@@ -30,32 +33,38 @@ fn set_workshop_window(
     height: Option<f64>,
     min_width: Option<f64>,
     min_height: Option<f64>,
-) {
+) -> (f64, f64) {
     // Where the window is now: put back after resizing, whichever corner the platform
     // would otherwise keep (AppKit's frames grow from the bottom-left)
     let top_left = window.outer_position().ok();
-    if open {
-        let min_w = min_width.unwrap_or(720.0).clamp(720.0, 1800.0);
-        let min_h = min_height.unwrap_or(480.0).clamp(480.0, 1200.0);
-        let w = width.unwrap_or(940.0).clamp(min_w, 1800.0);
-        let h = height.unwrap_or(620.0).clamp(min_h, 1200.0);
-        let min = tauri::Size::Logical(tauri::LogicalSize::new(min_w, min_h));
-        let target = tauri::Size::Logical(tauri::LogicalSize::new(w, h));
+    let k = ui_size::scale(window.app_handle());
+    let logical = |w: f64, h: f64| tauri::Size::Logical(tauri::LogicalSize::new(w * k, h * k));
+    let size = if open {
+        // What fits on this screen, in page pixels
+        let (fit_w, fit_h) =
+            ui_size::work_area(&window).map_or((f64::INFINITY, f64::INFINITY), |(_, _, w, h)| (w / k, h / k));
+        let min_w = min_width.unwrap_or(720.0).clamp(720.0, 1800.0).min(fit_w);
+        let min_h = min_height.unwrap_or(480.0).clamp(480.0, 1200.0).min(fit_h);
+        let w = width.unwrap_or(940.0).clamp(min_w, 1800f64.min(fit_w).max(min_w));
+        let h = height.unwrap_or(620.0).clamp(min_h, 1200f64.min(fit_h).max(min_h));
         let _ = window.set_resizable(true);
-        let _ = window.set_min_size(Some(min));
+        let _ = window.set_min_size(Some(logical(min_w, min_h)));
         let _ = window.set_max_size(None::<tauri::Size>);
-        let _ = window.set_size(target);
+        let _ = window.set_size(logical(w, h));
+        (w, h)
     } else {
-        let orb = tauri::Size::Logical(tauri::LogicalSize::new(320.0, 320.0));
+        let orb = logical(320.0, 320.0);
         let _ = window.set_resizable(true);
         let _ = window.set_min_size(Some(orb));
         let _ = window.set_max_size(Some(orb));
         let _ = window.set_size(orb);
         let _ = window.set_resizable(false);
-    }
+        (320.0, 320.0)
+    };
     if let Some(position) = top_left {
         let _ = window.set_position(position);
     }
+    size
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -105,6 +114,12 @@ pub fn run() {
             app.manage(Mutex::new(history::History::load(history_file)));
             let settings_file = app.path().app_data_dir().ok().map(|d| d.join("settings.json"));
             app.manage(Mutex::new(settings::Settings::load(settings_file)));
+            // Interface size (Ring Look): zoom the circle's page and size its window before it shows
+            if let Some(main) = app.get_webview_window("main") {
+                ui_size::zoom(&main);
+                set_workshop_window(main.clone(), false, None, None, None, None);
+                let _ = main.center();
+            }
 
             tray::setup(app.handle())?;
             // "Keep on Top" (tray menu): the circle stays above other windows while shown
@@ -157,7 +172,9 @@ pub fn run() {
             toast::toast_show,
             toast::toast_current,
             toast::toast_fit,
-            toast::toast_close
+            toast::toast_close,
+            ui_size::ui_size_get,
+            ui_size::ui_size_set
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
