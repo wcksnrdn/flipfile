@@ -60,6 +60,17 @@ jobs:
 
       - run: npm ci
 
+      # The release's notes are this version's section of CHANGELOG.md. tauri-action also
+      # puts them in latest.json, where the in-app update window shows them as "What's new".
+      - name: Release notes from the CHANGELOG
+        id: notes
+        shell: bash
+        run: |
+          version=$(node -p "require('./package.json').version")
+          notes=$(awk -v v="$version" 'index($0, "## [" v "]") == 1 { on = 1; next } on && /^## \[/ { exit } on' CHANGELOG.md)
+          [ -n "$(echo "$notes" | tr -d '[:space:]')" ] || notes="Download the installer for your OS from the assets below."
+          { echo "body<<FLIPFILE_NOTES"; echo "$notes"; echo "FLIPFILE_NOTES"; } >> "$GITHUB_OUTPUT"
+
       # beforeBuildCommand runs fetch-pdfium; pin the platform so the Intel macOS
       # build (made on an Apple Silicon runner) bundles the x64 library.
       - uses: tauri-apps/tauri-action@v0
@@ -73,7 +84,7 @@ jobs:
         with:
           tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
           releaseName: "flipfile v__VERSION__"
-          releaseBody: "Download the installer for your OS from the assets below."
+          releaseBody: ${{ steps.notes.outputs.body }}
           releaseDraft: true
           prerelease: false
           args: --target ${{ matrix.target }}

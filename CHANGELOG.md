@@ -6,6 +6,42 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-21
+
+### Added
+
+- **Ring size** in the Ring Workshop (Ring Look): the circle and its labels from 80 to
+  200%, changing as the slider moves. Panels beside the circle keep their own size.
+- **17 more themes** (macOS): Slate, Champagne, Mocha, Navy, Indigo, Plum, Orchid,
+  Sakura, Burgundy, Crimson, Copper, Amber, Gold, Olive, Lime, Emerald and Teal, 23 in
+  all plus your own colours.
+- **Behind the circle** (macOS): the circle blurs what is behind it, so a page full of
+  text never runs through its labels. Choose Clear in Ring Look for the old clear glass.
+- **MP4 and MOV keep their video** when ffmpeg is installed: H.264 and HEVC are copied
+  instead of encoded again, which takes a fraction of a second. Other videos use the
+  Mac's hardware encoder. Fixes #92, reported by
+  [@mauriciomendoza93-eng](https://github.com/mauriciomendoza93-eng).
+- A converting video shows how far along it is, and **Esc** on a busy circle stops the
+  batch. Quitting flipfile stops every tool it started.
+
+### Changed
+
+- The middle of the circle takes the theme too, with the same frost as the slices and a
+  shade under its text, so it reads over a white page. It has a polished finish now, and
+  "Slice frost" is called "Frost".
+- The update window shows the version you have and the new one, and what is new as a
+  readable list. Downloads show their progress in MB.
+- Closing the ring: the slices fall back into the circle smoothly.
+- Ring Look is grouped into Size, Theme and Glass, with the themes in an even grid.
+- The install scripts check every download against the release's SHA256SUMS.txt and
+  stop if it does not match. The macOS script no longer clears file attributes, and the
+  Homebrew cask now says why it removes the quarantine flag.
+- npm dependencies are pinned to exact versions.
+
+### Fixed
+
+- A video that is stopped or fails no longer leaves a half-written file behind.
+
 ## [0.17.0] - 2026-12-16
 
 ### Added

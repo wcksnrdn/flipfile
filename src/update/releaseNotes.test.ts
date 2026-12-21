@@ -27,6 +27,27 @@ describe("parseNotes", () => {
     ]);
   });
 
+  it("joins a point wrapped over lines, as CHANGELOG.md writes them", () => {
+    const changelog = `### Added
+
+- **Ring size** in the Ring Workshop: the circle from 80 to
+  200%, as the slider moves.
+- Short one.
+  Same point.
+
+A paragraph that
+  goes on.`;
+    expect(parseNotes(changelog)).toEqual([
+      { kind: "heading", text: "Added" },
+      {
+        kind: "item",
+        parts: [{ text: "Ring size", bold: true }, { text: " in the Ring Workshop: the circle from 80 to 200%, as the slider moves." }],
+      },
+      { kind: "item", parts: [{ text: "Short one. Same point." }] },
+      { kind: "text", parts: [{ text: "A paragraph that goes on." }] },
+    ]);
+  });
+
   it("has nothing to show for an empty body", () => {
     expect(parseNotes(undefined)).toEqual([]);
     expect(parseNotes("  \n\n")).toEqual([]);
