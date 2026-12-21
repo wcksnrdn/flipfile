@@ -1,5 +1,5 @@
 // How the glass looks on macOS, set in the Ring Workshop's Ring Look section:
-//   frost: how frosted the ring's slices are, 0 (clear) to 100; the core always stays clear
+//   frost: how frosted the ring is, 0 (clear) to 100: its slices and the core in the middle
 //   shade: how dark the Workshop's card is over its glass, 0 (see-through) to 100 (solid)
 //   theme: a colour theme (themes.ts), and the two hues of the custom one
 
@@ -17,13 +17,22 @@ const MAX_FROST_ALPHA = 0.4;
 export const clampLevel = (n: number) => Math.round(Math.min(100, Math.max(0, n)));
 
 /**
- * The white over the slices (Back / More a touch lighter, the lobby's categories a touch
- * stronger), and the dark band and halo that keep the white labels readable on it
+ * The white over the slices and the core (Back / More a touch lighter, the lobby's
+ * categories a touch stronger), and the dark band, core shade and halo that keep the white
+ * text readable on it. The core's shade never goes fully clear: its text is the largest,
+ * and it would vanish over a bright window.
  */
 export function frostAlphas(frost: number) {
   const t = clampLevel(frost) / 100;
   const a = t * MAX_FROST_ALPHA;
-  return { slice: a, nav: a * 0.75, category: Math.min(1, a * 1.25), band: 0.3 + t * 0.3, halo: 0.35 + t * 0.35 };
+  return {
+    slice: a,
+    nav: a * 0.75,
+    category: Math.min(1, a * 1.25),
+    band: 0.3 + t * 0.3,
+    core: 0.4 + t * 0.3,
+    halo: 0.35 + t * 0.35,
+  };
 }
 
 /** The Workshop card's shade over its glass, and the cards inside it a step darker */
@@ -44,6 +53,7 @@ export function applyLook({ frost, shade, theme, custom }: Look) {
   root.setProperty("--slice-frost-nav", f.nav.toFixed(3));
   root.setProperty("--slice-frost-category", f.category.toFixed(3));
   root.setProperty("--slice-band", f.band.toFixed(3));
+  root.setProperty("--core-shade", f.core.toFixed(3));
   root.setProperty("--slice-halo", f.halo.toFixed(3));
   root.setProperty("--panel-shade", s.panel.toFixed(3));
   root.setProperty("--panel-card-shade", s.cards.toFixed(3));

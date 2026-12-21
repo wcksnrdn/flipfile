@@ -38,15 +38,30 @@
 }
 
 /* Native clear glass underneath (macOS) bends the desktop itself, so anything painted on
-   top only frosts it over. Keep a faint shade for the text, a bright bezel where the rim
-   thickens, and a rim lit from the top left with a weaker reflection on the far side. */
+   top only frosts it over. The core takes the theme like the slices do: its frost (Ring
+   Look's frost, src/app/lib/look.ts) with the theme's shade over it, darkest under the text
+   and fading toward the rim, so the text reads over a bright window too. On top, a bright
+   bezel where the rim thickens, and a rim lit from the top left. The fallbacks match the
+   default look. */
 .stage.native .glass {
   background:
     radial-gradient(circle, transparent 64%, rgba(255, 255, 255, 0.1) 100%),
     radial-gradient(120% 85% at 30% 10%, rgba(255, 255, 255, 0.07), transparent 50%),
-    rgba(var(--theme-tint-rgb, 16, 18, 26), 0.1);
+    radial-gradient(
+      circle,
+      rgba(var(--theme-tint-rgb, 16, 18, 26), var(--core-shade, 0.565)) 0%,
+      rgba(var(--theme-tint-rgb, 16, 18, 26), calc(var(--core-shade, 0.565) * 0.55)) 100%
+    ),
+    rgba(var(--theme-frost-rgb, 255, 255, 255), var(--slice-frost, 0.22));
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+/* The same soft dark halo as the slices' labels */
+.stage.native .core {
+  text-shadow:
+    0 0 3px rgba(0, 0, 0, var(--slice-halo, 0.54)),
+    0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
 .stage.native .glass::after {

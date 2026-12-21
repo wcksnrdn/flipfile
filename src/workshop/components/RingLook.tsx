@@ -113,7 +113,7 @@ export default function RingLook({ look: glass, size, onSize }: Props) {
         <div className="ws-workbench-title-group">
           <span className="ws-section-label">4. Ring Look</span>
           <span className="ws-workbench-hint">
-            {glass ? "Size, colours and glass. The center of the ring stays clear." : "How large the circle and its labels are drawn."}
+            {glass ? "Size, colours and glass, for the whole circle." : "How large the circle and its labels are drawn."}
           </span>
         </div>
         {changed && (
@@ -183,7 +183,7 @@ function GlassLook({ look, onLook }: { look: Look; onLook: (look: Look) => void 
 
       <div className="ws-look-sliders">
         <LookSlider
-          label="Slice frost"
+          label="Frost"
           value={look.frost}
           ends={["Clear", "Frosted"]}
           onChange={(frost) => onLook({ ...look, frost })}

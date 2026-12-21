@@ -67,8 +67,8 @@
   filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.25));
 }
 
-/* With clear native glass behind, the slices get a light milky frost (the core stays
-   clear) so their labels read over a busy desktop. How much is set in the Ring Workshop
+/* With clear native glass behind, the slices get a light milky frost (the core too:
+   glass.css) so their labels read over a busy desktop. How much is set in the Ring Workshop
    (src/app/lib/look.ts); the fallbacks match its default. */
 .stage.native .segment-body {
   fill: rgba(var(--theme-frost-rgb, 255, 255, 255), var(--slice-frost, 0.22));

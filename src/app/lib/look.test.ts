@@ -41,6 +41,12 @@ describe("frostAlphas", () => {
     expect(frostAlphas(100).halo).toBeGreaterThan(frostAlphas(0).halo);
     expect(frostAlphas(100).band).toBeGreaterThan(frostAlphas(0).band);
   });
+
+  it("keeps a shade under the core's text, even with no frost", () => {
+    expect(frostAlphas(0).core).toBeGreaterThan(0);
+    expect(frostAlphas(100).core).toBeGreaterThan(frostAlphas(0).core);
+    expect(frostAlphas(100).core).toBeLessThanOrEqual(1);
+  });
 });
 
 describe("shadeAlphas", () => {
