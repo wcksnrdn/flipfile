@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Point } from "../../rings/dropTarget";
+import { RING_SCALE_EVENT } from "../../shared/uiSize";
 import { easeInOut, easeOutBack, GLASS_IDLE, GLASS_OPEN, sendGlass } from "../lib/glass";
 
 const GROW_MS = 420;
@@ -45,6 +46,14 @@ export function useNativeGlass({ coreCenter, open, panelOpen }: Options) {
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
   }, [open, nativeGlass, coreCenter]);
+
+  // A new ring size moves the circle and changes its size: the disc follows at the size it
+  // has now (idle or open). Not tied to nativeGlass, which may still be unknown then.
+  useEffect(() => {
+    const follow = () => sendGlass(coreCenter(), size.current).catch(() => {});
+    window.addEventListener(RING_SCALE_EVENT, follow);
+    return () => window.removeEventListener(RING_SCALE_EVENT, follow);
+  }, [coreCenter]);
 
   // Keep the disc aligned with the ring center whenever the panel's window is resized
   useEffect(() => {

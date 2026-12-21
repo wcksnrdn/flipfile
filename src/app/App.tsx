@@ -78,7 +78,7 @@ export default function App() {
 
   const nativeGlass = useNativeGlass({ coreCenter, open, panelOpen: workshop.open || editor.open });
   const [look, setLook] = useLook();
-  const [uiSize, setUiSize] = useUiSize(() => sendGlass(coreCenter(), GLASS_OPEN).catch(() => {}));
+  const [uiSize, setUiSize] = useUiSize();
   const { estimates, sliceSub } = useCompressEstimates({
     enabled: aiming,
     ring: nav.built.rings[nav.ringId],
