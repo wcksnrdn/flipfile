@@ -5,7 +5,7 @@
 //   blur: whether the circle blurs what is behind it (Regular glass) or bends it (Clear)
 
 import { setBlurBehind } from "./glass";
-import { CUSTOM_THEME, DEFAULT_THEME, THEMES, themeHues, themeTokens } from "./themes";
+import { CUSTOM_THEME, DEFAULT_THEME, THEMES, themeHues, themeTokens, themeTone } from "./themes";
 
 export type CustomHues = { tint: number; accent: number };
 export type Look = { frost: number; shade: number; theme: string; custom: CustomHues; blur: boolean };
@@ -57,7 +57,7 @@ export function applyLook({ frost, shade, theme, custom, blur }: Look) {
   const f = frostAlphas(frost);
   const s = shadeAlphas(shade);
   const root = document.documentElement.style;
-  for (const [name, value] of Object.entries(themeTokens(themeHues(theme, custom)))) root.setProperty(name, value);
+  for (const [name, value] of Object.entries(themeTokens(themeHues(theme, custom), themeTone(theme)))) root.setProperty(name, value);
   root.setProperty("--slice-frost", f.slice.toFixed(3));
   root.setProperty("--slice-frost-nav", f.nav.toFixed(3));
   root.setProperty("--slice-frost-category", f.category.toFixed(3));

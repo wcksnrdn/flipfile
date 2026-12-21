@@ -45,6 +45,7 @@
    default look. */
 .stage.native .glass {
   background:
+    var(--core-gloss),
     radial-gradient(circle, transparent 64%, rgba(255, 255, 255, 0.1) 100%),
     radial-gradient(120% 85% at 30% 10%, rgba(255, 255, 255, 0.07), transparent 50%),
     radial-gradient(
@@ -55,6 +56,15 @@
     rgba(var(--theme-frost-rgb, 255, 255, 255), var(--slice-frost, 0.22));
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+/* Without native glass (Windows, Linux) the core keeps its nearly solid glass, polished the same way */
+.stage:not(.native) .core.glass {
+  background:
+    var(--core-gloss),
+    radial-gradient(120% 85% at 30% 10%, var(--glass-light), transparent 55%),
+    radial-gradient(90% 60% at 70% 100%, rgba(255, 255, 255, 0.08), transparent 70%),
+    var(--glass-tint);
 }
 
 /* The same soft dark halo as the slices' labels */

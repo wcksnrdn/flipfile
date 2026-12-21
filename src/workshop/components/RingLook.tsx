@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { DEFAULT_LOOK, type Look } from "../../app/lib/look";
-import { CUSTOM_THEME, THEMES, swatchColors, type Hues } from "../../app/lib/themes";
+import { CUSTOM_THEME, THEMES, swatchColors, type Hues, type Tone } from "../../app/lib/themes";
 import { cls } from "../../shared/cls";
 import { DEFAULT_UI_SIZE, UI_SIZE_MAX, UI_SIZE_MIN, type UiSize } from "../../shared/uiSize";
 
@@ -48,11 +48,11 @@ function LookSlider({ label, value, ends, onChange, onReset, hue = false }: Slid
   );
 }
 
-type SwatchProps = { name: string; hues: Hues; active: boolean; onPick: () => void; custom?: boolean };
+type SwatchProps = { name: string; hues: Hues; tone?: Tone; active: boolean; onPick: () => void; custom?: boolean };
 
 /** One theme in the picker: its shade with a dot of its accent */
-function Swatch({ name, hues, active, onPick, custom = false }: SwatchProps) {
-  const { tint, accent } = swatchColors(hues);
+function Swatch({ name, hues, tone, active, onPick, custom = false }: SwatchProps) {
+  const { tint, accent } = swatchColors(hues, tone);
   const style = { "--swatch-tint": tint, "--swatch-accent": accent } as CSSProperties;
   return (
     <button
@@ -184,6 +184,7 @@ function GlassLook({ look, onLook }: { look: Look; onLook: (look: Look) => void 
             key={t.id}
             name={t.name}
             hues={t.hues}
+            tone={t.tone}
             active={look.theme === t.id}
             onPick={() => onLook({ ...look, theme: t.id })}
           />
