@@ -44,6 +44,18 @@
   transition-delay: calc(var(--i) * 25ms);
 }
 
+/* Closing (the Workshop closes, files were dropped): the slices are drawn into the core.
+   Each pulls out a touch first, then falls inward faster and faster (an ease-in with a
+   little anticipation), turning as it shrinks into the core, and fades only on arrival.
+   One after another, quicker than they came out. Switching rings while open keeps the
+   rule above. */
+.stage:not(.open) .segment {
+  transform: scale(0.32) rotate(-14deg);
+  transition:
+    transform 0.42s cubic-bezier(0.36, 0, 0.66, -0.56) calc(var(--i) * 12ms),
+    opacity 0.16s ease-in calc(0.26s + var(--i) * 12ms);
+}
+
 .stage.open .ring-layer.current .segment {
   opacity: 1;
   transform: none;

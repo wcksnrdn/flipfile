@@ -159,6 +159,11 @@
   border-color: rgba(255, 255, 255, 0.45);
 }
 
+/* Closing: the core swells back once the slices reach it, as if taking them in */
+.stage:not(.open) .core {
+  transition-delay: 0.18s, 0s;
+}
+
 .stage.open .core {
   --ring: rgba(255, 255, 255, 0.55);
   --ring-glow: rgba(255, 255, 255, 0.18);

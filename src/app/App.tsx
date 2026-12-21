@@ -61,8 +61,8 @@ export default function App() {
   const workspaces = useWorkspaces();
   const nav = useRingNavigation(workspaces.active, aiSupported);
   const selection = useRingSelection({ nav, coreCenter, scale });
-  const workshop = useWorkshop({ workspaces, nav, coreCenter, clearHover: () => selection.setHovered(null) });
-  const editor = useEditor({ coreCenter });
+  const workshop = useWorkshop({ workspaces, nav, clearHover: () => selection.setHovered(null) });
+  const editor = useEditor();
   const { chipDrag, startChipDrag } = useChipDrag({
     workspace: workspaces.active,
     ringToEdit: workshop.ringToEdit,
