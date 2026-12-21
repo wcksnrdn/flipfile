@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { DEFAULT_LOOK, type Look } from "../../app/lib/look";
 import { CUSTOM_THEME, THEMES, swatchColors, type Hues } from "../../app/lib/themes";
 import { cls } from "../../shared/cls";
-import { DEFAULT_UI_SIZE, UI_SIZE_MAX, UI_SIZE_MIN, UI_SIZE_STEP, type UiSize } from "../../shared/uiSize";
+import { DEFAULT_UI_SIZE, UI_SIZE_MAX, UI_SIZE_MIN, type UiSize } from "../../shared/uiSize";
 
 type Props = {
   /** The glass look; only where the ring has native glass (macOS) */
@@ -84,7 +84,7 @@ function SizeSlider({ size, onSize }: { size: UiSize; onSize: (size: UiSize) => 
         type="range"
         min={UI_SIZE_MIN}
         max={UI_SIZE_MAX}
-        step={UI_SIZE_STEP}
+        step={1}
         value={size}
         onChange={(e) => onSize(Number(e.target.value))}
       />

@@ -277,17 +277,17 @@ mod tests {
         let mut s = Settings::load(Some(file.clone()));
         assert_eq!(s.ui_size(), 100);
 
-        s.set_ui_size(135);
-        for ignored in [75, 205, 300, 137] {
+        s.set_ui_size(137);
+        for ignored in [0, 79, 201, 300] {
             s.set_ui_size(ignored);
         }
-        assert_eq!(Settings::load(Some(file.clone())).ui_size(), 135); // persisted
+        assert_eq!(Settings::load(Some(file.clone())).ui_size(), 137); // persisted
         s.set_ui_size(80);
         s.set_ui_size(200);
         assert_eq!(Settings::load(Some(file.clone())).ui_size(), 200); // both ends are sizes
 
         // A size edited into the file by hand counts as the default
-        fs::write(&file, r#"{ "resize": "1080p", "quality": "balanced", "ui_size": 92 }"#).unwrap();
+        fs::write(&file, r#"{ "resize": "1080p", "quality": "balanced", "ui_size": 250 }"#).unwrap();
         assert_eq!(Settings::load(Some(file)).ui_size(), 100);
         let _ = fs::remove_dir_all(&dir);
     }

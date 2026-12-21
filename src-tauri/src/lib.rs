@@ -41,7 +41,8 @@ fn set_workshop_window(
     let size = if open {
         // What fits on this screen
         let (fit_w, fit_h) = ui_size::work_area(&window).map_or((f64::INFINITY, f64::INFINITY), |(_, _, w, h)| (w, h));
-        let min_w = min_width.unwrap_or(720.0).clamp(720.0, 1800.0).min(fit_w);
+        // The page's minimum takes a smaller circle into account (720 at 100%)
+        let min_w = min_width.unwrap_or(720.0).clamp(560.0, 1800.0).min(fit_w);
         let min_h = min_height.unwrap_or(480.0).clamp(480.0, 1200.0).min(fit_h);
         let w = width.unwrap_or(940.0).clamp(min_w, 1800f64.min(fit_w).max(min_w));
         let h = height.unwrap_or(620.0).clamp(min_h, 1200f64.min(fit_h).max(min_h));

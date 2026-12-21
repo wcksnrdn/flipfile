@@ -9,14 +9,13 @@ use tauri::{AppHandle, Manager, WebviewWindow};
 
 use crate::state::settings::Settings;
 
-/// Percent, in steps of STEP (the slider in Ring Look)
+/// Whole percents (the slider in Ring Look)
 pub const MIN: u16 = 80;
 pub const MAX: u16 = 200;
-pub const STEP: u16 = 5;
 pub const DEFAULT: u16 = 100;
 
 pub fn valid(size: u16) -> bool {
-    (MIN..=MAX).contains(&size) && size.is_multiple_of(STEP)
+    (MIN..=MAX).contains(&size)
 }
 
 /// How many times its 100% size the circle is drawn

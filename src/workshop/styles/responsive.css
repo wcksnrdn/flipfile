@@ -1,40 +1,37 @@
-/* Narrow and short windows (size S). The circle never moves or shrinks here: it would
-   jump while the window grows past these widths. */
+/* Narrow and short panels (size S). The circle never moves or shrinks here: it would
+   jump while the window grows past these widths. Chosen by the panel's own size
+   (workshopWindow.ts), not the window's, which also grows with the circle. */
 
-/* Responsive rules for compact width (Size S / narrow window) and compact height */
-@media (max-width: 880px) {
-  main.workshop-open {
-    gap: 10px;
-    padding-right: 12px;
-  }
-
-  .workshop {
-    padding: 13px 14px 12px;
-    gap: 10px;
-  }
-
-  .ws-search {
-    width: 170px;
-  }
+:root.panel-w-880 main.workshop-open {
+  --panel-gap: 10px;
+  --panel-pad-r: 12px;
 }
 
-@media (max-height: 580px) {
-  .ws-subtitle,
-  .ws-helper-text,
-  .ws-mode-card-desc {
-    display: none;
-  }
+:root.panel-w-880 .workshop {
+  padding: 13px 14px 12px;
+  gap: 10px;
+}
 
-  .ws-header {
-    padding-bottom: 8px;
-  }
+:root.panel-w-880 .ws-search {
+  width: 170px;
+}
 
-  .ws-mode-card {
-    padding: 6px 10px;
-  }
+/* Short panels */
+:root.panel-h-580 .ws-subtitle,
+:root.panel-h-580 .ws-helper-text,
+:root.panel-h-580 .ws-mode-card-desc {
+  display: none;
+}
 
-  .ws-workbench {
-    padding: 8px 11px;
-    gap: 6px;
-  }
+:root.panel-h-580 .ws-header {
+  padding-bottom: 8px;
+}
+
+:root.panel-h-580 .ws-mode-card {
+  padding: 6px 10px;
+}
+
+:root.panel-h-580 .ws-workbench {
+  padding: 8px 11px;
+  gap: 6px;
 }

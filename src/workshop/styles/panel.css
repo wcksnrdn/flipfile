@@ -1,22 +1,27 @@
 /* The window while the Workshop is open, the panel and its scrolling body */
 
 main.workshop-open {
-  align-items: stretch;
-  gap: 16px;
-  padding: calc(10px * var(--ring-scale)) 16px 10px calc(10px * var(--ring-scale));
+  --panel-gap: 16px;
+  --panel-pad-r: 16px;
+  align-items: flex-start;
+  gap: var(--panel-gap);
+  padding: 10px var(--panel-pad-r) 10px calc(10px * var(--ring-scale));
 }
 
 /* The circle stays where it was before the Workshop opened (see main in base.css) */
 main.workshop-open .stage-box {
   flex-shrink: 0;
-  align-self: flex-start;
+  margin-top: calc(10px * var(--ring-scale) - 10px);
 }
 
+/* A panel beside the circle (the Workshop, the Photo Editor, Pages) keeps its own size
+   whatever the circle's: the window only adds the room a larger circle takes, so resizing
+   the circle moves the panel without reflowing it */
 .workshop {
   position: relative;
-  flex: 1;
-  min-width: 0;
-  height: 100%;
+  flex: none;
+  width: calc(var(--panel-base-w) - 310px - var(--panel-gap, 16px) - var(--panel-pad-r, 16px));
+  height: calc(var(--panel-base-h) - 20px);
   border-radius: 22px;
   padding: 16px 18px 14px;
   display: flex;

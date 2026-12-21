@@ -3,6 +3,9 @@
 :root {
   /* How many times its 100% size the circle is drawn (Ring Look's Size, uiSize.ts) */
   --ring-scale: 1;
+  /* The open panel's window at a 100% circle: its S / M / L size (workshopWindow.ts) */
+  --panel-base-w: 940px;
+  --panel-base-h: 620px;
   /* Monochrome glass accent: bright frosted white, dark text on top */
   --accent: #ffffff;
   --accent-2: #dfe2e8;

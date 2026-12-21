@@ -6,12 +6,14 @@ const invoke = vi.hoisted(() => vi.fn());
 vi.mock("@tauri-apps/api/core", () => ({ invoke }));
 
 const setProperty = vi.fn();
+const dispatchEvent = vi.fn();
 vi.stubGlobal("document", { documentElement: { style: { setProperty } } });
+vi.stubGlobal("window", { dispatchEvent });
 
 describe("ring size", () => {
-  it("accepts the slider's sizes only", () => {
-    expect([80, 95, 100, 135, 200].every(isUiSize)).toBe(true);
-    expect([0, 75, 92, 137.5, 205, "150", null].some(isUiSize)).toBe(false);
+  it("accepts the slider's whole percents only", () => {
+    expect([80, 95, 100, 137, 200].every(isUiSize)).toBe(true);
+    expect([0, 79, 137.5, 201, "150", null].some(isUiSize)).toBe(false);
   });
 
   it("draws the circle at the backend's size, and at 100% for anything unknown", async () => {
@@ -19,8 +21,9 @@ describe("ring size", () => {
     expect(await loadUiSize()).toBe(150);
     expect(ringScale()).toBe(1.5);
     expect(setProperty).toHaveBeenLastCalledWith("--ring-scale", "1.5");
+    expect(dispatchEvent).toHaveBeenCalledWith(expect.objectContaining({ type: "ring-scale" }));
 
-    expect(showUiSize(92)).toBe(100);
+    expect(showUiSize(250)).toBe(100);
     expect(setProperty).toHaveBeenLastCalledWith("--ring-scale", "1");
   });
 

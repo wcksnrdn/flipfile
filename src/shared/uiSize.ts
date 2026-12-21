@@ -5,15 +5,17 @@ import { invoke } from "@tauri-apps/api/core";
 // grows to fit (workshopWindow.ts); panels beside it keep their own sizes. Hit tests map
 // pointer positions back to the 100% ring with toRingPoint (rings/dropTarget.ts).
 
-/** Percent, in steps of UI_SIZE_STEP (the same limits as src-tauri/src/ui_size.rs) */
+/** Whole percents (the same limits as src-tauri/src/ui_size.rs) */
 export type UiSize = number;
 export const UI_SIZE_MIN = 80;
 export const UI_SIZE_MAX = 200;
-export const UI_SIZE_STEP = 5;
 export const DEFAULT_UI_SIZE: UiSize = 100;
 
 export const isUiSize = (v: unknown): v is UiSize =>
-  typeof v === "number" && Number.isInteger(v) && v >= UI_SIZE_MIN && v <= UI_SIZE_MAX && v % UI_SIZE_STEP === 0;
+  typeof v === "number" && Number.isInteger(v) && v >= UI_SIZE_MIN && v <= UI_SIZE_MAX;
+
+/** Fired on window each time the circle is drawn at a new size (panels' glass follows) */
+export const RING_SCALE_EVENT = "ring-scale";
 
 let current: UiSize = DEFAULT_UI_SIZE;
 
@@ -26,6 +28,7 @@ export const ringScale = () => current / 100;
 export function showUiSize(size: UiSize): UiSize {
   current = isUiSize(size) ? size : DEFAULT_UI_SIZE;
   document.documentElement.style.setProperty("--ring-scale", String(ringScale()));
+  window.dispatchEvent(new Event(RING_SCALE_EVENT));
   return current;
 }
 
