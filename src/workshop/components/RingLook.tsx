@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { DEFAULT_LOOK, type Look } from "../../app/lib/look";
 import { CUSTOM_THEME, THEMES, swatchColors, type Hues, type Tone } from "../../app/lib/themes";
 import { cls } from "../../shared/cls";
@@ -96,8 +96,20 @@ function SizeSlider({ size, onSize }: { size: UiSize; onSize: (size: UiSize) => 
   );
 }
 
-/** Step 4: how the ring looks: its size everywhere, and on macOS a colour theme, the slices'
- *  frost and the Workshop card's shade */
+/** One group in Ring Look: a small heading (with what is chosen on its right), then its controls */
+function LookGroup({ title, aside, children }: { title: string; aside?: string; children: ReactNode }) {
+  return (
+    <section className="ws-look-group" aria-label={title}>
+      <div className="ws-look-group-head">
+        <span className="ws-look-group-title">{title}</span>
+        {aside && <span className="ws-look-group-aside">{aside}</span>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** Step 4: how the ring looks: its size everywhere, and on macOS its colour theme and glass */
 export default function RingLook({ look: glass, size, onSize }: Props) {
   const look = glass?.value;
   const lookChanged =
@@ -132,11 +144,16 @@ export default function RingLook({ look: glass, size, onSize }: Props) {
         )}
       </div>
 
-      <div className="ws-look-sliders">
+      <LookGroup title="Size">
         <SizeSlider size={size} onSize={onSize} />
-      </div>
+      </LookGroup>
 
-      {glass && look && <GlassLook look={look} onLook={glass.onChange} />}
+      {glass && look && (
+        <>
+          <ThemeGroup look={look} onLook={glass.onChange} />
+          <GlassGroup look={look} onLook={glass.onChange} />
+        </>
+      )}
     </div>
   );
 }
@@ -149,9 +166,7 @@ function BehindPicker({ blur, onBlur }: { blur: boolean; onBlur: (blur: boolean)
   ];
   return (
     <div className="ws-look-behind">
-      <span className="ws-look-row">
-        <span>Behind the circle</span>
-      </span>
+      <span className="ws-look-label">Behind the circle</span>
       <div className="ws-size-group" role="group" aria-label="Behind the circle">
         {options.map((o) => (
           <button
@@ -170,14 +185,15 @@ function BehindPicker({ blur, onBlur }: { blur: boolean; onBlur: (blur: boolean)
   );
 }
 
-/** The theme picker, what is behind the circle, and the frost / shade sliders (macOS, native glass) */
-function GlassLook({ look, onLook }: { look: Look; onLook: (look: Look) => void }) {
+type GroupProps = { look: Look; onLook: (look: Look) => void };
+
+/** The colour themes in an even grid, and the custom theme's two hues (macOS, native glass) */
+function ThemeGroup({ look, onLook }: GroupProps) {
   const custom = look.theme === CUSTOM_THEME;
   const setCustom = (hues: Partial<Look["custom"]>) => onLook({ ...look, custom: { ...look.custom, ...hues } });
+  const current = custom ? "Custom" : (THEMES.find((t) => t.id === look.theme)?.name ?? "");
   return (
-    <>
-      <BehindPicker blur={look.blur} onBlur={(blur) => onLook({ ...look, blur })} />
-
+    <LookGroup title="Theme" aside={current}>
       <div className="ws-themes" role="group" aria-label="Theme">
         {THEMES.map((t) => (
           <Swatch
@@ -216,7 +232,15 @@ function GlassLook({ look, onLook }: { look: Look; onLook: (look: Look) => void 
           />
         </div>
       )}
+    </LookGroup>
+  );
+}
 
+/** What is behind the circle, its frost and the Workshop card's shade (macOS, native glass) */
+function GlassGroup({ look, onLook }: GroupProps) {
+  return (
+    <LookGroup title="Glass">
+      <BehindPicker blur={look.blur} onBlur={(blur) => onLook({ ...look, blur })} />
       <div className="ws-look-sliders">
         <LookSlider
           label="Frost"
@@ -233,6 +257,6 @@ function GlassLook({ look, onLook }: { look: Look; onLook: (look: Look) => void 
           onReset={() => onLook({ ...look, shade: DEFAULT_LOOK.shade })}
         />
       </div>
-    </>
+    </LookGroup>
   );
 }
