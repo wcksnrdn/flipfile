@@ -1,3 +1,4 @@
+import { SnowTop } from "../../christmas/WorkshopDecor";
 import { useState } from "react";
 import type { RingId } from "../../rings/dropTarget";
 import { cls } from "../../shared/cls";
@@ -19,6 +20,7 @@ export default function CatalogBrowser({ ring, slots, onPressChip }: Props) {
 
   return (
     <div className="ws-catalog">
+      <SnowTop from={310} />
       <div className="ws-catalog-head">
         <span className="ws-section-label">3. Format & Tool Catalog ({items.length})</span>
         <input

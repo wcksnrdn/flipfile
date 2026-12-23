@@ -56,6 +56,7 @@ export const clampHue = (n: number) => Math.round(((n % 360) + 360) % 360);
 export function applyLook({ frost, shade, theme, custom, blur }: Look) {
   const f = frostAlphas(frost);
   const s = shadeAlphas(shade);
+  document.documentElement.dataset.theme = theme;
   const root = document.documentElement.style;
   for (const [name, value] of Object.entries(themeTokens(themeHues(theme, custom), themeTone(theme)))) root.setProperty(name, value);
   root.setProperty("--slice-frost", f.slice.toFixed(3));

@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef } from "react";
 import { cls } from "../../shared/cls";
-import { useElementSize } from "../hooks/useElementSize";
+import { useElementSize } from "../../shared/useElementSize";
 import { isIdentityAdjust, NO_ADJUST, outputSize, type Crop, type Edits, type Size } from "../lib/pipeline";
 import { drawEdited, shownSize, tonedCanvas } from "../lib/render";
 import CropOverlay from "./CropOverlay";

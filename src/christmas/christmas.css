@@ -1,0 +1,456 @@
+/* The Christmas theme (Ring Look): the circle's hat, snow globe and snowy slices, and the
+   Workshop's lights, forest and snow. The parts under :root[data-theme="christmas"] restyle
+   what is always there; the rest belongs to elements drawn only while the theme is on.
+   (Shapes are inline SVG: the CSP allows no data: images.) */
+
+:root[data-theme="christmas"] {
+  --candy: repeating-linear-gradient(115deg, #d3202f 0 7px, #fbf4f1 7px 14px);
+  --candle: #ffd36b;
+}
+
+/* ─── The circle ─────────────────────────────────────────────────────────── */
+
+/* Snow falling around the circle, behind its glass; gone before the window's edges, so it
+   never looks cut off */
+.stage-snow {
+  position: absolute;
+  inset: -10px;
+  z-index: 0;
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 72%, transparent 99%);
+  mask-image: radial-gradient(circle closest-side, #000 72%, transparent 99%);
+}
+
+/* Falling snow (Snowfall.tsx): each layer drifts from side to side while its flakes fall by
+   one tile, half their canvas, and start over. Only transforms move. */
+.snow {
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snow-shake {
+  position: absolute;
+  inset: 0;
+}
+
+.snow-layer {
+  position: absolute;
+  inset: -40px;
+  animation: snow-drift calc(5s + var(--i) * 1.7s) ease-in-out calc(var(--i) * -2.3s) infinite alternate;
+}
+
+.snow-layer canvas {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 200%;
+  animation: snow-fall 20s linear infinite;
+}
+
+@keyframes snow-drift {
+  from {
+    transform: translateX(-7px);
+  }
+  to {
+    transform: translateX(7px);
+  }
+}
+
+@keyframes snow-fall {
+  to {
+    transform: translateY(50%);
+  }
+}
+
+/* The hat is turned around the circle's centre, then moved out to its edge: tipped on the
+   core while idle, and up onto the ring when that opens */
+.santa-hat {
+  --hat-turn: 15deg;
+  --hat-out: calc(var(--core) / -2);
+  --hat-scale: 1;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 160px;
+  height: 160px;
+  margin: -80px 0 0 -80px;
+  z-index: 3;
+  pointer-events: none;
+  transform: rotate(var(--hat-turn)) translateY(var(--hat-out)) scale(var(--hat-scale));
+  transition: transform 0.5s cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+
+/* Back on the core as it swells again (core.css) */
+.stage:not(.open) .santa-hat {
+  transition-delay: 0.14s;
+}
+
+.stage.open .santa-hat {
+  --hat-turn: 33deg;
+  --hat-out: -119px;
+  --hat-scale: 0.7;
+}
+
+.santa-hat svg,
+.hat-tail,
+.hat-sway {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Turning where the hat folds over: (14, -45) in its drawing */
+.hat-tail,
+.hat-sway {
+  transform-origin: 94px 35px;
+}
+
+.hat-fold,
+.hat-light {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.hat-fold {
+  stroke: #6d0a18;
+  stroke-opacity: 0.4;
+  stroke-width: 2.6;
+}
+
+.hat-light {
+  stroke: #ffb3b3;
+  stroke-opacity: 0.38;
+  stroke-width: 3;
+}
+
+/* The tip stirs in the wind now and then */
+.hat-sway {
+  animation: hat-sway 6s ease-in-out infinite;
+}
+
+@keyframes hat-sway {
+  0%,
+  55%,
+  100% {
+    transform: rotate(0deg);
+  }
+  66% {
+    transform: rotate(-5deg);
+  }
+  78% {
+    transform: rotate(3.5deg);
+  }
+  89% {
+    transform: rotate(-1.5deg);
+  }
+}
+
+/* The snow globe in the core, under its text */
+.globe {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  z-index: -1;
+}
+
+.globe-inside {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, rgba(13, 52, 66, 0.35), rgba(5, 26, 34, 0.55));
+}
+
+.globe-inside svg,
+.globe-snow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.globe-rim {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+}
+
+/* Keeps the globe inside the core's own stack */
+:root[data-theme="christmas"] .core {
+  isolation: isolate;
+}
+
+:root[data-theme="christmas"] .core-title,
+:root[data-theme="christmas"] .core-hint {
+  text-shadow:
+    0 0 4px rgba(2, 18, 14, 0.8),
+    0 1px 2px rgba(2, 18, 14, 0.7);
+}
+
+:root[data-theme="christmas"] .core-hint {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* The badge lies on the globe's snow: a red ribbon */
+:root[data-theme="christmas"] .core-badge {
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgba(60, 4, 12, 0.5);
+  background: linear-gradient(180deg, #e8414d, #b71929);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.55),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.25),
+    0 2px 5px rgba(40, 4, 10, 0.4);
+}
+
+:root[data-theme="christmas"] .core-workshop-btn:hover {
+  background: linear-gradient(180deg, #f5545f, #c81e2f);
+}
+
+/* Clear of the candy cane rim */
+:root[data-theme="christmas"] .progress {
+  inset: -10px;
+  width: calc(100% + 20px);
+  height: calc(100% + 20px);
+}
+
+:root[data-theme="christmas"] .progress-bar {
+  stroke: var(--candle);
+}
+
+:root[data-theme="christmas"] .segment.active .segment-sub {
+  fill: rgba(255, 255, 255, 0.88);
+}
+
+/* Snow on the slices (snowCaps.ts) */
+.segment-snow {
+  fill: #f7fbff;
+}
+
+.segment-snow-shade {
+  fill: #6f8fb0;
+  opacity: 0.5;
+}
+
+/* ─── The Workshop ───────────────────────────────────────────────────────── */
+
+:root[data-theme="christmas"] .workshop {
+  padding-top: 38px;
+}
+
+/* Behind the cards: .workshop is a stack of its own */
+.ws-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.ws-snow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.forest {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 130px;
+}
+
+.ws-lights {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
+  pointer-events: none;
+}
+
+.lights {
+  position: relative;
+  display: block;
+}
+
+.light-glow {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--glow), transparent 68%);
+  animation: twinkle 2.8s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.7s);
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* Snow along the top of a card, cut to its rounded corners */
+.snow-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 12px;
+  border-radius: 13px 13px 0 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+:root[data-theme="christmas"] .ws-workbench,
+:root[data-theme="christmas"] .ws-catalog,
+:root[data-theme="christmas"] .ws-look {
+  position: relative;
+  flex-shrink: 0;
+  padding-top: 21px;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* A longer title than usual: on one line, without its pill in a narrow panel */
+:root[data-theme="christmas"] .ws-title {
+  white-space: nowrap;
+}
+
+:root[data-theme="christmas"].panel-w-880 .ws-badge-pill {
+  display: none;
+}
+
+:root[data-theme="christmas"] .ws-badge-pill {
+  color: var(--candle);
+  border-color: rgba(255, 211, 107, 0.4);
+  background: rgba(255, 211, 107, 0.12);
+}
+
+:root[data-theme="christmas"] .ws-mode-card.active,
+:root[data-theme="christmas"] .ws-ring-tab.active {
+  border-color: var(--candle);
+  background: rgba(255, 211, 107, 0.16);
+}
+
+:root[data-theme="christmas"] .ws-btn-primary {
+  border-color: transparent;
+  background: linear-gradient(180deg, #e8414d, #bd1b2b);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.5),
+    0 3px 10px var(--accent-glow);
+}
+
+:root[data-theme="christmas"] .workshop.native .ws-cat-tab.active,
+:root[data-theme="christmas"] .workshop.native .ws-preset-pill.active {
+  background: linear-gradient(180deg, #e8414d, #bd1b2b);
+}
+
+/* The slots' numbers are baubles: red, gold, green */
+:root[data-theme="christmas"] .ws-slot-num {
+  --bauble: #c91f30;
+  color: #ffffff;
+  text-shadow: none;
+  background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.85), transparent 34%), var(--bauble);
+  box-shadow:
+    inset -1px -2px 3px rgba(0, 0, 0, 0.3),
+    0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="christmas"] .ws-slot-chip:nth-child(3n + 2) .ws-slot-num {
+  --bauble: #f0b93a;
+  color: #35240a;
+}
+
+:root[data-theme="christmas"] .ws-slot-chip:nth-child(3n) .ws-slot-num {
+  --bauble: #1b7a4f;
+}
+
+/* Sliders: a snowball on a candy cane */
+:root[data-theme="christmas"] .ws-look-slider:not(.hue) input[type="range"] {
+  height: 8px;
+  margin: 4px 0;
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 45%, rgba(40, 0, 6, 0.3)), var(--candy);
+}
+
+:root[data-theme="christmas"] .ws-look-slider:not(.hue) input[type="range"]::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  border: none;
+  background: radial-gradient(circle at 35% 28%, #ffffff 30%, #d3e1f0 75%, #aec4dc);
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.5);
+}
+
+/* ─── Its card in the theme picker (on every theme) ──────────────────────── */
+
+.xmas-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 64px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  overflow: hidden;
+  font-family: inherit;
+  color: #ffffff;
+  text-align: left;
+  background: linear-gradient(115deg, #7c1220, #15392f 48%, #0d2c3b) border-box;
+  cursor: pointer;
+  transition: border-color 0.14s ease;
+}
+
+.xmas-card:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.xmas-card.active {
+  border-color: #ffd36b;
+}
+
+.xmas-card-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.xmas-card-text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.xmas-card-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.xmas-card-desc {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow-layer,
+  .snow-layer canvas,
+  .hat-sway,
+  .light-glow {
+    animation: none;
+  }
+
+  .santa-hat {
+    transition-duration: 0.01s;
+  }
+}

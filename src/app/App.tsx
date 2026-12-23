@@ -9,6 +9,9 @@ import { photoName } from "../editor/hooks/usePhoto";
 import UpdateDialog from "../update/UpdateDialog";
 import WorkshopPanel from "../workshop/WorkshopPanel";
 import { PDF_PAGES, PHOTO_EDITOR } from "../workshop/workshop";
+import Snowfall from "../christmas/Snowfall";
+import SantaHat from "../christmas/SantaHat";
+import { ChristmasContext, isChristmas } from "../christmas/season";
 import ChipDragGhost from "./components/ChipDragGhost";
 import CoreDisc from "./components/CoreDisc";
 import RingSvg from "./components/RingSvg";
@@ -40,6 +43,7 @@ import { coreText } from "./lib/coreText";
 import { GLASS_OPEN, sendGlass } from "./lib/glass";
 import type { Execute } from "./lib/types";
 import "./styles/index.css";
+import "../christmas/christmas.css";
 
 const STAGE_STYLE = {
   "--stage": `${STAGE_SIZE}px`,
@@ -78,6 +82,7 @@ export default function App() {
 
   const nativeGlass = useNativeGlass({ coreCenter, open, panelOpen: workshop.open || editor.open });
   const [look, setLook] = useLook();
+  const christmas = isChristmas(look.theme);
   const [uiSize, setUiSize] = useUiSize();
   const { estimates, sliceSub } = useCompressEstimates({
     enabled: aiming,
@@ -178,6 +183,7 @@ export default function App() {
     >
       <div className="stage-box" style={STAGE_STYLE}>
         <div className={`stage ${open ? "open" : ""} ${nativeGlass ? "native" : ""}`}>
+          {christmas && <Snowfall className="stage-snow" count={46} seed={25} onStage />}
           <RingSvg
             rings={nav.ringList}
             paths={nav.built.paths}
@@ -185,6 +191,7 @@ export default function App() {
             hovered={selection.hovered}
             preset={selection.preset}
             subOf={sliceSub}
+            snowy={christmas}
           />
           <CoreDisc
             coreRef={coreRef}
@@ -198,26 +205,30 @@ export default function App() {
             chipOnCore={chipDrag?.targetSlice === "core"}
             gestures={coreGestures}
             onOpenWorkshop={() => workshop.toggle(true)}
+            snowGlobe={christmas}
           />
+          {christmas && <SantaHat />}
         </div>
       </div>
 
       {workshop.panel !== "hidden" && (
-        <WorkshopPanel
-          leaving={workshop.panel === "leaving"}
-          state={workspaces.state}
-          activeWorkspace={workspaces.active}
-          editingRing={workshop.editingRing}
-          {...workshop.panelHandlers}
-          onStartChipDrag={startChipDrag}
-          onWindowResized={() => sendGlass(coreCenter(), GLASS_OPEN).catch(() => {})}
-          onCheckUpdate={updater.checkNow}
-          onClose={() => workshop.toggle(false)}
-          native={nativeGlass}
-          look={nativeGlass ? { value: look, onChange: setLook } : undefined}
-          size={uiSize}
-          onSize={setUiSize}
-        />
+        <ChristmasContext value={christmas}>
+          <WorkshopPanel
+            leaving={workshop.panel === "leaving"}
+            state={workspaces.state}
+            activeWorkspace={workspaces.active}
+            editingRing={workshop.editingRing}
+            {...workshop.panelHandlers}
+            onStartChipDrag={startChipDrag}
+            onWindowResized={() => sendGlass(coreCenter(), GLASS_OPEN).catch(() => {})}
+            onCheckUpdate={updater.checkNow}
+            onClose={() => workshop.toggle(false)}
+            native={nativeGlass}
+            look={nativeGlass ? { value: look, onChange: setLook } : undefined}
+            size={uiSize}
+            onSize={setUiSize}
+          />
+        </ChristmasContext>
       )}
 
       {editor.request && editor.panel !== "hidden" && (

@@ -1,5 +1,7 @@
 import { useRef } from "react";
 import { usePanelGlass } from "../app/hooks/usePanelGlass";
+import { useChristmas } from "../christmas/season";
+import { WorkshopDecor } from "../christmas/WorkshopDecor";
 import type { Look } from "../app/lib/look";
 import type { UiSize } from "../shared/uiSize";
 import type { RingId } from "../rings/dropTarget";
@@ -71,6 +73,7 @@ export default function WorkshopPanel({
   onSize,
   leaving = false,
 }: Props) {
+  const christmas = useChristmas();
   const cardRef = useRef<HTMLElement>(null);
   usePanelGlass(cardRef, native);
   const ring = editableRing(activeWorkspace.mode, editingRing);
@@ -90,6 +93,7 @@ export default function WorkshopPanel({
 
   return (
     <section ref={cardRef} className={cls("workshop glass", native && "native", leaving && "leaving")} aria-label="Ring Workshop">
+      {christmas && <WorkshopDecor />}
       <WorkshopHeader
         sizePreset={resize.preset}
         onSizePreset={resize.applyPreset}

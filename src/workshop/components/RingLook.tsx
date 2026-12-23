@@ -1,6 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import { DEFAULT_LOOK, type Look } from "../../app/lib/look";
-import { CUSTOM_THEME, THEMES, swatchColors, type Hues, type Tone } from "../../app/lib/themes";
+import { CHRISTMAS_THEME, CUSTOM_THEME, THEMES, swatchColors, type Hues, type Tone } from "../../app/lib/themes";
+import ChristmasCard from "../../christmas/ChristmasCard";
+import { SnowTop } from "../../christmas/WorkshopDecor";
 import { cls } from "../../shared/cls";
 import { DEFAULT_UI_SIZE, UI_SIZE_MAX, UI_SIZE_MIN, type UiSize } from "../../shared/uiSize";
 
@@ -125,6 +127,7 @@ export default function RingLook({ look: glass, size, onSize }: Props) {
   };
   return (
     <div className="ws-look">
+      <SnowTop from={705} />
       <div className="ws-look-head">
         <div className="ws-workbench-title-group">
           <span className="ws-section-label">4. Ring Look</span>
@@ -194,8 +197,9 @@ function ThemeGroup({ look, onLook }: GroupProps) {
   const current = custom ? "Custom" : (THEMES.find((t) => t.id === look.theme)?.name ?? "");
   return (
     <LookGroup title="Theme" aside={current}>
+      <ChristmasCard active={look.theme === CHRISTMAS_THEME} onPick={() => onLook({ ...look, theme: CHRISTMAS_THEME })} />
       <div className="ws-themes" role="group" aria-label="Theme">
-        {THEMES.map((t) => (
+        {THEMES.filter((t) => !t.seasonal).map((t) => (
           <Swatch
             key={t.id}
             name={t.name}

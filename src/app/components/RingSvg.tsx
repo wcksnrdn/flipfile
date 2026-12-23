@@ -1,9 +1,12 @@
-import type { CSSProperties } from "react";
+import { useMemo, type CSSProperties } from "react";
+import { snowCapPath } from "../../christmas/snowCaps";
 import {
   HOVER_POP,
   LABEL_RADIUS,
   RING_INNER,
   RING_OUTER,
+  SEGMENT_CORNER,
+  SEGMENT_GAP,
   STAGE_SIZE,
   angleOf,
   type Item,
@@ -20,13 +23,15 @@ type Props = {
   preset: string | null;
   /** The small line under a slice's label (a compress level shows its estimate there) */
   subOf: (item: Item) => string | undefined;
+  /** The Christmas theme: snow lies on the slices */
+  snowy: boolean;
 };
 
 // Half the depth of the shade's darkest part: covers a label and the line under it
 const BAND_HALF = 14;
 
 /** Slice-shaped format segments, one layer per ring. Selection is by direction (see zoneAt) */
-export default function RingSvg({ rings, paths, current, hovered, preset, subOf }: Props) {
+export default function RingSvg({ rings, paths, current, hovered, preset, subOf, snowy }: Props) {
   return (
     <svg className="ring" viewBox={`${-STAGE_SIZE / 2} ${-STAGE_SIZE / 2} ${STAGE_SIZE} ${STAGE_SIZE}`} aria-hidden="true">
       <RingGradients />
@@ -41,6 +46,7 @@ export default function RingSvg({ rings, paths, current, hovered, preset, subOf 
               path={paths[r.id][i]}
               active={hovered === item.id || (!!item.preset && preset === item.id)}
               sub={subOf(item)}
+              snowy={snowy}
             />
           ))}
         </g>
@@ -56,9 +62,27 @@ type SegmentProps = {
   path: string;
   active: boolean;
   sub: string | undefined;
+  snowy: boolean;
 };
 
-function Segment({ ring, item, index, path, active, sub }: SegmentProps) {
+/** Snow on the slice's outer edge, with a line of shade under it */
+function SliceSnow({ ring, index }: { ring: Ring; index: number }) {
+  const mid = angleOf(ring, index);
+  const { sector } = ring;
+  const path = useMemo(() => {
+    const half = sector / 2 - (SEGMENT_GAP / 2 + SEGMENT_CORNER / 3) / RING_OUTER;
+    return snowCapPath(mid - half, mid + half, RING_OUTER);
+  }, [mid, sector]);
+  if (!path) return null;
+  return (
+    <>
+      <path className="segment-snow-shade" d={path} transform="translate(0 1.4)" />
+      <path className="segment-snow" d={path} />
+    </>
+  );
+}
+
+function Segment({ ring, item, index, path, active, sub, snowy }: SegmentProps) {
   const angle = angleOf(ring, index);
   const lx = Math.cos(angle) * LABEL_RADIUS;
   const ly = Math.sin(angle) * LABEL_RADIUS;
@@ -84,6 +108,7 @@ function Segment({ ring, item, index, path, active, sub }: SegmentProps) {
         <path className="segment-body" d={path} />
         <path className="segment-band" d={path} />
         <path className="segment-rim" d={path} />
+        {snowy && <SliceSnow ring={ring} index={index} />}
         <text className="segment-label" x={lx} y={item.sub ? ly - 4 : ly}>
           {item.label}
         </text>
