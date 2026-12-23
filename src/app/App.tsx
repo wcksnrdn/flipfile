@@ -183,7 +183,7 @@ export default function App() {
     >
       <div className="stage-box" style={STAGE_STYLE}>
         <div className={`stage ${open ? "open" : ""} ${nativeGlass ? "native" : ""}`}>
-          {christmas && <Snowfall className="stage-snow" count={46} seed={25} onStage />}
+          {christmas && <Snowfall className="stage-snow" tile={320} count={46} seed={25} />}
           <RingSvg
             rings={nav.ringList}
             paths={nav.built.paths}

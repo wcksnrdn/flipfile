@@ -1,7 +1,7 @@
 import { seeded } from "./season";
 
 // The flakes of one layer of falling snow (Snowfall.tsx), scattered over a tile that
-// repeats downward.
+// repeats in both directions.
 
 export type Flake = { x: number; y: number; r: number; alpha: number };
 
@@ -15,8 +15,8 @@ export function makeFlakes(count: number, width: number, height: number, depth: 
 }
 
 /** Where to draw a flake so the tile joins itself: again past the edge it hangs over */
-export function repeats(y: number, r: number, height: number): number[] {
-  if (y < r) return [y, y + height];
-  if (y > height - r) return [y, y - height];
-  return [y];
+export function repeats(at: number, r: number, size: number): number[] {
+  if (at < r) return [at, at + size];
+  if (at > size - r) return [at, at - size];
+  return [at];
 }

@@ -43,7 +43,7 @@ export default function SnowGlobe() {
           <Pine x={29} y={47} height={17} />
           <path d="M -60 42 C -40 34, -22 45, 0 45 C 20 45, 38 34, 60 41 V 60 H -60 Z" fill="url(#globe-snow)" />
         </svg>
-        <Snowfall className="globe-snow" count={24} seed={7} onStage />
+        <Snowfall className="globe-snow" tile={150} count={30} seed={7} />
       </span>
       <svg className="globe-rim" viewBox={`${-R - 4} ${-R - 4} ${R * 2 + 8} ${R * 2 + 8}`}>
         <circle r={mid} fill="none" stroke="#fbf7f4" strokeWidth={width} />

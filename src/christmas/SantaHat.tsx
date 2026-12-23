@@ -124,7 +124,7 @@ export const HatDrawing = () => (
 const VIEW = "-80 -80 160 160";
 
 /**
- * The hat on the circle: tipped on the core, and hopping up onto the ring while it is open.
+ * The hat on the circle: tipped on the core, and off while the ring is open.
  * Its tip stirs now and then, and swings as the window is dragged. The three parts are
  * pictures of their own, so moving the tip never redraws the hat.
  */

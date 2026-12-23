@@ -1,6 +1,5 @@
 import type { MouseEvent } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { useChristmas } from "../../christmas/season";
 import { cls } from "../../shared/cls";
 import { WINDOW_PRESETS } from "../workshopWindow";
 
@@ -20,12 +19,11 @@ const onHeaderMouseDown = (e: MouseEvent) => {
 
 /** Pinned top header: title, window size presets, Updates and Done */
 export default function WorkshopHeader({ sizePreset, onSizePreset, onCheckUpdate, onClose }: Props) {
-  const christmas = useChristmas();
   return (
     <header className="ws-header" onMouseDown={onHeaderMouseDown}>
       <div className="ws-title-group">
         <div className="ws-title-row">
-          <h2 className="ws-title">{christmas ? "Santa's Workshop" : "Ring Workshop"}</h2>
+          <h2 className="ws-title">Ring Workshop</h2>
           <span className="ws-badge-pill">Customize</span>
         </div>
         <span className="ws-subtitle">

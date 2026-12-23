@@ -10,18 +10,20 @@
 
 /* ─── The circle ─────────────────────────────────────────────────────────── */
 
-/* Snow falling around the circle, behind its glass; gone before the window's edges, so it
+/* Snow falling around the closed circle, behind its glass (none over the open ring, so its
+   labels stay clear); gone before the window's edges, so it
    never looks cut off */
 .stage-snow {
   position: absolute;
   inset: -10px;
   z-index: 0;
+  transition: opacity 0.4s ease 0.35s;
   -webkit-mask-image: radial-gradient(circle closest-side, #000 72%, transparent 99%);
   mask-image: radial-gradient(circle closest-side, #000 72%, transparent 99%);
 }
 
 /* Falling snow (Snowfall.tsx): each layer drifts from side to side while its flakes fall by
-   one tile, half their canvas, and start over. Only transforms move. */
+   one tile and start over. Only transforms move. */
 .snow {
   overflow: hidden;
   pointer-events: none;
@@ -38,12 +40,12 @@
   animation: snow-drift calc(5s + var(--i) * 1.7s) ease-in-out calc(var(--i) * -2.3s) infinite alternate;
 }
 
-.snow-layer canvas {
+.snow-layer svg {
   position: absolute;
   left: 0;
   bottom: 0;
   width: 100%;
-  height: 200%;
+  height: calc(100% + var(--tile));
   animation: snow-fall 20s linear infinite;
 }
 
@@ -58,12 +60,17 @@
 
 @keyframes snow-fall {
   to {
-    transform: translateY(50%);
+    transform: translateY(var(--tile));
   }
 }
 
-/* The hat is turned around the circle's centre, then moved out to its edge: tipped on the
-   core while idle, and up onto the ring when that opens */
+.stage.open .stage-snow {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+/* The hat is turned around the circle's centre, then moved out to its edge, tipped on the
+   core. Off while the ring is open, and dropped back on once the slices are in. */
 .santa-hat {
   --hat-turn: 15deg;
   --hat-out: calc(var(--core) / -2);
@@ -77,18 +84,19 @@
   z-index: 3;
   pointer-events: none;
   transform: rotate(var(--hat-turn)) translateY(var(--hat-out)) scale(var(--hat-scale));
-  transition: transform 0.5s cubic-bezier(0.34, 1.5, 0.64, 1);
-}
-
-/* Back on the core as it swells again (core.css) */
-.stage:not(.open) .santa-hat {
-  transition-delay: 0.14s;
+  transition:
+    transform 0.45s cubic-bezier(0.34, 1.5, 0.64, 1) 0.3s,
+    opacity 0.15s ease 0.3s;
 }
 
 .stage.open .santa-hat {
-  --hat-turn: 33deg;
-  --hat-out: -119px;
-  --hat-scale: 0.7;
+  --hat-turn: 26deg;
+  --hat-out: calc(var(--core) / -2 - 34px);
+  --hat-scale: 0.8;
+  opacity: 0;
+  transition:
+    transform 0.2s ease-out,
+    opacity 0.16s ease;
 }
 
 .santa-hat svg,
@@ -163,7 +171,7 @@
   background: radial-gradient(circle at 50% 40%, rgba(13, 52, 66, 0.35), rgba(5, 26, 34, 0.55));
 }
 
-.globe-inside svg,
+.globe-inside > svg,
 .globe-snow {
   position: absolute;
   inset: 0;
@@ -321,15 +329,6 @@
   border-color: rgba(255, 255, 255, 0.18);
 }
 
-/* A longer title than usual: on one line, without its pill in a narrow panel */
-:root[data-theme="christmas"] .ws-title {
-  white-space: nowrap;
-}
-
-:root[data-theme="christmas"].panel-w-880 .ws-badge-pill {
-  display: none;
-}
-
 :root[data-theme="christmas"] .ws-badge-pill {
   color: var(--candle);
   border-color: rgba(255, 211, 107, 0.4);
@@ -444,7 +443,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .snow-layer,
-  .snow-layer canvas,
+  .snow-layer svg,
   .hat-sway,
   .light-glow {
     animation: none;

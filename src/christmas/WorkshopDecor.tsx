@@ -80,7 +80,7 @@ export function WorkshopDecor() {
     <>
       <div ref={ref} className="ws-scene" aria-hidden="true">
         <Forest />
-        <Snowfall className="ws-snow" count={70} seed={3} />
+        <Snowfall className="ws-snow" tile={480} count={44} seed={3} />
       </div>
       <div className="ws-lights" aria-hidden="true">
         <StringLights width={width} />
