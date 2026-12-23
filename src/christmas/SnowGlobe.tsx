@@ -1,6 +1,5 @@
 import { CORE_SIZE } from "../rings/dropTarget";
 import Pine from "./Pine";
-import Snowfall from "./Snowfall";
 
 const R = CORE_SIZE / 2;
 const STRIPES = 22;
@@ -22,7 +21,7 @@ const CANDY = Array.from({ length: STRIPES }, (_, i) => {
   return `M ${at(RIM_IN, from)} L ${at(RIM_OUT, from + slant)} A ${RIM_OUT} ${RIM_OUT} 0 0 1 ${at(RIM_OUT, to + slant)} L ${at(RIM_IN, to)} A ${RIM_IN} ${RIM_IN} 0 0 0 ${at(RIM_IN, from)} Z`;
 }).join(" ");
 
-/** Inside the core: a snow globe (hills, pines and falling snow) in a candy cane rim, all behind its text */
+/** Inside the core: a snow globe (snowy hills and pines) in a candy cane rim, all behind its text */
 export default function SnowGlobe() {
   const mid = (RIM_IN + RIM_OUT) / 2;
   const width = RIM_OUT - RIM_IN;
@@ -43,7 +42,6 @@ export default function SnowGlobe() {
           <Pine x={29} y={47} height={17} />
           <path d="M -60 42 C -40 34, -22 45, 0 45 C 20 45, 38 34, 60 41 V 60 H -60 Z" fill="url(#globe-snow)" />
         </svg>
-        <Snowfall className="globe-snow" tile={150} count={30} seed={7} />
       </span>
       <svg className="globe-rim" viewBox={`${-R - 4} ${-R - 4} ${R * 2 + 8} ${R * 2 + 8}`}>
         <circle r={mid} fill="none" stroke="#fbf7f4" strokeWidth={width} />

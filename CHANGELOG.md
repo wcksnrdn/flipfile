@@ -9,8 +9,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ### Added
 
 - **Christmas theme** (Ring Workshop → Ring Look, macOS): a Santa hat on the circle, a
-  snow globe in its middle, snow on the slices, and lights, a forest and falling snow in
-  the Workshop. Drag the circle to shake the snow. With Reduce Motion on, nothing moves.
+  snowy scene in its middle, snow on the slices, and lights, a forest and falling snow in
+  the Workshop. With Reduce Motion on, nothing moves.
 
 ## [0.18.0] - 2026-12-21
 

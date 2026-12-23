@@ -1,8 +1,7 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
-// Dragging the circle around shakes it like a snow globe: the snow is thrown the other way
-// (Snowfall.tsx) and the hat's tip swings (SantaHat.tsx). This turns the window's moves
-// into that push, which dies down by itself. Nothing runs while the window rests.
+// Dragging the circle around swings the tip of its hat (SantaHat.tsx). This turns the
+// window's moves into that push, which dies down by itself. Nothing runs while the window rests.
 
 export type Push = { x: number; y: number };
 

@@ -9,7 +9,6 @@ import { photoName } from "../editor/hooks/usePhoto";
 import UpdateDialog from "../update/UpdateDialog";
 import WorkshopPanel from "../workshop/WorkshopPanel";
 import { PDF_PAGES, PHOTO_EDITOR } from "../workshop/workshop";
-import Snowfall from "../christmas/Snowfall";
 import SantaHat from "../christmas/SantaHat";
 import { ChristmasContext, isChristmas } from "../christmas/season";
 import ChipDragGhost from "./components/ChipDragGhost";
@@ -183,7 +182,6 @@ export default function App() {
     >
       <div className="stage-box" style={STAGE_STYLE}>
         <div className={`stage ${open ? "open" : ""} ${nativeGlass ? "native" : ""}`}>
-          {christmas && <Snowfall className="stage-snow" tile={320} count={46} seed={25} />}
           <RingSvg
             rings={nav.ringList}
             paths={nav.built.paths}
