@@ -449,7 +449,7 @@ fn squeeze_needed(line: &Line) -> Option<f32> {
         chars += text.chars().count();
     }
     let available = line.right - line.left;
-    (chars > 0 && natural > available).then(|| (natural - available) / chars as f32 + 0.02)
+    (chars > 0 && natural > available).then_some((natural - available) / chars as f32 + 0.02)
 }
 
 fn paragraph_block(lines: Vec<Line>) -> Block {

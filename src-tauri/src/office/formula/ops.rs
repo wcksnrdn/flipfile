@@ -51,7 +51,7 @@ pub(super) fn binary(op: &str, a: &V, b: &V) -> V {
         "+" => num(|x, y| Some(x + y)),
         "-" => num(|x, y| Some(x - y)),
         "*" => num(|x, y| Some(x * y)),
-        "/" => num(|x, y| (y != 0.0).then(|| x / y)),
+        "/" => num(|x, y| (y != 0.0).then_some(x / y)),
         "^" => num(|x, y| Some(x.powf(y))),
         "&" => match (a.text(), b.text()) {
             (Ok(x), Ok(y)) => V::Text(x + &y),
