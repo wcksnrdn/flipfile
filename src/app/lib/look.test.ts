@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_LOOK, frostAlphas, parseLook, shadeAlphas } from "./look";
+import { christmasGreeting, DEFAULT_LOOK, frostAlphas, parseLook, shadeAlphas } from "./look";
 
 describe("parseLook", () => {
   it("falls back to the default when nothing usable is stored", () => {
@@ -29,6 +29,21 @@ describe("parseLook", () => {
     expect(parseLook('{"frost":20}').blur).toBe(true); // saved before the option existed
     expect(parseLook('{"blur":false}').blur).toBe(false);
     expect(parseLook('{"blur":"no"}').blur).toBe(true);
+  });
+});
+
+describe("christmasGreeting", () => {
+  const christmas = new Date(2026, 11, 24);
+  const ocean = { ...DEFAULT_LOOK, theme: "ocean", frost: 20 };
+
+  it("puts the Christmas theme on once, keeping the rest of the look", () => {
+    expect(christmasGreeting(ocean, false, christmas)).toEqual({ ...ocean, theme: "christmas" });
+    expect(christmasGreeting(ocean, true, christmas)).toBe(ocean);
+  });
+
+  it("leaves the look alone once the season is over", () => {
+    expect(christmasGreeting(ocean, false, new Date(2027, 0, 7))).toBe(ocean);
+    expect(christmasGreeting(ocean, false, new Date(2027, 5, 1))).toBe(ocean);
   });
 });
 
