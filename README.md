@@ -33,21 +33,22 @@ No uploads. No accounts. No waiting.
 
 **English** · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md) · [Bahasa Melayu](README.ms.md)
 
-[**Download**](#download) &nbsp;·&nbsp; [What's new](#whats-new-in-018) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [How to use](#how-to-use) &nbsp;·&nbsp; [Formats](#supported-formats) &nbsp;·&nbsp; [Privacy](#privacy--security) &nbsp;·&nbsp; [FAQ](#faq) &nbsp;·&nbsp; [Website](https://flipfile.satria.cloud)
+[**Download**](#download) &nbsp;·&nbsp; [What's new](#whats-new-in-019) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [How to use](#how-to-use) &nbsp;·&nbsp; [Formats](#supported-formats) &nbsp;·&nbsp; [Privacy](#privacy--security) &nbsp;·&nbsp; [FAQ](#faq) &nbsp;·&nbsp; [Website](https://flipfile.satria.cloud)
 
 </div>
 
 <br>
 
-## What's new in 0.18
+## What's new in 0.19
 
 > [!TIP]
-> **Ring size.** Make the circle and its labels larger or smaller, from 80 to 200%, in the Ring Workshop under Ring Look.
+> **Christmas theme** *(macOS)*. A Santa hat on the circle, snow on the slices, and lights and falling snow in the Ring Workshop. It turns on by itself the first time you open this version. To change it, pick another theme in the Ring Workshop under Ring Look.
 
+New in 0.18:
+
+- **Ring size**: make the circle and its labels larger or smaller, from 80 to 200%, in the Ring Workshop under Ring Look.
 - **23 themes** *(macOS)*: Burgundy, Champagne, Gold, Navy, Emerald and more, and the middle of the circle takes the theme too.
-- **Readable over anything** *(macOS)*: the circle blurs a busy window behind it, so a page of text never runs through its labels.
 - **Faster MP4 and MOV** with ffmpeg: compatible video is copied instead of encoded again, with progress shown and **Esc** to stop.
-- **Safer installs**: the install scripts check each download against the published checksums before installing.
 
 Full details in the [CHANGELOG](CHANGELOG.md).
 
