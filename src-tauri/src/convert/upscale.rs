@@ -547,7 +547,7 @@ fn softness(rgb: &RgbImage) -> Option<f64> {
             }
         }
     }
-    (variation > 0.0).then(|| lost / variation)
+    (variation > 0.0).then_some(lost / variation)
 }
 
 #[cfg(test)]
