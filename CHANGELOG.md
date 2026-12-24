@@ -6,6 +6,16 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-24
+
+### Added
+
+- **Christmas theme** (Ring Workshop → Ring Look, macOS): a Santa hat on the circle, a
+  snowy scene in its middle, snow on the slices, and lights, a forest and falling snow in
+  the Workshop. It turns on by itself the first time you open this version, if that is
+  before January 7. Pick another theme in Ring Look and that one stays. With Reduce
+  Motion on, nothing moves.
+
 ## [0.18.0] - 2026-12-21
 
 ### Added

@@ -5,7 +5,8 @@
 //   blur: whether the circle blurs what is behind it (Regular glass) or bends it (Clear)
 
 import { setBlurBehind } from "./glass";
-import { CUSTOM_THEME, DEFAULT_THEME, THEMES, themeHues, themeTokens, themeTone } from "./themes";
+import { IS_MAC } from "../../shared/platform";
+import { CHRISTMAS_THEME, CUSTOM_THEME, DEFAULT_THEME, THEMES, themeHues, themeTokens, themeTone } from "./themes";
 
 export type CustomHues = { tint: number; accent: number };
 export type Look = { frost: number; shade: number; theme: string; custom: CustomHues; blur: boolean };
@@ -56,6 +57,7 @@ export const clampHue = (n: number) => Math.round(((n % 360) + 360) % 360);
 export function applyLook({ frost, shade, theme, custom, blur }: Look) {
   const f = frostAlphas(frost);
   const s = shadeAlphas(shade);
+  document.documentElement.dataset.theme = theme;
   const root = document.documentElement.style;
   for (const [name, value] of Object.entries(themeTokens(themeHues(theme, custom), themeTone(theme)))) root.setProperty(name, value);
   root.setProperty("--slice-frost", f.slice.toFixed(3));
@@ -96,9 +98,26 @@ export function parseLook(raw: string | null): Look {
   }
 }
 
+// Christmas 2026: the first launch of a version with the Christmas theme puts it on, once.
+// Whatever is picked after that stays, and from January 7 nothing happens any more.
+const GREETED_KEY = "flipfile.christmas.2026";
+const SEASON_END = new Date(2027, 0, 7);
+
+export const christmasGreeting = (look: Look, greeted: boolean, now: Date): Look =>
+  greeted || now >= SEASON_END ? look : { ...look, theme: CHRISTMAS_THEME };
+
 export function loadLook(): Look {
   try {
-    return parseLook(localStorage.getItem(STORAGE_KEY));
+    const stored = parseLook(localStorage.getItem(STORAGE_KEY));
+    // Only a Mac has the theme picker to change it back
+    if (!IS_MAC) return stored;
+    const look = christmasGreeting(stored, localStorage.getItem(GREETED_KEY) !== null, new Date());
+    if (look !== stored) {
+      // Kept before it is marked as done, so it is never marked without being on
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(look));
+      localStorage.setItem(GREETED_KEY, "1");
+    }
+    return look;
   } catch {
     return DEFAULT_LOOK;
   }

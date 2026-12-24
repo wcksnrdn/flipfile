@@ -1,4 +1,5 @@
 import type { MouseEvent, RefObject } from "react";
+import SnowGlobe from "../../christmas/SnowGlobe";
 import { shortcut } from "../../shared/platform";
 import { PROGRESS_LEN, PROGRESS_R } from "../lib/constants";
 import type { CoreText } from "../lib/coreText";
@@ -25,6 +26,8 @@ type Props = {
     onContextMenu: (e: MouseEvent) => void;
   };
   onOpenWorkshop: () => void;
+  /** The Christmas theme: a snow globe behind the text */
+  snowGlobe: boolean;
 };
 
 const titleSize = (title: string) => (title.length > 10 ? "long" : title.length > 7 ? "medium" : "");
@@ -42,6 +45,7 @@ export default function CoreDisc({
   chipOnCore,
   gestures,
   onOpenWorkshop,
+  snowGlobe,
 }: Props) {
   const cls = ["core", "glass", tone, clickable && "clickable", aiBusy && "ai", chipOnCore && "drop-core"]
     .filter(Boolean)
@@ -49,6 +53,7 @@ export default function CoreDisc({
 
   return (
     <div ref={coreRef} className={cls} {...gestures}>
+      {snowGlobe && <SnowGlobe />}
       {/* Apple Intelligence at work: a turning ring of its colours */}
       {aiBusy && (
         <>

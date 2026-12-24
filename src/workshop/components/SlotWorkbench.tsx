@@ -1,3 +1,4 @@
+import { SnowTop } from "../../christmas/WorkshopDecor";
 import { getCatalogItem, MAX_RING_SLOTS, MIN_RING_SLOTS } from "../workshop";
 import type { PressChip } from "../hooks/useChipPress";
 
@@ -22,6 +23,7 @@ export default function SlotWorkbench({ ringName, slots, modified, onReset, onRe
   const removable = slots.length > MIN_RING_SLOTS;
   return (
     <div className="ws-workbench" data-drop-zone="workbench">
+      <SnowTop from={0} />
       <div className="ws-workbench-head">
         <div className="ws-workbench-title-group">
           <span className="ws-section-label">
