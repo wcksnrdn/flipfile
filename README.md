@@ -33,21 +33,24 @@ No uploads. No accounts. No waiting.
 
 **English** · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md) · [Bahasa Melayu](README.ms.md)
 
-[**Download**](#download) &nbsp;·&nbsp; [What's new](#whats-new-in-018) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [How to use](#how-to-use) &nbsp;·&nbsp; [Formats](#supported-formats) &nbsp;·&nbsp; [Privacy](#privacy--security) &nbsp;·&nbsp; [FAQ](#faq) &nbsp;·&nbsp; [Website](https://flipfile.satria.cloud)
+[**Download**](#download) &nbsp;·&nbsp; [What's new](#whats-new-in-020) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [How to use](#how-to-use) &nbsp;·&nbsp; [Formats](#supported-formats) &nbsp;·&nbsp; [Privacy](#privacy--security) &nbsp;·&nbsp; [FAQ](#faq) &nbsp;·&nbsp; [Website](https://flipfile.satria.cloud)
 
 </div>
 
 <br>
 
-## What's new in 0.18
+## What's new in 0.20
 
 > [!TIP]
-> **Ring size.** Make the circle and its labels larger or smaller, from 80 to 200%, in the Ring Workshop under Ring Look.
+> **Translate**. Turn a PDF into another language and keep its layout: tables, columns, contents lists, links and formulas stay where they were. 24 languages, translated on your own computer. The translation model is an optional download in the Ring Workshop.
 
+New in 0.18 and 0.19:
+
+- **Christmas theme** *(macOS)*: a Santa hat, snow on the slices, and lights in the Ring Workshop. Pick another theme under Ring Look to change it.
+
+- **Ring size**: make the circle and its labels larger or smaller, from 80 to 200%, in the Ring Workshop under Ring Look.
 - **23 themes** *(macOS)*: Burgundy, Champagne, Gold, Navy, Emerald and more, and the middle of the circle takes the theme too.
-- **Readable over anything** *(macOS)*: the circle blurs a busy window behind it, so a page of text never runs through its labels.
 - **Faster MP4 and MOV** with ffmpeg: compatible video is copied instead of encoded again, with progress shown and **Esc** to stop.
-- **Safer installs**: the install scripts check each download against the published checksums before installing.
 
 Full details in the [CHANGELOG](CHANGELOG.md).
 
@@ -80,7 +83,7 @@ No upload, no queue, no "your download will start in 30 seconds". Drag onto the 
 <td width="33%" valign="top">
 
 ### ✦ AI on your machine
-**Transcribe** (Whisper), **AI Upscale** (Real-ESRGAN-based + face restoration) and **AI Summary** (Apple Intelligence) run locally. No credits, no cloud, no watermark.
+**Transcribe** (Whisper), **AI Upscale** (Real-ESRGAN-based + face restoration) and **AI Summary** (Apple Intelligence) run locally, and so does **Translate** once its model is downloaded. No credits, no cloud, no watermark.
 
 </td>
 <td width="33%" valign="top">
@@ -186,6 +189,7 @@ MIT-licensed, built in public by GitHub Actions, with checksums and signed build
 | 🔤 | [**Fonts**](#fonts) | TTF/OTF ⇄ WOFF ⇄ WOFF2 ⇄ EOT, every table kept; collections split into fonts | macOS · Windows · Linux |
 | 🔍 | [**AI Upscale**](#ai-upscale) | Photos 2× or 4× with real texture and faces in HD, their own colours; documents and screenshots with crisp retyped text; black-and-white photos coloured | macOS · Windows · Linux |
 | ✦ | [**AI Summary**](#ai-summary) | Any document or recording explained: headline, key points, figures, to-dos; ask it questions | macOS 26 with Apple Intelligence |
+| 🌐 | [**Translate**](#translate) | A PDF into another language, 24 to choose from, with its layout kept; needs a model downloaded in the Ring Workshop | macOS *(Apple silicon)* · Windows · Linux |
 | 📄 | [**Office**](#office-word-excel-powerpoint) | Word ⇄ PDF, Excel → PDF, PowerPoint ⇄ PDF/Word/images, anything → slides | macOS · Windows · Linux |
 | 🔤 | [**WORD OCR**](#office-word-excel-powerpoint) | Scans and photos of documents → editable Word | macOS · Windows |
 | 🎨 | [**Photo Editor**](#photo-editor) | Adjust, looks, crop, rotate, flip and resize a photo beside the circle, saved in full resolution | macOS · Windows · Linux |
@@ -249,6 +253,17 @@ Same format as the original (`photo_2x.jpg` stays a JPG, `logo_4x.png` keeps its
 Upscale Photo draws plausible detail rather than recovering what the camera never captured; Upscale Text retypes words, so the font is the closest open or system font, not always the original.
 
 <sub>Upscale Text retypes words on macOS and Windows; on Linux (no system OCR yet) it enlarges writing faithfully and cleans it.</sub>
+
+### Translate
+
+Drop a PDF on **Translate** (*Office → PDF Tools*) and get the same document in another language, saved next to the original (`report_english.pdf`). Text is written back where it stood, in the same size, weight and colour, so tables, columns, contents lists, links and formulas stay in place. Codes, commands and web addresses are left alone.
+
+- **An optional download**: the first drop opens the Ring Workshop, where you pick a model. **Fast** (1.3 GB) wants 8 GB of memory, **Accurate** (5.1 GB) wants 16 GB and words things better. Remove it there whenever you like.
+- **On your computer**: once the model is there, translating works with the Wi-Fi off. The document is never uploaded.
+- **How long it takes**: on an M1 Pro, a 32-page report took about a minute with Fast and three and a half minutes with Accurate. A PC without a graphics card is much slower.
+- **What it can't do yet**: scans (use **Searchable** first), text inside pictures, right-to-left languages, and Intel Macs.
+
+Translations are made by a model and can be wrong. Have a person check anything that matters, such as a contract.
 
 ### AI Summary
 
@@ -385,7 +400,7 @@ The warning above means no paid certificate yet, not that anything was flagged. 
 
 - **Build provenance**: every installer is built by GitHub Actions from the tagged commit and carries a signed attestation. `gh attestation verify flipfile_x.y.z_aarch64.dmg --repo wcksnrdn/flipfile` shows the workflow and commit that made it, and fails if the file was changed.
 - **Checksums**: compare against `SHA256SUMS.txt` on the release page with `shasum -a 256 -c SHA256SUMS.txt --ignore-missing` (Windows: `certutil -hashfile <file> SHA256`).
-- **Offline test**: turn off Wi-Fi; every feature still works.
+- **Offline test**: turn off Wi-Fi; every feature still works (Translate once its model is downloaded).
 
 Details in [SECURITY.md](SECURITY.md#verify-your-download).
 
@@ -416,7 +431,7 @@ Hold <kbd>⌥ Option</kbd> / <kbd>Alt</kbd> while dragging for the **compress le
 | **Office** | PDF · WORD *(docx)* · **WORD OCR** · EXCEL *(xlsx)* · **SLIDES** *(pptx)* · CSV · **Docs •••** · **Data •••** · **PDF Tools ✦** · Back ‹ |
 | **Office → Docs** | MD · TXT · HTML · RTF · EPUB · ODT · Back ‹ |
 | **Office → Data** | JSON · TSV · YAML · XML · SQL *(insert)* · MD *(table)* · TOML *(config)* · JSONL *(lines)* · Back ‹ |
-| **Office → PDF Tools** | Split *(pages)* · Rotate *(90° ›)* · Images *(extract)* · Unlock *(no limits)* · Searchable *(OCR)* · Numbers · Watermark · Pages *(arrange)* · Back ‹ |
+| **Office → PDF Tools** | Split *(pages)* · Rotate *(90° ›)* · Images *(extract)* · Unlock *(no limits)* · Searchable *(OCR)* · Numbers · Watermark · Pages *(arrange)* · **Translate** · Back ‹ |
 | **Video** | MP4 · MOV · WEBM · MKV · AVI · **GIF** *(clip)* · **Tools ✦** · Back ‹ |
 | **Video → Tools** | **Compress** · **Mute** · **Audio** *(extract)* · **1080p** · **720p** · FLV · **Subtitles ✦** · Back ‹ |
 | **Music** | MP3 · WAV · M4A *(AAC)* · FLAC · OGG · **More •••** · **Transcribe ✦** · Back ‹ |
@@ -627,6 +642,7 @@ flipfile **never overwrites** a file. If a name is taken, `_2`, `_3`, … is app
 | Video → GIF / Mute / 1080p | `clip_animated.gif` · `clip_muted.mp4` · `clip_1080p.mp4` |
 | Transcribe → SRT / VTT / TXT / Word / MD | `clip.srt` · `clip.vtt` · `clip_transcript.txt` · `clip_transcript.docx` · `clip_transcript.md` |
 | AI Summary | `report_summary.md` |
+| Translate | `report_english.pdf` |
 | Files → ZIP / 7Z / TAR.GZ | `Photos.zip` (a folder) · `report.zip` (a file) · `Archive.zip` (several) |
 | Extract | the file or folder the archive holds, or a folder named after the archive |
 | PDF → Split / Rotate / Images / Unlock | folder `report_pages/` · `report_rotated.pdf` · folder `report_images/` · `report_unlocked.pdf` |
@@ -653,6 +669,7 @@ flipfile **never overwrites** a file. If a name is taken, `_2`, `_3`, … is app
 | AI Upscale | Neural Engine + GPU | DirectX 12 GPU (DirectML) | CPU |
 | Upscale Text retyping | Vision OCR | Windows.Media.Ocr | — (enlarged faithfully) |
 | Transcribe | GPU on Apple silicon | CPU | CPU (AVX2) |
+| Translate | GPU, Apple silicon and macOS 13.3+ | GPU (Vulkan) or CPU | GPU (Vulkan) or CPU |
 | Glass effect | Native Liquid Glass (macOS 26+), blur before | Nearly solid (CSS) | Nearly solid (CSS) |
 
 </details>
@@ -661,7 +678,7 @@ flipfile **never overwrites** a file. If a name is taken, `_2`, `_3`, … is app
 
 ## Privacy & security
 
-flipfile works **offline**: files never leave your computer, there is no account and no telemetry. The only network request is the update check, which reads `latest.json` from this repo's GitHub Releases and sends nothing about you or your files; an update is installed only if it carries the maintainer's signature. AI summaries are written by Apple Intelligence's **on-device** model, and transcription and upscaling run on bundled models, so nothing is uploaded there either.
+flipfile works **offline**: files never leave your computer, there is no account and no telemetry. The only network requests are the update check, which reads `latest.json` from this repo's GitHub Releases, and the translation model, downloaded from Hugging Face only if you ask for it in the Ring Workshop. Neither sends anything about you or your files; an update is installed only if it carries the maintainer's signature. AI summaries are written by Apple Intelligence's **on-device** model, and transcription and upscaling run on bundled models, so nothing is uploaded there either.
 
 <details>
 <summary><b>Stored data, in detail</b></summary>
@@ -701,6 +718,7 @@ flipfile opens files from anywhere, so it is built to stay safe even if somethin
 | **Pinned downloads** (`scripts/fetch-*.mjs`) | PDFium, the AI models and ONNX Runtime are pinned by SHA-256 and re-checked on every build; any mismatch stops the build. |
 | **Office apps run safely** (`src-tauri/src/office/apps.rs`) | File paths are passed as arguments, never pasted into script text; every run has a time limit; LibreOffice gets a private, temporary profile. Word documents are read with size limits (no zip bombs), external links are never followed, and text is escaped before layout. |
 | **AI in its own process** (`src-tauri/intelligence/main.swift`) | Apple Intelligence runs in a small helper, `flipfile-ai`, that gets the document's text and nothing else. A model that hangs or crashes cannot take the app with it. |
+| **Translation model** (`src-tauri/src/translate/download.rs`) | Downloaded only when you ask, over HTTPS, from one pinned revision, and checked against a SHA-256 before it is used. The engine that runs it listens on `127.0.0.1` only, with a new key for every run. |
 | **Offline** | No telemetry and no remote content; the webview can only talk to the app itself. |
 
 Download flipfile **only from this repository's GitHub Releases** (or the Homebrew tap and Winget, which point to them). To report a vulnerability, please don't open a public issue; see [SECURITY.md](SECURITY.md).
@@ -721,14 +739,14 @@ Yes. It is open source under the MIT license: no trial, no Pro tier, no watermar
 <details>
 <summary><b>Does it upload my files anywhere?</b></summary>
 
-No. Every conversion, compression, upscale, transcription and summary runs on your computer. Turn off the Wi-Fi and everything still works. The only request it makes is the update check against GitHub Releases.
+No. Every conversion, compression, upscale, transcription, summary and translation runs on your computer. Turn off the Wi-Fi and everything still works. The only requests it makes are the update check against GitHub Releases and, if you ask for it, the download of a translation model from Hugging Face.
 
 </details>
 
 <details>
 <summary><b>Why is the download about 600 MB?</b></summary>
 
-It carries its own AI models so nothing has to be downloaded later or sent to a server: about 190 MB for Whisper (transcription), about 140 MB for upscaling and face restoration, and about 300 MB for Upscale Photo, Upscale Text (with the open fonts it types in) and Colorize, plus PDFium and the Typst layout engine for Office documents. On Windows and Linux it also bundles ONNX Runtime.
+It carries its own AI models so nothing has to be sent to a server, and only Translate needs a later download: about 190 MB for Whisper (transcription), about 140 MB for upscaling and face restoration, and about 300 MB for Upscale Photo, Upscale Text (with the open fonts it types in) and Colorize, plus PDFium and the Typst layout engine for Office documents. On Windows and Linux it also bundles ONNX Runtime.
 
 </details>
 
@@ -749,7 +767,7 @@ flipfile isn't signed with a paid Apple Developer ID or a Windows code-signing c
 <details>
 <summary><b>Which features need a Mac?</b></summary>
 
-AI Summary needs a Mac with Apple Intelligence (macOS 26, Apple silicon); Remove BG needs macOS 14+; HEIC output is macOS-only. WORD OCR works on macOS and Windows. Everything else, including Transcribe, AI Upscale and compress levels, works on Windows too. On Linux, the documents, photos, Transcribe and AI Upscale work out of the box; video and audio need `ffmpeg`, and the ⌥ / Alt ring isn't there yet (use the tray menu's Resize / Quality).
+AI Summary needs a Mac with Apple Intelligence (macOS 26, Apple silicon); Remove BG needs macOS 14+; HEIC output is macOS-only. WORD OCR works on macOS and Windows. Everything else, including Transcribe, AI Upscale, Translate and compress levels, works on Windows too. On Linux, the documents, photos, Transcribe and AI Upscale work out of the box; video and audio need `ffmpeg`, and the ⌥ / Alt ring isn't there yet (use the tray menu's Resize / Quality).
 
 </details>
 
@@ -780,7 +798,7 @@ The bubble beside the circle says what failed and why, file by file. Common fixe
 - [Rust](https://rustup.rs) (stable)
 - The [Tauri v2 prerequisites](https://tauri.app/start/prerequisites/) for your OS (Xcode Command Line Tools on macOS, WebView2 + MSVC Build Tools on Windows, WebKitGTK and friends on Linux)
 - [CMake](https://cmake.org), to build whisper.cpp; on Windows also LLVM (libclang), so whisper.cpp's bindings are generated for Windows
-- Internet access the first time, to download PDFium, the AI models and (on Windows and Linux) ONNX Runtime
+- Internet access the first time, to download PDFium, the AI models, llama.cpp and (on Windows and Linux) ONNX Runtime
 
 ### Run
 
@@ -877,6 +895,7 @@ Shows a red dot where flipfile thinks the cursor is, with the raw Tauri position
 │   ├── fetch-pdfium.mjs       # downloads & SHA-256-verifies PDFium
 │   ├── fetch-models.mjs       # downloads & SHA-256-verifies the AI models (upscaling, Whisper, VAD)
 │   ├── fetch-onnxruntime.mjs  # downloads & SHA-256-verifies ONNX Runtime (Windows, Linux)
+│   ├── fetch-llama.mjs        # downloads & SHA-256-verifies llama.cpp, which runs the translation models
 │   ├── upscale-model/         # builds the upscaling models (Real-ESRGAN, Nomos8kSC, FBCNN, DDColor, RestoreFormer++, FaceUp DAT)
 │   ├── install.sh             # one-line installer for macOS & Linux
 │   └── install.ps1            # one-line installer for Windows PowerShell

@@ -665,7 +665,7 @@ fn length_inches(value: &str) -> Option<f64> {
         "px" => 96.0,
         _ => return None,
     };
-    (number > 0.0).then(|| number / per_inch)
+    (number > 0.0).then_some(number / per_inch)
 }
 
 // ─── Renaming ────────────────────────────────────────────────────────────────

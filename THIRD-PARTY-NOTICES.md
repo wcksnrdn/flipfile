@@ -419,6 +419,23 @@ SOFTWARE.
 
 ---
 
+### Hy-MT3 1.8B and 7B (Translate, optional download)
+
+Author: Tencent  
+Source: https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF, https://huggingface.co/tencent/Hy-MT3-7B-GGUF  
+License: **Apache License 2.0** (https://www.apache.org/licenses/LICENSE-2.0)
+
+Not part of the app: downloaded, unmodified, when asked for in the Ring Workshop.
+
+### llama.cpp
+
+Authors: the ggml authors  
+Source: https://github.com/ggml-org/llama.cpp  
+License: **MIT** (the same text as whisper.cpp / ggml below, Copyright (c) 2023-2026 The ggml authors)
+
+The official builds, unmodified. The Windows build includes the LLVM OpenMP runtime
+(Apache License 2.0 with LLVM Exceptions, text in the same folder).
+
 ### whisper.cpp / ggml
 
 Authors: The ggml authors  

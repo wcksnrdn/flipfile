@@ -8,12 +8,27 @@ export type Hues = { tint: number | null; accent: number | null };
 /** How deep a theme's colours are (saturation and the accent's lightness, 0..1), for
  *  themes that share a hue with another: wine-dark Burgundy beside Rose, brown Mocha beside
  *  Sunset. The shade's lightness is never set here, so white text always reads on it. */
-export type Tone = { tintSat?: number; frostSat?: number; accentSat?: number; accentLight?: number };
+export type Tone = {
+  tintSat?: number;
+  frostSat?: number;
+  accentSat?: number;
+  accentLight?: number;
+  /** The text on the accent, for one too deep for the usual dark text */
+  accentText?: string;
+};
 
-export type Theme = { id: string; name: string; hues: Hues; tone?: Tone };
+export type Theme = {
+  id: string;
+  name: string;
+  hues: Hues;
+  tone?: Tone;
+  /** Comes with decorations of its own (src/christmas) and its own card in the picker */
+  seasonal?: boolean;
+};
 
 export const CUSTOM_THEME = "custom";
 export const DEFAULT_THEME = "midnight";
+export const CHRISTMAS_THEME = "christmas";
 
 // The neutral ones first, then around the colour wheel
 export const THEMES: Theme[] = [
@@ -40,6 +55,13 @@ export const THEMES: Theme[] = [
   { id: "emerald", name: "Emerald", hues: { tint: 145, accent: 148 }, tone: { tintSat: 0.55, accentSat: 0.75, accentLight: 0.62 } },
   { id: "forest", name: "Forest", hues: { tint: 150, accent: 142 } },
   { id: "teal", name: "Teal", hues: { tint: 178, accent: 170 } },
+  {
+    id: CHRISTMAS_THEME,
+    name: "Christmas",
+    hues: { tint: 160, accent: 354 },
+    tone: { tintSat: 0.6, frostSat: 0.5, accentSat: 0.72, accentLight: 0.5, accentText: "#ffffff" },
+    seasonal: true,
+  },
 ];
 
 /** The hues of a theme by id; a custom theme uses the hues the user set */
@@ -68,7 +90,7 @@ const hex = (rgb: Rgb) => `#${rgb.map((v) => v.toString(16).padStart(2, "0")).jo
 
 /** The custom properties a theme sets: base.css, glass.css, ring.css and the Workshop read them */
 export function themeTokens({ tint, accent }: Hues, tone: Tone = {}): Record<string, string> {
-  const { tintSat = 0.4, frostSat = 0.7, accentSat = 0.9, accentLight = 0.78 } = tone;
+  const { tintSat = 0.4, frostSat = 0.7, accentSat = 0.9, accentLight = 0.78, accentText } = tone;
   return {
     // Dark enough under white text over any desktop: the lightness stays 0.1 for every theme
     "--theme-tint-rgb": tint === null ? "16, 18, 26" : triplet(hslToRgb(tint, tintSat, 0.1)),
@@ -76,7 +98,7 @@ export function themeTokens({ tint, accent }: Hues, tone: Tone = {}): Record<str
     "--theme-frost-rgb": tint === null ? "255, 255, 255" : triplet(hslToRgb(tint, frostSat, 0.9)),
     "--accent": accent === null ? "#ffffff" : hex(hslToRgb(accent, accentSat, accentLight)),
     "--accent-2": accent === null ? "#dfe2e8" : hex(hslToRgb(accent, accentSat * 0.9, accentLight - 0.14)),
-    "--accent-text": accent === null ? "#1c1c1e" : hex(hslToRgb(accent, 0.6, 0.13)),
+    "--accent-text": accentText ?? (accent === null ? "#1c1c1e" : hex(hslToRgb(accent, 0.6, 0.13))),
     "--accent-glow":
       accent === null ? "rgba(255, 255, 255, 0.35)" : `rgba(${triplet(hslToRgb(accent, accentSat, accentLight - 0.08))}, 0.45)`,
   };

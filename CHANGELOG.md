@@ -6,15 +6,28 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-25
+
 ### Added
 
 - **Translate** (Office, PDF): a PDF into another language with its layout kept. Text is
   written where it stood, in the same style, and forms, tables, columns, links and
   formulas stay in place. 24 languages. It needs a translation model, which is an optional
   download in the Ring Workshop: Fast (1.3 GB) or Accurate (5.1 GB). After that it works
-  offline like everything else, and the model can be removed again there. Not available on
-  Intel Macs. Scans need PDF, Searchable first, and right-to-left documents can't be
-  translated yet.
+  offline like everything else, and the model can be removed again there. Codes, commands
+  and web addresses are left as they are. Not available on Intel Macs. Scans need PDF,
+  Searchable first, text inside pictures stays as it is, and right-to-left languages
+  aren't supported yet.
+
+## [0.19.0] - 2026-12-24
+
+### Added
+
+- **Christmas theme** (Ring Workshop → Ring Look, macOS): a Santa hat on the circle, a
+  snowy scene in its middle, snow on the slices, and lights, a forest and falling snow in
+  the Workshop. It turns on by itself the first time you open this version, if that is
+  before January 7. Pick another theme in Ring Look and that one stays. With Reduce
+  Motion on, nothing moves.
 
 ## [0.18.0] - 2026-12-21
 

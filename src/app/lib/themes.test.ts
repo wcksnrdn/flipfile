@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CUSTOM_THEME, THEMES, hslToRgb, themeHues, themeTokens, type Hues } from "./themes";
+import { CHRISTMAS_THEME, CUSTOM_THEME, THEMES, hslToRgb, themeHues, themeTokens, type Hues } from "./themes";
 
 // WCAG contrast of white text over an "r, g, b" colour
 const contrastWithWhite = (triplet: string) => {
@@ -28,6 +28,14 @@ describe("themeTokens", () => {
     const rose = THEMES.find((t) => t.id === "rose")!;
     const burgundy = THEMES.find((t) => t.id === "burgundy")!;
     expect(themeTokens(burgundy.hues, burgundy.tone)["--accent"]).not.toBe(themeTokens(rose.hues, rose.tone)["--accent"]);
+  });
+
+  it("writes white on an accent too deep for dark text", () => {
+    const { hues, tone } = THEMES.find((t) => t.id === CHRISTMAS_THEME)!;
+    const tokens = themeTokens(hues, tone);
+    const accent = [1, 3, 5].map((i) => parseInt(tokens["--accent"].slice(i, i + 2), 16)).join(", ");
+    expect(tokens["--accent-text"]).toBe("#ffffff");
+    expect(contrastWithWhite(accent)).toBeGreaterThan(4.5);
   });
 
   it("is the neutral look for Midnight", () => {

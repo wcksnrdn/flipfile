@@ -677,7 +677,7 @@ O flipfile **nunca sobrescreve** um arquivo; se o nome já existir, ele acrescen
 
 ## Privacidade e segurança
 
-O flipfile funciona **offline**. Seus arquivos nunca saem do seu computador: sem conta, sem telemetria. A única chamada de rede é a verificação de atualizações, que lê `latest.json` nos GitHub Releases deste repositório e não envia nada sobre você nem sobre seus arquivos; uma atualização só é instalada se tiver a assinatura do mantenedor. Os resumos de IA são escritos pelo modelo **no dispositivo** da Apple Intelligence, e a transcrição e a ampliação rodam com modelos embutidos, então nada é enviado aí também.
+O flipfile funciona **offline**. Seus arquivos nunca saem do seu computador: sem conta, sem telemetria. A única chamada de rede automática é a verificação de atualizações, que lê `latest.json` nos GitHub Releases deste repositório e não envia nada sobre você nem sobre seus arquivos; uma atualização só é instalada se tiver a assinatura do mantenedor. Fora isso, só o modelo de tradução do Translate é baixado do Hugging Face, se você pedir no Ring Workshop. Os resumos de IA são escritos pelo modelo **no dispositivo** da Apple Intelligence, e a transcrição e a ampliação rodam com modelos embutidos, então nada é enviado aí também.
 
 <details>
 <summary><b>O que fica salvo, em detalhe</b></summary>
@@ -739,7 +739,7 @@ Sim. Código aberto sob a licença MIT: sem período de teste, sem versão Pro, 
 <details>
 <summary><b>Meus arquivos são enviados para algum lugar?</b></summary>
 
-Não. Conversão, compressão, ampliação, transcrição e resumos acontecem todos no seu computador. Desligue o Wi-Fi e tudo continua funcionando. A única chamada de rede é a verificação de atualizações no GitHub Releases.
+Não. Conversão, compressão, ampliação, transcrição e resumos acontecem todos no seu computador. Desligue o Wi-Fi e tudo continua funcionando. A única chamada de rede automática é a verificação de atualizações no GitHub Releases. Um modelo de tradução só é baixado do Hugging Face se você pedir no Ring Workshop.
 
 </details>
 

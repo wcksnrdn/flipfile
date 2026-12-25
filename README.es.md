@@ -677,7 +677,7 @@ flipfile **nunca sobrescribe** un archivo. Si un nombre ya existe, se añade `_2
 
 ## Privacidad y seguridad
 
-flipfile funciona **sin conexión**: los archivos nunca salen de tu ordenador, no hay cuenta ni telemetría. La única petición de red es la búsqueda de actualizaciones, que lee `latest.json` de las GitHub Releases de este repositorio y no envía nada sobre ti ni sobre tus archivos; una actualización solo se instala si lleva la firma del mantenedor. Los resúmenes de IA los escribe el modelo **en el dispositivo** de Apple Intelligence, y la transcripción y la ampliación usan modelos incluidos, así que tampoco ahí se sube nada.
+flipfile funciona **sin conexión**: los archivos nunca salen de tu ordenador, no hay cuenta ni telemetría. La única petición de red automática es la búsqueda de actualizaciones, que lee `latest.json` de las GitHub Releases de este repositorio y no envía nada sobre ti ni sobre tus archivos; una actualización solo se instala si lleva la firma del mantenedor. Aparte de eso, solo se descarga de Hugging Face el modelo de traducción de Translate, si lo pides en el Ring Workshop. Los resúmenes de IA los escribe el modelo **en el dispositivo** de Apple Intelligence, y la transcripción y la ampliación usan modelos incluidos, así que tampoco ahí se sube nada.
 
 <details>
 <summary><b>Datos guardados, en detalle</b></summary>
@@ -739,7 +739,7 @@ Sí. Es de código abierto con licencia MIT: sin prueba, sin versión Pro, sin m
 <details>
 <summary><b>¿Sube mis archivos a algún sitio?</b></summary>
 
-No. Cada conversión, compresión, ampliación, transcripción y resumen se hace en tu ordenador. Apaga el Wi-Fi y todo sigue funcionando. La única petición que hace es la búsqueda de actualizaciones en GitHub Releases.
+No. Cada conversión, compresión, ampliación, transcripción y resumen se hace en tu ordenador. Apaga el Wi-Fi y todo sigue funcionando. La única petición automática que hace es la búsqueda de actualizaciones en GitHub Releases. Solo si pides un modelo de traducción en el Ring Workshop, se descarga de Hugging Face.
 
 </details>
 

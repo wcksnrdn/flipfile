@@ -677,7 +677,7 @@ flipfile **从不覆盖**文件。名称已被占用时会追加 `_2`、`_3`…�
 
 ## 隐私与安全
 
-flipfile **离线**工作：文件从不离开你的电脑，没有账号，没有遥测。唯一的网络请求是检查更新：它从本仓库的 GitHub Releases 读取 `latest.json`，不会发送任何关于你或你的文件的信息；只有带维护者签名的更新才会被安装。AI 摘要由 Apple Intelligence 的**设备端**模型生成，转写和放大使用内置模型，同样不上传任何内容。
+flipfile **离线**工作：文件从不离开你的电脑，没有账号，没有遥测。唯一自动发出的网络请求是检查更新：它从本仓库的 GitHub Releases 读取 `latest.json`，不会发送任何关于你或你的文件的信息；只有带维护者签名的更新才会被安装。除此之外，只有当你在 Ring Workshop 中选择下载时，才会从 Hugging Face 下载 Translate 的翻译模型。AI 摘要由 Apple Intelligence 的**设备端**模型生成，转写和放大使用内置模型，同样不上传任何内容。
 
 <details>
 <summary><b>保存的数据详情</b></summary>
@@ -739,7 +739,7 @@ flipfile 会打开来自任何地方的文件，因此在设计上即使某一�
 <details>
 <summary><b>它会把我的文件上传到哪里吗？</b></summary>
 
-不会。每一次转换、压缩、放大、转写和摘要都在你的电脑上完成。关掉 Wi-Fi，一切照常工作。它唯一发出的请求是向 GitHub Releases 检查更新。
+不会。每一次转换、压缩、放大、转写和摘要都在你的电脑上完成。关掉 Wi-Fi，一切照常工作。它唯一自动发出的请求是向 GitHub Releases 检查更新。只有当你在 Ring Workshop 中选择下载时，才会从 Hugging Face 下载翻译模型。
 
 </details>
 

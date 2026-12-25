@@ -677,7 +677,7 @@ flipfile **tidak pernah menimpa** file. Bila sebuah nama sudah dipakai, ditambah
 
 ## Privasi & keamanan
 
-flipfile bekerja **offline**: file tidak pernah meninggalkan komputer Anda, tidak ada akun dan tidak ada telemetri. Satu-satunya permintaan jaringan adalah pemeriksaan pembaruan, yang membaca `latest.json` dari GitHub Releases repositori ini dan tidak mengirim apa pun tentang Anda atau file Anda; pembaruan hanya dipasang bila membawa tanda tangan pengelola. Ringkasan AI ditulis oleh model **di perangkat** milik Apple Intelligence, dan transkripsi serta upscaling berjalan dengan model yang dibundel, jadi tidak ada yang diunggah di sana juga.
+flipfile bekerja **offline**: file tidak pernah meninggalkan komputer Anda, tidak ada akun dan tidak ada telemetri. Satu-satunya permintaan jaringan otomatis adalah pemeriksaan pembaruan, yang membaca `latest.json` dari GitHub Releases repositori ini dan tidak mengirim apa pun tentang Anda atau file Anda; pembaruan hanya dipasang bila membawa tanda tangan pengelola. Selain itu, hanya model terjemahan untuk Translate yang diunduh dari Hugging Face, jika Anda memintanya di Ring Workshop. Ringkasan AI ditulis oleh model **di perangkat** milik Apple Intelligence, dan transkripsi serta upscaling berjalan dengan model yang dibundel, jadi tidak ada yang diunggah di sana juga.
 
 <details>
 <summary><b>Data yang disimpan, secara rinci</b></summary>
@@ -739,7 +739,7 @@ Ya. flipfile open source dengan lisensi MIT: tanpa masa uji coba, tanpa versi Pr
 <details>
 <summary><b>Apakah file saya diunggah ke suatu tempat?</b></summary>
 
-Tidak. Setiap konversi, kompresi, upscale, transkripsi, dan ringkasan berjalan di komputer Anda. Matikan Wi-Fi dan semuanya tetap jalan. Satu-satunya permintaan yang dibuatnya adalah pemeriksaan pembaruan ke GitHub Releases.
+Tidak. Setiap konversi, kompresi, upscale, transkripsi, dan ringkasan berjalan di komputer Anda. Matikan Wi-Fi dan semuanya tetap jalan. Satu-satunya permintaan otomatis yang dibuatnya adalah pemeriksaan pembaruan ke GitHub Releases. Model terjemahan hanya diunduh dari Hugging Face jika Anda memintanya di Ring Workshop.
 
 </details>
 

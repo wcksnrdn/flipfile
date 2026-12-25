@@ -19,8 +19,10 @@ use crate::convert::process::{cancelled, Companion};
 
 /// How many texts are translated at once
 pub const PARALLEL: usize = 8;
-/// Tokens for all of them together: 4096 each, far more than a paragraph and its context
-const CONTEXT: usize = 4096 * PARALLEL;
+/// Tokens for all of them together, in one shared pool (--kv-unified): 3072 each on average,
+/// far more than a paragraph and its context. Shared, the instructions every text starts
+/// with are also read only once.
+const CONTEXT: usize = 3072 * PARALLEL;
 /// A large model on a slow disk
 const START_LIMIT: Duration = Duration::from_secs(180);
 /// One text; the longest take well under a minute
@@ -79,7 +81,7 @@ impl Server {
             .arg("--model")
             .arg(model)
             .args(["--host", "127.0.0.1", "--port", &port.to_string()])
-            .args(["--n-gpu-layers", "99", "--ctx-size", &CONTEXT.to_string(), "--parallel", &PARALLEL.to_string()])
+            .args(["--n-gpu-layers", "99", "--ctx-size", &CONTEXT.to_string(), "--parallel", &PARALLEL.to_string(), "--kv-unified"])
             .args(["--jinja", "--no-ui", "--no-slots", "--offline", "--cache-ram", "0"])
             // Should flipfile ever be killed, an engine left behind lets go of the model
             .args(["--sleep-idle-seconds", "120"])

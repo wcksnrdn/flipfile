@@ -66,7 +66,7 @@ You don't have to take our word for it. Every installer can be checked against t
    ```
    The one-line installers (`scripts/install.sh`, `scripts/install.ps1`) run this same check before installing and stop on a mismatch.
 3. **Read the code.** Everything that ships is in this repo under the MIT license, including the scripts that fetch the bundled AI models and PDFium with pinned SHA-256 digests.
-4. **Try it offline.** Turn off Wi-Fi: every feature keeps working.
+4. **Try it offline.** Turn off Wi-Fi: every feature keeps working (Translate once its model is downloaded).
 
 > **Why does my OS warn about the app?** flipfile is not yet signed with a paid Apple Developer ID or a Windows code-signing certificate, so Gatekeeper and SmartScreen show an "unidentified developer" / "unknown publisher" warning. That warning means the developer has not bought a certificate, not that the file was flagged. The attestation above is the stronger check: it ties the exact file to the public source.
 
@@ -78,7 +78,7 @@ flipfile enforces strict boundaries between the WebView UI, the Rust native core
 
 | Security Layer | Implementation | Protection Provided |
 | --- | --- | --- |
-| **Offline Runtime** | CSP `connect-src` limited to local IPC | No account, no telemetry, no analytics, no remote assets. Every conversion and every AI model runs on your machine; files never leave it. The only request flipfile makes is the update check: it fetches `latest.json` from this repo's GitHub Releases and sends nothing about you or your files. Updates are only installed if they carry the maintainer's minisign signature. |
+| **Offline Runtime** | CSP `connect-src` limited to local IPC | No account, no telemetry, no analytics, no remote assets. Every conversion and every AI model runs on your machine; files never leave it. flipfile makes two requests. The update check fetches `latest.json` from this repo's GitHub Releases. The translation model is fetched from Hugging Face, only when you ask for it in the Ring Workshop, from a pinned revision and checked against a SHA-256 before use. Neither sends anything about you or your files. Updates are only installed if they carry the maintainer's minisign signature. |
 | **Strict Content Security Policy** | `src-tauri/tauri.conf.json` & `vite.config.ts` | `default-src 'none'`; only bundled local scripts, styles, and fonts are permitted. No `eval`, no inline scripts, and `freezePrototype: true` blocks prototype pollution. |
 | **Least-Privilege Tauri ACL** | `src-tauri/build.rs` & `src-tauri/capabilities/default.json` | All custom Rust commands are declared in an `AppManifest` and gated by explicit capability permissions. The UI cannot read arbitrary paths, spawn shells, or open external URLs. |
 | **User-Granted File Tokens** | `src-tauri/src/state/grants.rs` | The Rust backend only converts file paths captured directly from native OS drag-and-drop or clipboard events *before* the UI sees them. Even a compromised WebView cannot trick the backend into reading or writing arbitrary files. |
