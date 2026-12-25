@@ -340,7 +340,7 @@ fn number(doc: &Document, object: &Object) -> Option<f32> {
 }
 
 /// A page's own value for `key`, or the one it inherits from the page tree
-pub(super) fn inherited<'a>(doc: &'a Document, page: ObjectId, key: &[u8]) -> Option<&'a Object> {
+pub(crate) fn inherited<'a>(doc: &'a Document, page: ObjectId, key: &[u8]) -> Option<&'a Object> {
     let mut id = page;
     for _ in 0..64 {
         let dict = doc.get_dictionary(id).ok()?;
@@ -360,13 +360,13 @@ fn rectangle(doc: &Document, object: &Object) -> Option<[f32; 4]> {
 
 /// Where the page shows: its crop box in user space and its rotation (0, 90, 180, 270)
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(super) struct View {
-    pub(super) bbox: [f32; 4],
+pub(crate) struct View {
+    pub(crate) bbox: [f32; 4],
     pub(super) rotate: i64,
 }
 
 impl View {
-    pub(super) fn of(doc: &Document, page: ObjectId) -> View {
+    pub(crate) fn of(doc: &Document, page: ObjectId) -> View {
         let media = inherited(doc, page, b"MediaBox").and_then(|o| rectangle(doc, o)).unwrap_or([0.0, 0.0, 612.0, 792.0]);
         let crop = inherited(doc, page, b"CropBox").and_then(|o| rectangle(doc, o)).unwrap_or(media);
         // The visible part: the crop box within the media box
@@ -481,18 +481,26 @@ fn add_text(doc: &mut Document, page: ObjectId, font: ObjectId, lines: &[TextLin
     Ok(words)
 }
 
+/// Draws `content` on `page` with `fonts` and graphics `states` (see `draw_over`)
+pub(super) fn append(doc: &mut Document, page: ObjectId, fonts: Named, states: Named, content: &[u8]) -> Result<(), String> {
+    draw_over(doc, page, &[(b"Font", fonts), (b"ExtGState", states)], content)
+}
+
+/// Objects by the names a page's content calls them
+type Named<'a> = &'a [(&'a [u8], ObjectId)];
+
 /// Draws `content` on `page` after what it already shows (kept as it is, wrapped in q/Q
-/// so whatever it leaves in effect doesn't move what is added), with `fonts` and
-/// graphics `states` added to its resources under their names
-pub(super) fn append(doc: &mut Document, page: ObjectId, fonts: &[(&[u8], ObjectId)], states: &[(&[u8], ObjectId)], content: &[u8]) -> Result<(), String> {
-    // The page's resources, as its own dictionary, with the fonts and states
+/// so whatever it leaves in effect doesn't move what is added), with what it `uses` added
+/// to its resources: each kind ("Font", "XObject"), and its objects under their names
+pub(crate) fn draw_over(doc: &mut Document, page: ObjectId, uses: &[(&[u8], Named)], content: &[u8]) -> Result<(), String> {
+    // The page's resources, as its own dictionary, with what is added
     let resources = inherited(doc, page, b"Resources").cloned();
     let mut resources: Dictionary = match resources {
         Some(Object::Reference(id)) => doc.get_dictionary(id).cloned().unwrap_or_default(),
         Some(Object::Dictionary(d)) => d,
         _ => Dictionary::new(),
     };
-    for (kind, added) in [(b"Font".as_slice(), fonts), (b"ExtGState".as_slice(), states)] {
+    for &(kind, added) in uses {
         if added.is_empty() {
             continue;
         }

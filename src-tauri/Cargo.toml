@@ -115,6 +115,13 @@ gif = "0.14"
 color_quant = "1.1"
 # Animated PNG (APNG) output (src/convert/animated.rs); already part of the build through `image`
 png = "0.18"
+# Downloading the translation models (src/translate) and checking them: the HTTP client and
+# TLS the in-app updater already uses, and SHA-256; all already part of the build
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "system-proxy"] }
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
+sha2 = "0.10"
+# Where Chinese, Japanese and Thai lines may break (already part of typst)
+icu_segmenter = "2.3"
 # Resampling to the 16 kHz Whisper hears
 rubato = { version = "5", default-features = false, features = ["fft_resampler"] }
 

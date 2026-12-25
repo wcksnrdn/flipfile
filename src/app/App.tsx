@@ -6,9 +6,10 @@ import { DEBUG_DROP, DebugOverlay } from "../debug/DebugOverlay";
 import EditorPanel from "../editor/EditorPanel";
 import PasswordDialog, { type PasswordRequest } from "../password/PasswordDialog";
 import { photoName } from "../editor/hooks/usePhoto";
+import { useTranslateModels } from "../translate/useTranslateModels";
 import UpdateDialog from "../update/UpdateDialog";
 import WorkshopPanel from "../workshop/WorkshopPanel";
-import { PDF_PAGES, PHOTO_EDITOR } from "../workshop/workshop";
+import { PDF_PAGES, PDF_TRANSLATE, PHOTO_EDITOR } from "../workshop/workshop";
 import ChipDragGhost from "./components/ChipDragGhost";
 import CoreDisc from "./components/CoreDisc";
 import RingSvg from "./components/RingSvg";
@@ -59,10 +60,13 @@ export default function App() {
   // The rings and what is in hand
   const { coreRef, coreCenter } = useCoreAnchor();
   const workspaces = useWorkspaces();
-  const nav = useRingNavigation(workspaces.active, aiSupported);
+  const translate = useTranslateModels();
+  const nav = useRingNavigation(workspaces.active, aiSupported, translate.supported);
   const selection = useRingSelection({ nav, coreCenter, scale });
   const workshop = useWorkshop({ workspaces, nav, clearHover: () => selection.setHovered(null) });
   const editor = useEditor();
+  // A PDF was dropped on Translate before any model was downloaded
+  const [translateAsked, setTranslateAsked] = useState(false);
   const { chipDrag, startChipDrag } = useChipDrag({
     workspace: workspaces.active,
     ringToEdit: workshop.ringToEdit,
@@ -92,6 +96,12 @@ export default function App() {
   // The Edit slice opens the photo in the Photo Editor, and Pages a PDF's pages in the
   // same card; every other one converts
   const execute: Execute = (paths, format, toDownloads, preset) => {
+    // Translate is downloaded in the Workshop first
+    if (format === PDF_TRANSLATE && !translate.models.some((m) => m.state === "ready")) {
+      setTranslateAsked(true);
+      if (!workshop.open) workshop.toggle(true);
+      return;
+    }
     if (format !== PHOTO_EDITOR && format !== PDF_PAGES) return convert(paths, format, toDownloads, preset);
     if (workshop.open) workshop.toggle(false, true);
     editor.openPhoto(paths[0], toDownloads);
@@ -212,11 +222,16 @@ export default function App() {
           onStartChipDrag={startChipDrag}
           onWindowResized={() => sendGlass(coreCenter(), GLASS_OPEN).catch(() => {})}
           onCheckUpdate={updater.checkNow}
-          onClose={() => workshop.toggle(false)}
+          onClose={() => {
+            setTranslateAsked(false);
+            workshop.toggle(false);
+          }}
           native={nativeGlass}
           look={nativeGlass ? { value: look, onChange: setLook } : undefined}
           size={uiSize}
           onSize={setUiSize}
+          translate={translate}
+          translateAsked={translateAsked}
         />
       )}
 

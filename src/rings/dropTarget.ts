@@ -269,6 +269,7 @@ const OFFICE_PDF = alignedSubRing(
     { id: "pdf-numbers", label: "Numbers", sub: "1 2 3" },
     { id: "pdf-watermark", label: "Watermark", sub: "text" },
     { id: "pdf-pages", label: "Pages", sub: "arrange" },
+    { id: "pdf-translate", label: "Translate", sub: "AI ✦" },
     { id: "back", label: "Back", sub: "‹", nav: "office" },
   ],
   OFFICE,
@@ -534,6 +535,7 @@ const CUSTOM_LABELS: Record<string, string> = {
   "pdf-ocr": "Searchable PDF",
   "pdf-numbers": "Number Pages",
   "pdf-watermark": "Watermark PDF",
+  "pdf-translate": "Translate PDF",
   "pdf-pages": "Arrange Pages",
 };
 

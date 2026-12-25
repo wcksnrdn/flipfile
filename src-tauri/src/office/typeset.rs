@@ -132,6 +132,17 @@ pub fn text_width(family: &str, size: f32, bold: bool, italic: bool, text: &str)
     Some(units / upem * size)
 }
 
+/// Like `text_width`, each character in the first of `families` that has it (as typst
+/// picks them)
+pub fn text_width_among(families: &[&str], size: f32, bold: bool, italic: bool, text: &str) -> f32 {
+    let fonts: Vec<Font> = families.iter().filter_map(|f| face_for(f, bold, italic)).collect();
+    let faces: Vec<ttf_parser::Face> = fonts.iter().filter_map(|f| ttf_parser::Face::parse(f.data().as_slice(), f.index()).ok()).collect();
+    let advance = |c: char| faces.iter().find_map(|f| Some(f.glyph_hor_advance(f.glyph_index(c)?)? as f32 / f.units_per_em() as f32));
+    // Marks above and below a letter take no room of their own, whatever the font says
+    let mark = |c: char| matches!(c as u32, 0x300..=0x36F | 0xE31 | 0xE34..=0xE3A | 0xE47..=0xE4E);
+    text.chars().filter(|c| !mark(*c)).map(|c| advance(c).unwrap_or(0.5)).sum::<f32>() * size
+}
+
 /// Width of `text` the way Excel measures it, in points: Windows lays text out at 96 dpi
 /// with each character's advance rounded to whole pixels, which makes Calibri 11 about
 /// 5% narrower than its outlines. Excel decides with these widths whether a number fits

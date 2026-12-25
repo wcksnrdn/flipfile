@@ -17,6 +17,8 @@ export const AI_SUMMARY = "ai-summary";
 export const PHOTO_EDITOR = "photo-edit";
 /** Office > PDF Tools > Pages: opens the PDF's pages in the editor's card (src/pages) */
 export const PDF_PAGES = "pdf-pages";
+/** Office > PDF Tools > Translate: needs a model downloaded in the Workshop (src/translate) */
+export const PDF_TRANSLATE = "pdf-translate";
 
 // Whether this computer can write AI summaries: assumed on macOS until the backend says.
 // Without it the lobby keeps its five rooms and other rings show Summary greyed out.
@@ -25,6 +27,15 @@ export function setAiSupport(supported: boolean) {
   aiSupport = supported;
 }
 export const hasAiSupport = () => aiSupport;
+
+// Whether the translation engine runs here (not on Intel Macs): assumed until the backend says
+let translateSupport = true;
+export function setTranslateSupport(supported: boolean) {
+  translateSupport = supported;
+}
+
+/** Features this computer can't run: left out of the default rings, greyed out in others */
+const unsupported = (id: string) => (id === AI_SUMMARY && !aiSupport) || (id === PDF_TRANSLATE && !translateSupport);
 
 export const MIN_RING_SLOTS = 2;
 export const MAX_RING_SLOTS = 10;
@@ -152,6 +163,7 @@ export const CATALOG: CatalogEntry[] = [
   { id: "pdf-ocr", label: "Searchable", sub: "OCR", title: "Searchable PDF (scans and photos of documents, text recognised)", category: "office" },
   { id: "pdf-numbers", label: "Numbers", sub: "1 2 3", title: "Number every page of a PDF", category: "office" },
   { id: "pdf-watermark", label: "Watermark", sub: "text", title: "Watermark every page of a PDF with your words", category: "office" },
+  { id: PDF_TRANSLATE, label: "Translate", sub: "AI ✦", title: "Translate a PDF, keeping its layout (offline, downloaded once)", category: "office" },
   { id: PDF_PAGES, label: "Pages", sub: "arrange", title: "Arrange a PDF's pages (reorder, turn, remove)", category: "office" },
   { id: AI_SUMMARY, label: "AI ✦", sub: "summary", title: "AI Summary (Apple Intelligence, on this Mac)", category: "office", disabled: !IS_MAC },
 
@@ -268,7 +280,7 @@ export const DEFAULT_ROOM_SLOTS: Record<RingId, string[]> = {
   office: ["pdf", "docx", "docx-ocr", "xlsx", "pptx", "csv", "office-docs-nav", "office-data-nav", "office-pdf-nav"],
   "office-docs": ["md", "txt", "html", "rtf", "epub", "odt"],
   "office-data": ["json", "tsv", "yaml", "xml", "sql", "md-table", "toml", "jsonl"],
-  "office-pdf": ["pdf-split", "pdf-rotate", "pdf-images", "pdf-unlock", "pdf-ocr", "pdf-numbers", "pdf-watermark", PDF_PAGES],
+  "office-pdf": ["pdf-split", "pdf-rotate", "pdf-images", "pdf-unlock", "pdf-ocr", "pdf-numbers", "pdf-watermark", PDF_PAGES, PDF_TRANSLATE],
   video: ["mp4", "mov", "webm", "mkv", "avi", "vid-gif", "video-tools-nav"],
   "video-tools": ["vid-compress", "vid-mute", "vid-mp3", "vid-1080p", "vid-720p", "flv", "video-transcribe-nav"],
   music: ["mp3", "wav", "m4a", "flac", "ogg", "music-more-nav", "music-transcribe-nav"],
@@ -398,10 +410,10 @@ export function getSlotsForRing(ws: WorkspaceConfig, ringId: RingId): string[] {
   return defaultSlots(ringId);
 }
 
-/** A ring's default slots on this computer (no Summary where it can't run) */
+/** A ring's default slots on this computer (without what can't run here) */
 export function defaultSlots(ringId: RingId): string[] {
   const defaults = DEFAULT_ROOM_SLOTS[ringId] ?? [];
-  return aiSupport ? defaults : defaults.filter((id) => id !== AI_SUMMARY);
+  return defaults.some(unsupported) ? defaults.filter((id) => !unsupported(id)) : defaults;
 }
 
 function idsToItems(ids: string[]): Item[] {
@@ -413,7 +425,7 @@ function idsToItems(ids: string[]): Item[] {
         id: entry.id,
         label: entry.label,
         sub: entry.sub,
-        disabled: entry.disabled || (id === AI_SUMMARY && !aiSupport),
+        disabled: entry.disabled || unsupported(id),
         nav: entry.nav,
         preset: entry.preset,
       });

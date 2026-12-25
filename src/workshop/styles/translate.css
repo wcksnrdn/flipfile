@@ -1,0 +1,154 @@
+/* Translate PDF: its models to download (TranslateSection.tsx) */
+
+.ws-translate {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+/* A PDF was dropped on Translate before a model was here */
+.ws-translate.asked {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.ws-translate-into {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ws-translate-into select {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 500;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ws-translate-into option {
+  color: #fff;
+  background: #1c1c1e;
+}
+
+.ws-model {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.ws-model-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ws-model-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ws-model-size {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.ws-model-tag {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.ws-model-tag.ready {
+  color: var(--ok);
+  background: rgba(48, 209, 88, 0.14);
+}
+
+.ws-model-info,
+.ws-model-warn,
+.ws-model-error,
+.ws-model-count {
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.ws-model-warn {
+  color: #ffd60a;
+}
+
+.ws-model-error {
+  color: var(--err);
+}
+
+/* The backend's messages start in lower case, to follow a file's name */
+.ws-model-error::first-letter {
+  text-transform: uppercase;
+}
+
+.ws-model-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 3px;
+}
+
+.ws-model-bar {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.ws-model-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: #fff;
+  transition: width 0.25s linear;
+}
+
+.ws-model:not(.downloading) .ws-model-fill {
+  opacity: 0.5;
+}
+
+.ws-model-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-model-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.ws-model-actions .ws-btn {
+  white-space: nowrap;
+}
+
+.ws-btn.ws-model-sure {
+  color: #fff;
+  background: rgba(255, 69, 58, 0.75);
+}

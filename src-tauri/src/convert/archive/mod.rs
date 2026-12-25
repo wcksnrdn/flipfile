@@ -21,6 +21,7 @@ mod system;
 mod tests;
 mod write;
 
+pub(crate) use staging::free_space;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};

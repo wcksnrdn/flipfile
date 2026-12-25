@@ -20,5 +20,7 @@
 /models/*.partial/
 # Downloaded by scripts/fetch-onnxruntime.mjs
 /onnxruntime/
+# Downloaded by scripts/fetch-llama.mjs
+/llama/
 /models/fonts/
 /models/words.txt

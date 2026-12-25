@@ -4,6 +4,7 @@ mod pdf; // low-level PDF writing and PDFium rendering
 mod platform; // OS integration: clipboard, glass, keys, codecs, tray
 mod state; // app state: grants, history, settings
 mod summary; // AI summaries with the on-device model (Apple Intelligence)
+mod translate; // PDF translation, its models downloaded in the Workshop
 mod toast; // notification bubbles beside the circle
 mod ui_size; // ring size: the circle and its labels drawn larger
 
@@ -85,6 +86,7 @@ pub fn run() {
         .manage(grants::Grants::default())
         .manage(summary::Summaries::default())
         .manage(toast::Toasts::default())
+        .manage(translate::models::Models::default())
         .manage(convert::edit::Session::default())
         // Record dropped files before the UI is told about the drop (see grants.rs).
         // Tauri runs these handlers synchronously right after emitting the event, so
@@ -131,6 +133,7 @@ pub fn run() {
             if let Ok(dir) = app.path().resource_dir() {
                 pdf::render::set_library_dir(dir.join("pdfium"));
                 platform::upscale::set_model_dir(dir.join("models"));
+                translate::server::set_engine_dir(dir.join("llama"));
                 #[cfg(not(target_os = "macos"))]
                 platform::onnx::set_library_dir(dir.join("onnxruntime"));
             }
@@ -173,7 +176,12 @@ pub fn run() {
             toast::toast_fit,
             toast::toast_close,
             ui_size::ui_size_get,
-            ui_size::ui_size_set
+            ui_size::ui_size_set,
+            translate::models::translate_models,
+            translate::models::translate_download,
+            translate::models::translate_stop,
+            translate::models::translate_remove,
+            translate::models::translate_choose
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")

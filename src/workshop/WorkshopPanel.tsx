@@ -4,10 +4,12 @@ import type { Look } from "../app/lib/look";
 import type { UiSize } from "../shared/uiSize";
 import type { RingId } from "../rings/dropTarget";
 import { cls } from "../shared/cls";
+import type { TranslateModels } from "../translate/useTranslateModels";
 import CatalogBrowser from "./components/CatalogBrowser";
 import ModeBar from "./components/ModeBar";
 import RingLook from "./components/RingLook";
 import SlotWorkbench from "./components/SlotWorkbench";
+import TranslateSection from "./components/TranslateSection";
 import WorkshopHeader from "./components/WorkshopHeader";
 import WorkspacePicker from "./components/WorkspacePicker";
 import { useChipPress } from "./hooks/useChipPress";
@@ -45,6 +47,9 @@ type Props = {
   /** The interface size (every platform) */
   size: UiSize;
   onSize: (size: UiSize) => void;
+  /** Translate PDF's models, and whether a drop asked for them */
+  translate: TranslateModels;
+  translateAsked: boolean;
   /** On its way out, before the window shrinks (panel-out in styles/motion.css) */
   leaving?: boolean;
 };
@@ -69,6 +74,8 @@ export default function WorkshopPanel({
   look,
   size,
   onSize,
+  translate,
+  translateAsked,
   leaving = false,
 }: Props) {
   const cardRef = useRef<HTMLElement>(null);
@@ -99,6 +106,8 @@ export default function WorkshopPanel({
 
       {/* Single smooth scrollable body so nothing is ever cut off on smaller window sizes */}
       <div className="ws-scroll-body">
+        <TranslateSection translate={translate} asked={translateAsked} />
+
         <div className="ws-top-controls">
           <WorkspacePicker
             state={state}

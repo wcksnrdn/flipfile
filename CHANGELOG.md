@@ -6,6 +6,16 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Translate** (Office, PDF): a PDF into another language with its layout kept. Text is
+  written where it stood, in the same style, and forms, tables, columns, links and
+  formulas stay in place. 24 languages. It needs a translation model, which is an optional
+  download in the Ring Workshop: Fast (1.3 GB) or Accurate (5.1 GB). After that it works
+  offline like everything else, and the model can be removed again there. Not available on
+  Intel Macs. Scans need PDF, Searchable first, and right-to-left documents can't be
+  translated yet.
+
 ## [0.18.0] - 2026-12-21
 
 ### Added

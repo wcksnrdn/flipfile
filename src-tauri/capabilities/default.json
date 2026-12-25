@@ -37,6 +37,11 @@
     "allow-toast-show",
     "allow-ui-size-get",
     "allow-ui-size-set",
+    "allow-translate-models",
+    "allow-translate-download",
+    "allow-translate-stop",
+    "allow-translate-remove",
+    "allow-translate-choose",
     "updater:default",
     "process:default"
   ]
