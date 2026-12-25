@@ -41,7 +41,7 @@ mod pdf_marks;
 mod pdf_structure;
 mod pdf_tools;
 pub(crate) mod process;
-mod searchable;
+pub(crate) mod searchable;
 mod slides;
 #[cfg(test)]
 mod stress;
@@ -49,6 +49,7 @@ mod strip;
 mod subtitles;
 pub mod text;
 mod tools;
+mod translate_pdf;
 pub mod transcribe;
 mod colour;
 mod retype;
@@ -76,6 +77,8 @@ use input::{file_name, header, open_oriented, same_format_ext, sheet_kind, word_
 use media::{convert_media, is_media_target};
 use office_extra::{convert_office, is_extra_office_input, is_office_target};
 use output::{save_err, Reservations};
+pub(crate) use archive::free_space;
+pub(crate) use memory::physical_memory;
 pub(crate) use output::unique_output_path;
 use pdf::{merge_to_pdf, pdf_to_images};
 use tools::{is_tool, is_upscale, merge_to_gif, run_tool};
@@ -157,6 +160,8 @@ pub async fn convert_batch(
     };
     let options = app.state::<Mutex<Settings>>().lock().unwrap().options(preset.as_deref());
     let suffix = preset_suffix(preset.as_deref());
+    // Translate PDF's model and language, chosen in the Workshop
+    let translation = if format == "pdf-translate" { Some(crate::translate::models::use_chosen(&app)?) } else { None };
     // Runs on a separate thread so the UI never freezes
     let result = tauri::async_runtime::spawn_blocking(move || {
         // Esc on the busy circle stops this batch (process.rs)
@@ -173,7 +178,10 @@ pub async fn convert_batch(
                 });
                 Ok(collect(results))
             }
-            _ => run_batch(&paths, &format, out_dir.as_deref(), &options, suffix, &on_progress),
+            _ => match &translation {
+                Some(t) => translate_pdf::run(&paths, &t.path, t.language, out_dir.as_deref(), &on_progress).map(collect),
+                None => run_batch(&paths, &format, out_dir.as_deref(), &options, suffix, &on_progress),
+            },
         };
         // An idle flipfile should not hold on to what the last document needed
         office::typeset::release_caches();
@@ -262,6 +270,11 @@ fn run_batch(
         isolate(p, || convert(p, format, out_dir, options, suffix, &on_page))
     });
     Ok(collect(results))
+}
+
+/// `error` about a file, by its name; a cancelled one the way the UI knows it
+fn cancelled_or(name: &str, error: String) -> String {
+    if process::cancelled() { process::cancelled_err(name) } else { format!("\"{name}\": {error}") }
 }
 
 /// What a batch made: every file's result together

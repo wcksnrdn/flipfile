@@ -1,12 +1,12 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "flipfile",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "identifier": "com.satria.flipfile",
   "build": {
-    "beforeDevCommand": "npm run fetch-pdfium && npm run fetch-models && npm run fetch-onnxruntime && npm run dev",
+    "beforeDevCommand": "npm run fetch-pdfium && npm run fetch-models && npm run fetch-onnxruntime && npm run fetch-llama && npm run dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "npm run fetch-pdfium && npm run fetch-models && npm run fetch-onnxruntime && npm run build",
+    "beforeBuildCommand": "npm run fetch-pdfium && npm run fetch-models && npm run fetch-onnxruntime && npm run fetch-llama && npm run build",
     "frontendDist": "../dist"
   },
   "app": {
@@ -65,7 +65,8 @@
     "targets": "all",
     "createUpdaterArtifacts": true,
     "resources": {
-      "pdfium/*pdfium.*": "pdfium/"
+      "pdfium/*pdfium.*": "pdfium/",
+      "llama/": "llama/"
     },
     "icon": [
       "icons/32x32.png",

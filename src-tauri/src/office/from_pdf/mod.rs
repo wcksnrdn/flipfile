@@ -68,6 +68,7 @@ pub(super) use model::{Block, Border, Cell, Content, ImageRef, Line, MediaStore,
 pub(super) use page::page_model;
 pub(super) use running::{number_pages, signature, split_numbers, split_running_content, Piece};
 pub(super) use text::line_pitch;
+pub(crate) use fonts::clean_font_name;
 pub use scanned::{ocr_to_docx, OcrPage};
 
 /// Converts PDF bytes to a .docx file, one Word page per PDF page.

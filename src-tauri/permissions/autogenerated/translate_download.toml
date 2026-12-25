@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-translate-download"
+description = "Enables the translate_download command without any pre-configured scope."
+commands.allow = ["translate_download"]
+
+[[permission]]
+identifier = "deny-translate-download"
+description = "Denies the translate_download command without any pre-configured scope."
+commands.deny = ["translate_download"]

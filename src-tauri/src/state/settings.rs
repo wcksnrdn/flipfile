@@ -5,6 +5,8 @@ use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::PathBuf;
 
+use crate::translate::languages::{self, Language};
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Resize {
     Original,
@@ -73,6 +75,12 @@ struct Stored {
     /// How large the circle and its windows are drawn, in percent (src/ui_size.rs)
     #[serde(default = "ui_size_by_default")]
     ui_size: u16,
+    /// Translate PDF: the language to translate into (empty until one is known) and the
+    /// model to use when both are downloaded (src/translate)
+    #[serde(default)]
+    translate_to: String,
+    #[serde(default)]
+    translate_with: String,
 }
 
 fn keep_on_top_by_default() -> bool {
@@ -95,6 +103,8 @@ impl Default for Stored {
             keep_on_top: keep_on_top_by_default(),
             show_in_dock: show_in_dock_by_default(),
             ui_size: ui_size_by_default(),
+            translate_to: String::new(),
+            translate_with: String::new(),
         }
     }
 }
@@ -177,6 +187,24 @@ impl Settings {
             self.data.ui_size = size;
             self.save();
         }
+    }
+
+    pub fn translate_to(&self) -> Option<&'static Language> {
+        languages::find(&self.data.translate_to)
+    }
+
+    pub fn set_translate_to(&mut self, language: &Language) {
+        self.data.translate_to = language.code.into();
+        self.save();
+    }
+
+    pub fn translate_with(&self) -> &str {
+        &self.data.translate_with
+    }
+
+    pub fn set_translate_with(&mut self, model: &str) {
+        self.data.translate_with = model.into();
+        self.save();
     }
 
     fn resize_option(&self) -> &'static ResizeOption {

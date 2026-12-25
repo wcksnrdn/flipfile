@@ -99,3 +99,17 @@ The engine is whisper.cpp with ggml (The ggml authors, MIT licence,
 `whisper-rs` crate (public domain); on Apple silicon it runs on the GPU through Metal.
 Sound is decoded by Symphonia (Mozilla Public Licence 2.0, unmodified;
 https://github.com/pdeljanov/Symphonia) and, for Opus, by opus1 (BSD-3-Clause).
+
+## Translate (optional download)
+
+Not part of the app: downloaded in the Ring Workshop from Tencent's own repositories on
+Hugging Face, pinned to one revision and checked against a SHA-256 before use.
+
+- **Hy-MT3 1.8B and 7B** (`Hy-MT3-1.8B-Q4_K_M.gguf`, `Hy-MT3-7B-Q4_K_M.gguf`), by Tencent.
+  Source: https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF and
+  https://huggingface.co/tencent/Hy-MT3-7B-GGUF. Licence: Apache 2.0.
+
+The engine that runs them comes with the app (`src-tauri/llama`):
+
+- **llama.cpp** (`llama-server` and its libraries), by the ggml authors.
+  Source: https://github.com/ggml-org/llama.cpp. Licence: MIT.

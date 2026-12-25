@@ -677,7 +677,7 @@ flipfile **überschreibt nie** eine Datei. Ist ein Name vergeben, wird `_2`, `_3
 
 ## Datenschutz und Sicherheit
 
-flipfile arbeitet **offline**: Dateien verlassen nie deinen Computer, es gibt kein Konto und keine Telemetrie. Die einzige Netzwerkanfrage ist die Update-Prüfung, die `latest.json` aus den GitHub Releases dieses Repositorys liest und nichts über dich oder deine Dateien sendet; ein Update wird nur installiert, wenn es die Signatur des Maintainers trägt. KI-Zusammenfassungen schreibt das **geräteinterne** Modell von Apple Intelligence, und Transkription und Hochskalierung laufen mit mitgelieferten Modellen, auch dort wird also nichts hochgeladen.
+flipfile arbeitet **offline**: Dateien verlassen nie deinen Computer, es gibt kein Konto und keine Telemetrie. Die einzige automatische Netzwerkanfrage ist die Update-Prüfung, die `latest.json` aus den GitHub Releases dieses Repositorys liest und nichts über dich oder deine Dateien sendet; ein Update wird nur installiert, wenn es die Signatur des Maintainers trägt. Dazu kommt nur das Übersetzungsmodell für Translate, das von Hugging Face geladen wird, wenn du es im Ring Workshop anforderst. KI-Zusammenfassungen schreibt das **geräteinterne** Modell von Apple Intelligence, und Transkription und Hochskalierung laufen mit mitgelieferten Modellen, auch dort wird also nichts hochgeladen.
 
 <details>
 <summary><b>Gespeicherte Daten im Detail</b></summary>
@@ -739,7 +739,7 @@ Ja. Es ist Open Source unter der MIT-Lizenz: keine Testversion, keine Pro-Stufe,
 <details>
 <summary><b>Lädt es meine Dateien irgendwo hoch?</b></summary>
 
-Nein. Jede Konvertierung, Komprimierung, Hochskalierung, Transkription und Zusammenfassung läuft auf deinem Computer. Schalte das WLAN aus, und alles funktioniert weiter. Die einzige Anfrage ist die Update-Prüfung bei GitHub Releases.
+Nein. Jede Konvertierung, Komprimierung, Hochskalierung, Transkription und Zusammenfassung läuft auf deinem Computer. Schalte das WLAN aus, und alles funktioniert weiter. Die einzige automatische Anfrage ist die Update-Prüfung bei GitHub Releases. Nur wenn du im Ring Workshop ein Übersetzungsmodell anforderst, wird es von Hugging Face geladen.
 
 </details>
 

@@ -3,7 +3,7 @@
 use super::*;
 
 /// "ABCDEF+TimesNewRomanPS-BoldMT" -> "Times New Roman"
-pub(super) fn clean_font_name(raw: &str) -> String {
+pub(crate) fn clean_font_name(raw: &str) -> String {
     let name = raw.split_once('+').map(|(_, n)| n).unwrap_or(raw);
     let base = name.split(['-', ',']).next().unwrap_or(name);
     let base = base.trim_end_matches("PSMT").trim_end_matches("MT").trim_end_matches("PS");

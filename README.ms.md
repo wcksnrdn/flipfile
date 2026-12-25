@@ -677,7 +677,7 @@ flipfile **tidak pernah menulis ganti** fail. Jika nama sudah digunakan, `_2`, `
 
 ## Privasi & keselamatan
 
-flipfile berfungsi **di luar talian**: fail tidak pernah meninggalkan komputer anda, tiada akaun dan tiada telemetri. Satu-satunya permintaan rangkaian ialah semakan kemas kini, yang membaca `latest.json` daripada GitHub Releases repositori ini dan tidak menghantar apa-apa tentang anda atau fail anda; kemas kini hanya dipasang jika ia membawa tandatangan penyelenggara. Ringkasan AI ditulis oleh model **pada peranti** Apple Intelligence, dan transkripsi serta upscaling berjalan pada model yang disertakan, jadi tiada apa yang dimuat naik di situ juga.
+flipfile berfungsi **di luar talian**: fail tidak pernah meninggalkan komputer anda, tiada akaun dan tiada telemetri. Satu-satunya permintaan rangkaian automatik ialah semakan kemas kini, yang membaca `latest.json` daripada GitHub Releases repositori ini dan tidak menghantar apa-apa tentang anda atau fail anda; kemas kini hanya dipasang jika ia membawa tandatangan penyelenggara. Selain itu, hanya model terjemahan untuk Translate dimuat turun daripada Hugging Face, jika anda memintanya di Ring Workshop. Ringkasan AI ditulis oleh model **pada peranti** Apple Intelligence, dan transkripsi serta upscaling berjalan pada model yang disertakan, jadi tiada apa yang dimuat naik di situ juga.
 
 <details>
 <summary><b>Data yang disimpan, secara terperinci</b></summary>
@@ -739,7 +739,7 @@ Ya. Ia sumber terbuka di bawah lesen MIT: tiada percubaan, tiada peringkat Pro, 
 <details>
 <summary><b>Adakah ia memuat naik fail saya ke mana-mana?</b></summary>
 
-Tidak. Setiap penukaran, mampatan, upscale, transkripsi dan ringkasan berjalan di komputer anda. Matikan Wi-Fi dan semuanya masih berfungsi. Satu-satunya permintaan yang dibuatnya ialah semakan kemas kini ke GitHub Releases.
+Tidak. Setiap penukaran, mampatan, upscale, transkripsi dan ringkasan berjalan di komputer anda. Matikan Wi-Fi dan semuanya masih berfungsi. Satu-satunya permintaan automatik yang dibuatnya ialah semakan kemas kini ke GitHub Releases. Model terjemahan hanya dimuat turun daripada Hugging Face jika anda memintanya di Ring Workshop.
 
 </details>
 

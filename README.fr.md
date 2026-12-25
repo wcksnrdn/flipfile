@@ -677,7 +677,7 @@ flipfile n'**écrase jamais** un fichier ; si un nom est pris, il ajoute `_2`, `
 
 ## Confidentialité et sécurité
 
-flipfile fonctionne **hors ligne**. Tes fichiers ne quittent jamais ton ordinateur : pas de compte, pas de télémétrie. Le seul appel réseau est la recherche de mises à jour, qui lit `latest.json` dans les GitHub Releases de ce dépôt et n'envoie rien sur toi ni sur tes fichiers ; une mise à jour ne s'installe que si elle porte la signature du mainteneur. Les résumés IA sont écrits par le modèle **sur l'appareil** d'Apple Intelligence, et la transcription et l'agrandissement tournent avec des modèles intégrés, donc rien n'est envoyé là non plus.
+flipfile fonctionne **hors ligne**. Tes fichiers ne quittent jamais ton ordinateur : pas de compte, pas de télémétrie. Le seul appel réseau automatique est la recherche de mises à jour, qui lit `latest.json` dans les GitHub Releases de ce dépôt et n'envoie rien sur toi ni sur tes fichiers ; une mise à jour ne s'installe que si elle porte la signature du mainteneur. À part cela, seul le modèle de traduction de Translate est téléchargé depuis Hugging Face, si tu le demandes dans le Ring Workshop. Les résumés IA sont écrits par le modèle **sur l'appareil** d'Apple Intelligence, et la transcription et l'agrandissement tournent avec des modèles intégrés, donc rien n'est envoyé là non plus.
 
 <details>
 <summary><b>Ce qui est enregistré, en détail</b></summary>
@@ -739,7 +739,7 @@ Oui. Open source sous licence MIT : pas d'essai, pas de version Pro, pas de fili
 <details>
 <summary><b>Mes fichiers sont-ils envoyés quelque part ?</b></summary>
 
-Non. Conversion, compression, agrandissement, transcription et résumés se font tous sur ton ordinateur. Coupe le Wi-Fi et tout fonctionne encore. Le seul appel réseau est la recherche de mises à jour sur GitHub Releases.
+Non. Conversion, compression, agrandissement, transcription et résumés se font tous sur ton ordinateur. Coupe le Wi-Fi et tout fonctionne encore. Le seul appel réseau automatique est la recherche de mises à jour sur GitHub Releases. Un modèle de traduction n'est téléchargé depuis Hugging Face que si tu le demandes dans le Ring Workshop.
 
 </details>
 

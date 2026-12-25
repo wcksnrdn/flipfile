@@ -39,7 +39,7 @@ impl Running {
 const CANCELLED_ERROR: &str = "cancelled";
 
 /// The batch this thread works for, while it lasts
-pub(super) struct InBatch(Option<u64>);
+pub(crate) struct InBatch(Option<u64>);
 
 impl Drop for InBatch {
     fn drop(&mut self) {
@@ -48,21 +48,21 @@ impl Drop for InBatch {
 }
 
 /// Starts a new batch on this thread
-pub(super) fn begin() -> InBatch {
+pub(crate) fn begin() -> InBatch {
     enter(Some(LATEST.fetch_add(1, Ordering::SeqCst) + 1))
 }
 
 /// Joins `batch` (from `current` on the thread that started it)
-pub(super) fn enter(batch: Option<u64>) -> InBatch {
+pub(crate) fn enter(batch: Option<u64>) -> InBatch {
     InBatch(BATCH.with(|b| b.replace(batch)))
 }
 
-pub(super) fn current() -> Option<u64> {
+pub(crate) fn current() -> Option<u64> {
     BATCH.with(Cell::get)
 }
 
 /// True once this thread's batch was cancelled: files it hasn't started are skipped
-pub(super) fn cancelled() -> bool {
+pub(crate) fn cancelled() -> bool {
     current().is_some_and(|b| b <= CANCELLED_UPTO.load(Ordering::SeqCst))
 }
 
@@ -146,6 +146,37 @@ pub(super) fn run(mut cmd: Command, name: &str, on_line: Option<&(dyn Fn(&str) +
     }
 }
 
+/// A tool that keeps running beside the batch that started it (the translation engine): it
+/// stops with the batch, with flipfile, or when this is dropped.
+pub(crate) struct Companion(Arc<Running>);
+
+impl Companion {
+    /// `take` gets the started tool's pipes
+    pub(crate) fn start(mut cmd: Command, take: impl FnOnce(&mut Child)) -> std::io::Result<Self> {
+        let mut child = cmd.stdin(Stdio::null()).spawn()?;
+        take(&mut child);
+        let running = Arc::new(Running { child: Mutex::new(child), batch: current(), killed: AtomicBool::new(false) });
+        RUNNING.lock().unwrap().push(running.clone());
+        // A cancel that came just before the registration
+        if cancelled() {
+            running.kill();
+        }
+        Ok(Companion(running))
+    }
+
+    pub(crate) fn alive(&self) -> bool {
+        matches!(self.0.child.lock().unwrap().try_wait(), Ok(None))
+    }
+}
+
+impl Drop for Companion {
+    fn drop(&mut self) {
+        self.0.kill();
+        let _ = self.0.child.lock().unwrap().wait();
+        RUNNING.lock().unwrap().retain(|r| !Arc::ptr_eq(r, &self.0));
+    }
+}
+
 fn read_lines(out: impl Read, on_line: &(dyn Fn(&str) + Sync)) {
     let mut line = Vec::new();
     for byte in BufReader::new(out).bytes() {
@@ -182,6 +213,25 @@ mod tests {
         let mut cmd = Command::new("/bin/sh");
         cmd.args(["-c", "echo first >&2; echo 'bad input' >&2; exit 3"]);
         assert_eq!(run(cmd, "clip.mov", None), Err("\"clip.mov\": bad input".into()));
+    }
+
+    #[test]
+    fn a_companion_stops_with_its_batch_and_when_dropped() {
+        let sleep = || {
+            let mut cmd = Command::new("/bin/sleep");
+            cmd.arg("30");
+            Companion::start(cmd, |_| {}).unwrap()
+        };
+        let _batch = begin();
+        let (kept, dropped) = (sleep(), sleep());
+        assert!(kept.alive() && dropped.alive());
+        let started = std::time::Instant::now();
+        drop(dropped);
+        cancel_conversion();
+        while kept.alive() {
+            assert!(started.elapsed() < Duration::from_secs(5));
+            std::thread::sleep(Duration::from_millis(10));
+        }
     }
 
     #[test]

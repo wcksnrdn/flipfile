@@ -115,14 +115,14 @@ pub(super) fn cost(path: &str, format: &str) -> u64 {
 }
 
 #[cfg(unix)]
-fn physical_memory() -> Option<u64> {
+pub(crate) fn physical_memory() -> Option<u64> {
     let pages = unsafe { libc::sysconf(libc::_SC_PHYS_PAGES) };
     let page_size = unsafe { libc::sysconf(libc::_SC_PAGESIZE) };
     (pages > 0 && page_size > 0).then(|| pages as u64 * page_size as u64)
 }
 
 #[cfg(windows)]
-fn physical_memory() -> Option<u64> {
+pub(crate) fn physical_memory() -> Option<u64> {
     use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
     let mut status = MEMORYSTATUSEX { dwLength: std::mem::size_of::<MEMORYSTATUSEX>() as u32, ..Default::default() };
     unsafe { GlobalMemoryStatusEx(&mut status) }.ok()?;
@@ -130,7 +130,7 @@ fn physical_memory() -> Option<u64> {
 }
 
 #[cfg(not(any(unix, windows)))]
-fn physical_memory() -> Option<u64> {
+pub(crate) fn physical_memory() -> Option<u64> {
     None
 }
 

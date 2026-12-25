@@ -44,6 +44,11 @@ fn main() {
             "toast_close",
             "ui_size_get",
             "ui_size_set",
+            "translate_models",
+            "translate_download",
+            "translate_stop",
+            "translate_remove",
+            "translate_choose",
         ]),
     ))
     .expect("failed to run tauri-build");

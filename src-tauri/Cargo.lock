@@ -1881,7 +1881,7 @@ dependencies = [
 
 [[package]]
 name = "flipfile"
-version = "0.19.0"
+version = "0.20.0"
 dependencies = [
  "arboard",
  "block2",
@@ -1893,6 +1893,7 @@ dependencies = [
  "fast_image_resize",
  "flate2",
  "gif",
+ "icu_segmenter",
  "image",
  "jpeg-encoder",
  "jxl-oxide",
@@ -1917,12 +1918,15 @@ dependencies = [
  "oxipng",
  "pdfium-render",
  "png",
+ "reqwest",
  "resvg",
  "roxmltree 0.21.2",
  "rubato",
+ "rustls",
  "serde",
  "serde_json",
  "sevenz-rust2",
+ "sha2 0.10.9",
  "symphonia",
  "tar",
  "tauri",

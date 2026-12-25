@@ -1,3 +1,4 @@
+import { translateTarget } from "../../translate/models";
 import { COMPRESS_LEVELS, isCategoryRing, labelOf, type Ring, type RingId } from "../../rings/dropTarget";
 import { formatBytes } from "../../toast/toast";
 import { AI_SUMMARY, PHOTO_EDITOR, type WorkspaceConfig } from "../../workshop/workshop";
@@ -41,7 +42,7 @@ const startsWith =
 const merging = ({ fileCount, mergeable }: Hand) => fileCount > 1 && mergeable;
 
 // What releasing (or clicking) on a slice does, after "Release"/"Click". First match wins.
-const ACTION_HINTS: { when: (id: string, hand: Hand) => boolean; does: string }[] = [
+const ACTION_HINTS: { when: (id: string, hand: Hand) => boolean; does: string | (() => string) }[] = [
   { when: is(PHOTO_EDITOR), does: "to open in Photo Editor" },
   { when: is("clean"), does: "to strip metadata" },
   { when: is("nobg"), does: "to remove background" },
@@ -61,6 +62,7 @@ const ACTION_HINTS: { when: (id: string, hand: Hand) => boolean; does: string }[
   { when: is("pdf-ocr"), does: "to make scanned text searchable" },
   { when: is("pdf-numbers"), does: "to number every page" },
   { when: is("pdf-watermark"), does: "to stamp your words on every page" },
+  { when: is("pdf-translate"), does: () => `to translate into ${translateTarget() ?? "your language"}` },
   { when: is("pdf-pages"), does: "to arrange the pages" },
   { when: is(AI_SUMMARY), does: "to explain it with AI" },
   { when: is("vid-compress"), does: "to shrink video file size" },
@@ -73,7 +75,10 @@ const ACTION_HINTS: { when: (id: string, hand: Hand) => boolean; does: string }[
   { when: (id, hand) => id === "pdf" && merging(hand), does: "to merge into 1 PDF" },
 ];
 
-const actionHint = (id: string, hand: Hand) => ACTION_HINTS.find((h) => h.when(id, hand))?.does ?? "to convert";
+function actionHint(id: string, hand: Hand) {
+  const does = ACTION_HINTS.find((h) => h.when(id, hand))?.does ?? "to convert";
+  return typeof does === "string" ? does : does();
+}
 
 // Upscaling sets its own size, so size presets don't apply to it (nor to transcripts)
 const isAiTool = (id: string | null) => id === AI_SUMMARY || !!id?.startsWith("up-") || !!id?.startsWith("tr-");
