@@ -1,5 +1,12 @@
 import type { CSSProperties, ReactNode } from "react";
 import { DEFAULT_LOOK, type Look } from "../../app/lib/look";
+import {
+  DEFAULT_ROOM_DWELL,
+  ROOM_DWELL_MAX,
+  ROOM_DWELL_MIN,
+  ROOM_DWELL_STEP,
+  formatRoomDwell,
+} from "../../app/lib/roomDwell";
 import { CHRISTMAS_THEME, CUSTOM_THEME, THEMES, swatchColors, type Hues, type Tone } from "../../app/lib/themes";
 import ChristmasCard from "../../christmas/ChristmasCard";
 import { SnowTop } from "../../christmas/WorkshopDecor";
@@ -11,6 +18,9 @@ type Props = {
   look?: { value: Look; onChange: (look: Look) => void };
   size: UiSize;
   onSize: (size: UiSize) => void;
+  /** How long to point at a room before it opens, in ms */
+  roomDwell: number;
+  onRoomDwell: (ms: number) => void;
 };
 
 type SliderProps = {
@@ -98,6 +108,42 @@ function SizeSlider({ size, onSize }: { size: UiSize; onSize: (size: UiSize) => 
   );
 }
 
+/** How long to point at a room (or "Back") before it opens; double-click to reset */
+function RoomDwellSlider({ ms, onMs }: { ms: number; onMs: (ms: number) => void }) {
+  return (
+    <label
+      className="ws-look-slider"
+      onDoubleClick={() => onMs(DEFAULT_ROOM_DWELL)}
+      title={`Double-click to reset to ${formatRoomDwell(DEFAULT_ROOM_DWELL)}`}
+    >
+      <span className="ws-look-row">
+        <span>Hold before a room opens</span>
+        <span className="ws-look-value ws-dwell-value">
+          {/* The ring that fills while waiting, at the chosen speed */}
+          <svg className="ws-dwell-preview" viewBox="-8 -8 16 16" style={{ "--dwell": `${ms}ms` } as CSSProperties} aria-hidden="true">
+            <circle className="track" r={6} />
+            <circle className="bar" r={6} pathLength={1} />
+          </svg>
+          {formatRoomDwell(ms)}
+        </span>
+      </span>
+      <input
+        type="range"
+        min={ROOM_DWELL_MIN}
+        max={ROOM_DWELL_MAX}
+        step={ROOM_DWELL_STEP}
+        value={ms}
+        onChange={(e) => onMs(Number(e.target.value))}
+        aria-valuetext={formatRoomDwell(ms)}
+      />
+      <span className="ws-look-row ws-look-ends" aria-hidden="true">
+        <span>Faster</span>
+        <span>Slower</span>
+      </span>
+    </label>
+  );
+}
+
 /** One group in Ring Look: a small heading (with what is chosen on its right), then its controls */
 function LookGroup({ title, aside, children }: { title: string; aside?: string; children: ReactNode }) {
   return (
@@ -111,8 +157,8 @@ function LookGroup({ title, aside, children }: { title: string; aside?: string; 
   );
 }
 
-/** Step 4: how the ring looks: its size everywhere, and on macOS its colour theme and glass */
-export default function RingLook({ look: glass, size, onSize }: Props) {
+/** Step 4: how the ring looks and responds: its size and how fast rooms open everywhere, and on macOS its colour theme and glass */
+export default function RingLook({ look: glass, size, onSize, roomDwell, onRoomDwell }: Props) {
   const look = glass?.value;
   const lookChanged =
     !!look &&
@@ -120,10 +166,11 @@ export default function RingLook({ look: glass, size, onSize }: Props) {
       look.shade !== DEFAULT_LOOK.shade ||
       look.theme !== DEFAULT_LOOK.theme ||
       look.blur !== DEFAULT_LOOK.blur);
-  const changed = lookChanged || size !== DEFAULT_UI_SIZE;
+  const changed = lookChanged || size !== DEFAULT_UI_SIZE || roomDwell !== DEFAULT_ROOM_DWELL;
   const reset = () => {
     if (lookChanged) glass?.onChange(DEFAULT_LOOK);
     if (size !== DEFAULT_UI_SIZE) onSize(DEFAULT_UI_SIZE);
+    if (roomDwell !== DEFAULT_ROOM_DWELL) onRoomDwell(DEFAULT_ROOM_DWELL);
   };
   return (
     <div className="ws-look">
@@ -132,7 +179,7 @@ export default function RingLook({ look: glass, size, onSize }: Props) {
         <div className="ws-workbench-title-group">
           <span className="ws-section-label">4. Ring Look</span>
           <span className="ws-workbench-hint">
-            {glass ? "Size, colours and glass, for the whole circle." : "How large the circle and its labels are drawn."}
+            {glass ? "Size, speed, colours and glass, for the whole circle." : "How large the circle is, and how fast its rooms open."}
           </span>
         </div>
         {changed && (
@@ -149,6 +196,10 @@ export default function RingLook({ look: glass, size, onSize }: Props) {
 
       <LookGroup title="Size">
         <SizeSlider size={size} onSize={onSize} />
+      </LookGroup>
+
+      <LookGroup title="Speed">
+        <RoomDwellSlider ms={roomDwell} onMs={onRoomDwell} />
       </LookGroup>
 
       {glass && look && (

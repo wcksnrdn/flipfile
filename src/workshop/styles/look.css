@@ -224,3 +224,46 @@
   font-size: 10px;
   font-weight: 500;
 }
+
+/* Speed: a small copy of the ring that fills while a room is about to open */
+.ws-dwell-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ws-dwell-preview {
+  width: 14px;
+  height: 14px;
+  transform: rotate(-90deg);
+}
+
+.ws-dwell-preview circle {
+  fill: none;
+  stroke-width: 2;
+}
+
+.ws-dwell-preview .track {
+  stroke: rgba(255, 255, 255, 0.18);
+}
+
+.ws-dwell-preview .bar {
+  stroke: currentColor;
+  stroke-dasharray: 1;
+  animation: ws-dwell-fill var(--dwell) linear infinite;
+}
+
+@keyframes ws-dwell-fill {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-dwell-preview {
+    display: none;
+  }
+}

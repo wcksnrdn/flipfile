@@ -1,16 +1,19 @@
 import { useCallback, useRef, useState } from "react";
-import { toRingPoint, zoneAt, type Point } from "../../rings/dropTarget";
+import { toRingPoint, zoneAt, type Point, type RingId } from "../../rings/dropTarget";
 import { DEBUG_DROP, type DropDebugInfo } from "../../debug/DebugOverlay";
 import { HOVER_GRACE_MS, SAME_FORMAT } from "../lib/constants";
 import type { Picking, ResolveType } from "../lib/types";
 import { isMergeable } from "../lib/utils";
 import type { RingNavigation } from "./useRingNavigation";
+import { useRoomDwell, useRoomDwellTimer } from "./useRoomDwell";
 import type { ScaleFactor } from "./useScaleFactor";
 
 type Options = {
   nav: RingNavigation;
   coreCenter: () => Point;
   scale: ScaleFactor;
+  /** How long to point at a room before it opens, in ms */
+  roomDwell: number;
 };
 
 /**
@@ -18,7 +21,7 @@ type Options = {
  * at on the ring: the hovered slice, the Option/Alt preset, and how a point resolves to
  * a format. Shared by drag & drop, paste-and-click and the Option/Alt ring.
  */
-export function useRingSelection({ nav, coreCenter, scale }: Options) {
+export function useRingSelection({ nav, coreCenter, scale, roomDwell }: Options) {
   const [dragging, setDragging] = useState(false);
   const [picking, setPicking] = useState<Picking | null>(null);
   const [fileCount, setFileCount] = useState(0);
@@ -26,6 +29,7 @@ export function useRingSelection({ nav, coreCenter, scale }: Options) {
   const [hovered, setHovered] = useState<string | null>(null);
   // Size/quality preset chosen with Option/Alt for the current drop
   const [preset, setPreset] = useState<string | null>(null);
+  const dwell = useRoomDwell();
   const [debugInfo, setDebugInfo] = useState<DropDebugInfo | null>(null);
 
   // Drag handlers are synchronous, so what they read between renders lives in refs.
@@ -60,26 +64,27 @@ export function useRingSelection({ nav, coreCenter, scale }: Options) {
   };
 
   // Maps a point (CSS px) to the selected format, for both drag & drop and paste-and-click.
-  // "over"/"move" may swap rings; "drop" may fall back to a hover from the last moment.
+  // "over"/"move" may start opening another ring; "drop" may fall back to a hover from the last moment.
   const resolve = (type: ResolveType, point: Point, raw: Point = point): string | null => {
     const center = coreCenter();
     const onRing = toRingPoint(point, center);
-    const rings = nav.getRings();
-    let detail = zoneAt(onRing, center, rings[nav.getCurrentRing()]);
+    const detail = zoneAt(onRing, center, nav.getRings()[nav.getCurrentRing()]);
 
-    // Entering a navigation segment (category items, "More"/"Back") swaps the ring.
-    // Only on entering, so the aligned segment under the cursor right after a swap
-    // does not swap straight back.
+    // Staying on a navigation segment (category items, "More"/"Back") swaps the ring.
+    // The wait starts only on entering, so the aligned segment under the cursor right
+    // after a swap does not swap straight back.
     const moving = type === "over" || type === "move";
-    if (moving && detail.zone.kind === "item" && detail.zone.index !== lastIndex.current) {
-      const target = detail.zone.item.nav;
-      if (target) {
-        nav.switchRing(target);
-        detail = zoneAt(onRing, center, rings[target]);
+    const index = detail.zone.kind === "item" ? detail.zone.index : null;
+    if (moving) {
+      lastPoint.current = point;
+      if (index !== lastIndex.current) {
+        dwell.cancel();
+        if (detail.zone.kind === "item" && detail.zone.item.nav) {
+          dwell.start(detail.zone.item, detail.zone.item.nav);
+        }
       }
     }
-    lastIndex.current = detail.zone.kind === "item" ? detail.zone.index : null;
-    if (moving) lastPoint.current = point;
+    lastIndex.current = index;
 
     const item = detail.zone.kind === "item" ? detail.zone.item : null;
     // On the Option/Alt ring, pointing at a preset picks it for this drop
@@ -112,8 +117,27 @@ export function useRingSelection({ nav, coreCenter, scale }: Options) {
     return result;
   };
 
+  /** Swaps the ring under the cursor, which then points at whatever the new ring has there */
+  const openRing = (target: RingId) => {
+    nav.switchRing(target);
+    const point = lastPoint.current;
+    if (!point) return;
+    const center = coreCenter();
+    const { zone } = zoneAt(toRingPoint(point, center), center, nav.getRings()[target]);
+    lastIndex.current = zone.kind === "item" ? zone.index : null;
+    setHover(resolve("over", point));
+  };
+
+  /** Opens the slice being waited on, without the rest of the wait */
+  const openWaiting = () => {
+    const target = dwell.take();
+    if (target) openRing(target);
+  };
+  useRoomDwellTimer(dwell, roomDwell, openWaiting);
+
   /** Lets go of the files: back to the entry ring with nothing hovered or chosen */
   const closeRing = () => {
+    dwell.cancel();
     lastHover.current = null;
     lastIndex.current = null;
     lastPoint.current = null;
@@ -131,6 +155,9 @@ export function useRingSelection({ nav, coreCenter, scale }: Options) {
     fileCount,
     mergeable,
     hovered,
+    /** The room or "Back" slice about to open, while the cursor waits on it */
+    waiting: dwell.wait?.item ?? null,
+    openWaiting,
     preset,
     debugInfo,
     isAltHeld,
@@ -150,6 +177,7 @@ export function useRingSelection({ nav, coreCenter, scale }: Options) {
     },
     /** Files or an image pasted, waiting for a click on a format */
     startPicking: (paths: string[], image: boolean) => {
+      dwell.cancel();
       nav.resetRing();
       lastIndex.current = null;
       hold(paths);
@@ -157,6 +185,7 @@ export function useRingSelection({ nav, coreCenter, scale }: Options) {
     },
     /** Re-evaluates where the cursor already is, e.g. after the ring changed under it */
     reaim: () => {
+      dwell.cancel();
       lastIndex.current = null;
       setHover(lastPoint.current ? resolve("over", lastPoint.current) : null);
     },

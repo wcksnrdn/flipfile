@@ -1,4 +1,4 @@
-import type { MouseEvent, RefObject } from "react";
+import type { CSSProperties, MouseEvent, RefObject } from "react";
 import SnowGlobe from "../../christmas/SnowGlobe";
 import { shortcut } from "../../shared/platform";
 import { PROGRESS_LEN, PROGRESS_R } from "../lib/constants";
@@ -10,6 +10,10 @@ type Props = {
   /** The ring is showing: the badge is a label, not the Workshop button */
   open: boolean;
   tone: string;
+  /** The room or "Back" slice about to open: a ring fills until it does */
+  waiting: string | null;
+  /** How long that takes, in ms */
+  roomDwell: number;
   busy: boolean;
   /** An AI summary is being written: the Apple Intelligence halo instead of the progress ring */
   aiBusy: boolean;
@@ -38,6 +42,8 @@ export default function CoreDisc({
   text: { title, hint, badge },
   open,
   tone,
+  waiting,
+  roomDwell,
   busy,
   aiBusy,
   progress,
@@ -61,6 +67,7 @@ export default function CoreDisc({
           <span className="ai-halo" aria-hidden="true" />
         </>
       )}
+      {waiting && <DwellRing key={waiting} ms={roomDwell} />}
       {busy && !aiBusy && <ProgressRing progress={progress} />}
       <span className={`core-title ${titleSize(title)}`}>{title}</span>
       <span className="core-hint">{hint}</span>
@@ -82,6 +89,22 @@ export default function CoreDisc({
           </button>
         ))}
     </div>
+  );
+}
+
+// Fills once in the time a room takes to open (useRoomDwell.ts)
+function DwellRing({ ms }: { ms: number }) {
+  const box = PROGRESS_R + 2;
+  return (
+    <svg
+      className="progress dwell"
+      viewBox={`${-box} ${-box} ${box * 2} ${box * 2}`}
+      style={{ "--dwell": `${ms}ms`, "--dwell-len": PROGRESS_LEN } as CSSProperties}
+      aria-hidden="true"
+    >
+      <circle className="progress-track" r={PROGRESS_R} />
+      <circle className="progress-bar" r={PROGRESS_R} strokeDasharray={PROGRESS_LEN} />
+    </svg>
   );
 }
 

@@ -49,6 +49,9 @@ type Props = {
   /** The interface size (every platform) */
   size: UiSize;
   onSize: (size: UiSize) => void;
+  /** How long to point at a room before it opens, in ms */
+  roomDwell: number;
+  onRoomDwell: (ms: number) => void;
   /** Translate PDF's models, and whether a drop asked for them */
   translate: TranslateModels;
   translateAsked: boolean;
@@ -76,6 +79,8 @@ export default function WorkshopPanel({
   look,
   size,
   onSize,
+  roomDwell,
+  onRoomDwell,
   translate,
   translateAsked,
   leaving = false,
@@ -139,7 +144,7 @@ export default function WorkshopPanel({
 
         <CatalogBrowser ring={ring} slots={slots} onPressChip={pressChip} />
 
-        <RingLook look={look} size={size} onSize={onSize} />
+        <RingLook look={look} size={size} onSize={onSize} roomDwell={roomDwell} onRoomDwell={onRoomDwell} />
       </div>
 
       <div className="ws-resize-grip" onPointerDown={resize.onGripDown} title="Drag corner to resize window">

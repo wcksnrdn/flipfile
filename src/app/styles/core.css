@@ -95,6 +95,24 @@
   transition: stroke-dashoffset 0.25s ease;
 }
 
+/* Pointing at a room or "Back": the ring closes just as it opens (useRoomDwell.ts). Passing
+   over a slice is quicker than the fade's delay, so it doesn't flash */
+.progress.dwell {
+  animation: progress-in 0.12s ease 0.06s forwards;
+}
+
+.progress.dwell .progress-bar {
+  stroke-dashoffset: var(--dwell-len);
+  transition: none;
+  animation: dwell-fill var(--dwell) linear forwards;
+}
+
+@keyframes dwell-fill {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 /* Text ignores the mouse, so the whole circle can be used to move the window */
 .core span {
   pointer-events: none;

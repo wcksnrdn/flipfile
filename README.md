@@ -411,7 +411,7 @@ Details in [SECURITY.md](SECURITY.md#verify-your-download).
 ## How to use
 
 1. **Drag** files onto the glass circle. The **lobby** opens around it: **Photo · Office · Video · Music · Files** (and **AI ✦** on Macs with Apple Intelligence).
-2. **Point** toward a room to enter it, then toward a format or tool. Each **Back ‹** slice sits right where you came in, so going back is one small move.
+2. **Point** toward a room and hold for half a second to enter it, then toward a format or tool. (The hold can be shorter or longer: Ring Workshop → Ring Look → Speed.) Each **Back ‹** slice sits right where you came in, so going back is one small move.
 3. **Let go.** The result appears next to the original. Click the circle to show it.
 
 Hold <kbd>⌥ Option</kbd> / <kbd>Alt</kbd> while dragging for the **compress levels** and size presets instead.

@@ -6,6 +6,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Rooms open after a short hold. Pointing at a slice that leads to another ring (Photo,
+  Tools, Upscale, Back and so on) fills a ring around the circle for half a second before
+  it opens, so passing over one no longer switches the ring. After a paste, a click opens
+  it right away. How long the hold is, from 0.2 to 1.5 seconds, is set in Ring Workshop →
+  Ring Look → Speed.
+
 ## [0.20.0] - 2026-12-25
 
 ### Added

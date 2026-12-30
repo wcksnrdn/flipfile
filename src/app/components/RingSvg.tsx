@@ -20,6 +20,8 @@ type Props = {
   paths: Record<RingId, string[]>;
   current: RingId;
   hovered: string | null;
+  /** The room or "Back" slice about to open */
+  waiting: string | null;
   preset: string | null;
   /** The small line under a slice's label (a compress level shows its estimate there) */
   subOf: (item: Item) => string | undefined;
@@ -31,7 +33,7 @@ type Props = {
 const BAND_HALF = 14;
 
 /** Slice-shaped format segments, one layer per ring. Selection is by direction (see zoneAt) */
-export default function RingSvg({ rings, paths, current, hovered, preset, subOf, snowy }: Props) {
+export default function RingSvg({ rings, paths, current, hovered, waiting, preset, subOf, snowy }: Props) {
   return (
     <svg className="ring" viewBox={`${-STAGE_SIZE / 2} ${-STAGE_SIZE / 2} ${STAGE_SIZE} ${STAGE_SIZE}`} aria-hidden="true">
       <RingGradients />
@@ -45,6 +47,7 @@ export default function RingSvg({ rings, paths, current, hovered, preset, subOf,
               index={i}
               path={paths[r.id][i]}
               active={hovered === item.id || (!!item.preset && preset === item.id)}
+              waiting={r.id === current && waiting === item.id}
               sub={subOf(item)}
               snowy={snowy}
             />
@@ -61,6 +64,7 @@ type SegmentProps = {
   index: number;
   path: string;
   active: boolean;
+  waiting: boolean;
   sub: string | undefined;
   snowy: boolean;
 };
@@ -82,7 +86,7 @@ function SliceSnow({ ring, index }: { ring: Ring; index: number }) {
   );
 }
 
-function Segment({ ring, item, index, path, active, sub, snowy }: SegmentProps) {
+function Segment({ ring, item, index, path, active, waiting, sub, snowy }: SegmentProps) {
   const angle = angleOf(ring, index);
   const lx = Math.cos(angle) * LABEL_RADIUS;
   const ly = Math.sin(angle) * LABEL_RADIUS;
@@ -94,6 +98,7 @@ function Segment({ ring, item, index, path, active, sub, snowy }: SegmentProps) 
   const cls = [
     "segment",
     active && "active",
+    waiting && "waiting",
     item.disabled && "disabled",
     item.nav && "nav",
     ring.id === "category" && "category-item",
