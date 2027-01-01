@@ -1,9 +1,9 @@
 cask "flipfile" do
   arch arm: "aarch64", intel: "x64"
 
-  version "0.20.0"
-  sha256 arm:   "19e5a273e29b660c4a933d79dfa6c9fcb20df7b5d68e693dcb92cbea6ac56ae5",
-         intel: "503a41077f587dd0df5164ce72ea9abd651a971e87c5e2f1eed6b81db92765c3"
+  version "0.21.0"
+  sha256 arm:   "f3e6fbb8eee390ad08037c963dd3b832cc43328cda77e88c6b78e31cabf3819f",
+         intel: "6f939319e2993cbe22dc914ac27a715b22ce0140a8aa19492e36fd7d219f1a5d"
 
   url "https://github.com/wcksnrdn/flipfile/releases/download/v#{version}/flipfile_#{version}_#{arch}.dmg"
   name "flipfile"
