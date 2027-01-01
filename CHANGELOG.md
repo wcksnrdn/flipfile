@@ -6,13 +6,26 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.21.0] - 2027-01-02
+
 ### Changed
 
 - Rooms open after a short hold. Pointing at a slice that leads to another ring (Photo,
   Tools, Upscale, Back and so on) fills a ring around the circle for half a second before
   it opens, so passing over one no longer switches the ring. After a paste, a click opens
   it right away. How long the hold is, from 0.2 to 1.5 seconds, is set in Ring Workshop →
-  Ring Look → Speed.
+  Look.
+- The Ring Workshop is laid out in tabs instead of one long page: **Ring** (the ring's
+  slices and the formats to add), **Profiles**, **Look** (theme, size, speed, glass) and
+  **Translate**. Rooms are picked by icon with their inner rings below, including Compress,
+  Upscale and Transform. The catalog opens on the formats that suit the ring, shows a few of
+  each kind under All with the rest one click away, and its search looks through everything.
+
+### Fixed
+
+- Dragging the **Ring size** slider follows the pointer. The panel moves as the circle
+  grows, which pulled the slider from under the pointer and could throw the size back and
+  forth between its smallest and largest.
 
 ## [0.20.0] - 2026-12-25
 
@@ -755,7 +768,11 @@ First public release.
 - Clipboard paste, menu bar / tray with recent conversions and undo, global shortcut.
 - Native glass look on macOS.
 
-[Unreleased]: https://github.com/wcksnrdn/flipfile/compare/v0.17.0...HEAD
+[Unreleased]: https://github.com/wcksnrdn/flipfile/compare/v0.21.0...HEAD
+[0.21.0]: https://github.com/wcksnrdn/flipfile/compare/v0.20.0...v0.21.0
+[0.20.0]: https://github.com/wcksnrdn/flipfile/compare/v0.19.0...v0.20.0
+[0.19.0]: https://github.com/wcksnrdn/flipfile/compare/v0.18.0...v0.19.0
+[0.18.0]: https://github.com/wcksnrdn/flipfile/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/wcksnrdn/flipfile/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/wcksnrdn/flipfile/compare/v0.15.1...v0.16.0
 [0.15.1]: https://github.com/wcksnrdn/flipfile/compare/v0.15.0...v0.15.1
