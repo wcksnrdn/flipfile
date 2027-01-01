@@ -33,22 +33,27 @@ No uploads. No accounts. No waiting.
 
 **English** · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md) · [Bahasa Melayu](README.ms.md)
 
-[**Download**](#download) &nbsp;·&nbsp; [What's new](#whats-new-in-020) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [How to use](#how-to-use) &nbsp;·&nbsp; [Formats](#supported-formats) &nbsp;·&nbsp; [Privacy](#privacy--security) &nbsp;·&nbsp; [FAQ](#faq) &nbsp;·&nbsp; [Website](https://flipfile.satria.cloud)
+[**Download**](#download) &nbsp;·&nbsp; [What's new](#whats-new-in-021) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [How to use](#how-to-use) &nbsp;·&nbsp; [Formats](#supported-formats) &nbsp;·&nbsp; [Privacy](#privacy--security) &nbsp;·&nbsp; [FAQ](#faq) &nbsp;·&nbsp; [Website](https://flipfile.satria.cloud)
 
 </div>
 
 <br>
 
-## What's new in 0.20
+## What's new in 0.21
+
+- **Rooms wait before they open**: pointing at a room or a tool menu fills a ring around the circle first, so passing over one doesn't switch the ring. Set how long it takes in the Ring Workshop under Look.
+- **Ring Workshop in tabs**: Ring, Profiles, Look and Translate each have their own tab, with more room for the list of formats.
+- **Ring size** slider no longer jumps while you drag it.
+
+New in 0.20:
 
 > [!TIP]
 > **Translate**. Turn a PDF into another language and keep its layout: tables, columns, contents lists, links and formulas stay where they were. 24 languages, translated on your own computer. The translation model is an optional download in the Ring Workshop.
 
 New in 0.18 and 0.19:
 
-- **Christmas theme** *(macOS)*: a Santa hat, snow on the slices, and lights in the Ring Workshop. Pick another theme under Ring Look to change it.
-
-- **Ring size**: make the circle and its labels larger or smaller, from 80 to 200%, in the Ring Workshop under Ring Look.
+- **Christmas theme** *(macOS)*: a Santa hat, snow on the slices, and lights in the Ring Workshop. Pick another theme on its Look tab to change it.
+- **Ring size**: make the circle and its labels larger or smaller, from 80 to 200%, in the Ring Workshop under Look.
 - **23 themes** *(macOS)*: Burgundy, Champagne, Gold, Navy, Emerald and more, and the middle of the circle takes the theme too.
 - **Faster MP4 and MOV** with ffmpeg: compatible video is copied instead of encoded again, with progress shown and **Esc** to stop.
 
@@ -411,7 +416,7 @@ Details in [SECURITY.md](SECURITY.md#verify-your-download).
 ## How to use
 
 1. **Drag** files onto the glass circle. The **lobby** opens around it: **Photo · Office · Video · Music · Files** (and **AI ✦** on Macs with Apple Intelligence).
-2. **Point** toward a room to enter it, then toward a format or tool. Each **Back ‹** slice sits right where you came in, so going back is one small move.
+2. **Point** toward a room and hold for half a second to enter it, then toward a format or tool. (The hold can be shorter or longer: Ring Workshop → Look.) Each **Back ‹** slice sits right where you came in, so going back is one small move.
 3. **Let go.** The result appears next to the original. Click the circle to show it.
 
 Hold <kbd>⌥ Option</kbd> / <kbd>Alt</kbd> while dragging for the **compress levels** and size presets instead.
@@ -474,7 +479,7 @@ The ring only switches when you *enter* a slice, so it never flips back and fort
 | Show / Hide flipfile | Bring the window to the front, or hide it |
 | Keep on Top | The circle stays above other windows |
 | Show in Dock | *(macOS)* Untick to keep flipfile in the menu bar only, out of the Dock and Cmd+Tab |
-| Ring Workshop… | Customise the rings, workspace profiles and, on macOS, the Ring Look |
+| Ring Workshop… | Customise the rings, profiles, the circle's size and speed and, on macOS, its theme and glass |
 | Recent Conversions | The last 10 results; click one to show it. *Clear History* empties the list |
 | Undo Last Conversion | Moves the last results to the **Trash / Recycle Bin**, so they can still be restored |
 | Resize, Quality | Defaults for every conversion (below) |
@@ -696,7 +701,7 @@ Two small files in the app data folder:
 | Windows | `%APPDATA%\com.satria.flipfile\` |
 | Linux | `~/.local/share/com.satria.flipfile/` |
 
-Your Ring Workshop layout, workspace profiles and Ring Look live in the app window's own storage (`localStorage`) on your computer. Pasted clipboard images are first written to the app's cache folder; that copy is replaced on the next paste and cleared on every launch. *Clear History* in the tray menu empties `history.json`. Files dragged over the window may be read to estimate compressed sizes, but are never converted or written next to before you drop them.
+Your Ring Workshop layout, profiles and Look settings live in the app window's own storage (`localStorage`) on your computer. Pasted clipboard images are first written to the app's cache folder; that copy is replaced on the next paste and cleared on every launch. *Clear History* in the tray menu empties `history.json`. Files dragged over the window may be read to estimate compressed sizes, but are never converted or written next to before you drop them.
 
 </details>
 

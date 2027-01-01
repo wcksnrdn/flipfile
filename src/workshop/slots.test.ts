@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { filterCatalog, isDefaultLayout, removeSlot, toggleSlot } from "./slots";
-import { CATALOG, MAX_RING_SLOTS, MIN_RING_SLOTS, defaultSlots } from "./workshop";
+import { categoryForRing, filterCatalog, isDefaultLayout, removeSlot, toggleSlot } from "./slots";
+import { CATALOG, EDITABLE_RINGS, MAX_RING_SLOTS, MIN_RING_SLOTS, defaultSlots, ringName } from "./workshop";
 
 const slotsOf = (n: number) => Array.from({ length: n }, (_, i) => `s${i}`);
 
@@ -66,5 +66,29 @@ describe("filterCatalog", () => {
 
   it("shows the whole catalog without a query or category (minus the ring's own link)", () => {
     expect(filterCatalog("custom", "all", "")).toHaveLength(CATALOG.filter((i) => i.nav !== "custom").length);
+  });
+});
+
+describe("categoryForRing", () => {
+  it("opens the catalog on something for every ring", () => {
+    for (const { id } of EDITABLE_RINGS) {
+      expect(categoryForRing(id), id).not.toBe("all");
+      expect(filterCatalog(id, categoryForRing(id), "").length, id).toBeGreaterThan(0);
+    }
+  });
+
+  it("holds most of what the ring has by default", () => {
+    expect(categoryForRing("photo-compress")).toBe("compress");
+    expect(categoryForRing("video-transcribe")).toBe("speech");
+    expect(categoryForRing("office-pdf")).toBe("office");
+    expect(categoryForRing("custom")).toBe("all");
+  });
+});
+
+describe("ringName", () => {
+  it("names a room, and a ring inside it", () => {
+    expect(ringName("category")).toBe("Lobby");
+    expect(ringName("photo")).toBe("Photo");
+    expect(ringName("photo-tools")).toBe("Photo, Tools");
   });
 });

@@ -4,9 +4,9 @@
 @import "./panel.css";
 @import "./header.css";
 @import "./buttons.css";
-@import "./sections.css";
-@import "./workspaces.css";
-@import "./mode-bar.css";
+@import "./tabs.css";
+@import "./rooms.css";
+@import "./profiles.css";
 @import "./workbench.css";
 @import "./catalog.css";
 @import "./look.css";

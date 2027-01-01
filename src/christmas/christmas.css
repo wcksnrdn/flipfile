@@ -297,12 +297,8 @@
   pointer-events: none;
 }
 
-:root[data-theme="christmas"] .ws-workbench,
-:root[data-theme="christmas"] .ws-catalog,
-:root[data-theme="christmas"] .ws-look {
-  position: relative;
-  flex-shrink: 0;
-  padding-top: 21px;
+:root[data-theme="christmas"] .ws-card {
+  padding-top: 19px;
   border-color: rgba(255, 255, 255, 0.18);
 }
 
@@ -312,7 +308,9 @@
   background: rgba(255, 211, 107, 0.12);
 }
 
-:root[data-theme="christmas"] .ws-mode-card.active,
+:root[data-theme="christmas"] .ws-room.active,
+:root[data-theme="christmas"] .ws-mode.active,
+:root[data-theme="christmas"] .ws-profile.active .ws-profile-pick,
 :root[data-theme="christmas"] .ws-ring-tab.active {
   border-color: var(--candle);
   background: rgba(255, 211, 107, 0.16);
@@ -327,28 +325,12 @@
 }
 
 :root[data-theme="christmas"] .workshop.native .ws-cat-tab.active,
-:root[data-theme="christmas"] .workshop.native .ws-preset-pill.active {
+:root[data-theme="christmas"] .ws-tab-thumb {
   background: linear-gradient(180deg, #e8414d, #bd1b2b);
 }
 
-/* The slots' numbers are baubles: red, gold, green */
-:root[data-theme="christmas"] .ws-slot-num {
-  --bauble: #c91f30;
-  color: #ffffff;
-  text-shadow: none;
-  background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.85), transparent 34%), var(--bauble);
-  box-shadow:
-    inset -1px -2px 3px rgba(0, 0, 0, 0.3),
-    0 1px 2px rgba(0, 0, 0, 0.35);
-}
-
-:root[data-theme="christmas"] .ws-slot-chip:nth-child(3n + 2) .ws-slot-num {
-  --bauble: #f0b93a;
-  color: #35240a;
-}
-
-:root[data-theme="christmas"] .ws-slot-chip:nth-child(3n) .ws-slot-num {
-  --bauble: #1b7a4f;
+:root[data-theme="christmas"] .ws-room.active .ws-icon {
+  color: var(--candle);
 }
 
 /* Sliders: a snowball on a candy cane */
@@ -373,8 +355,9 @@
   position: relative;
   display: flex;
   align-items: center;
-  height: 64px;
-  padding: 0 16px;
+  flex-shrink: 0;
+  height: 50px;
+  padding: 0 14px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 12px;
   overflow: hidden;

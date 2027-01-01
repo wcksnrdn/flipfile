@@ -70,6 +70,19 @@
   transform: translate(var(--dx), var(--dy));
 }
 
+/* A room or "Back" about to open leans out too, but keeps its glass: nothing is chosen yet */
+.segment.waiting .segment-inner {
+  transform: translate(var(--dx), var(--dy));
+}
+
+.stage .segment.waiting .segment-rim {
+  stroke: rgba(255, 255, 255, 0.75);
+}
+
+.stage .segment.waiting .segment-label {
+  fill: var(--text);
+}
+
 .segment-body {
   fill: var(--glass-tint);
   transition: fill 0.18s ease;

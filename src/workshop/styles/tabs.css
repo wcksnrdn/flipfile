@@ -1,0 +1,155 @@
+/* The Workshop's pages: the tab bar under the header, and what each page scrolls */
+
+/* The tabs close the header off, so it needs no line of its own */
+.ws-header:has(+ .ws-tabs) {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.ws-tabs {
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--tabs), minmax(0, 1fr));
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 13px;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+/* Slides under the chosen tab */
+.ws-tab-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--tabs));
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 3px 12px var(--accent-glow);
+  transform: translateX(calc(var(--tab) * 100%));
+  transition: transform 0.34s cubic-bezier(0.3, 1.25, 0.45, 1);
+}
+
+.ws-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.ws-tab:hover {
+  color: var(--text);
+}
+
+.ws-tab.active {
+  color: var(--accent-text);
+  text-shadow: none;
+}
+
+.ws-tab-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+
+.ws-icon {
+  flex-shrink: 0;
+}
+
+.workshop button:focus-visible,
+.workshop select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ─── Pages ──────────────────────────────────────────────────────────────── */
+
+.ws-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* (room for the cards' focus rings and the scrollbar) */
+  margin-right: -6px;
+  padding-right: 6px;
+  overflow: hidden auto;
+}
+
+.ws-page > *,
+.ws-catalog-list {
+  animation: page-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.ws-page::-webkit-scrollbar,
+.ws-catalog-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.ws-page::-webkit-scrollbar-thumb,
+.ws-catalog-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 5px;
+}
+
+/* ─── Cards ──────────────────────────────────────────────────────────────── */
+
+.ws-card {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 11px 13px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.ws-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 22px;
+}
+
+/* What follows the heading sits on the right */
+.ws-card-head > :nth-child(2) {
+  margin-left: auto;
+}
+
+.ws-section-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.ws-hint {
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}

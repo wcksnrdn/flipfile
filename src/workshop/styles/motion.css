@@ -51,8 +51,14 @@
 @media (prefers-reduced-motion: reduce) {
   .workshop,
   .workshop > *,
+  .ws-page > *,
+  .ws-catalog-list,
   .workshop.leaving {
     animation-duration: 0.01s;
     animation-delay: 0s;
+  }
+
+  .ws-tab-thumb {
+    transition: none;
   }
 }

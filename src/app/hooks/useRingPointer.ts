@@ -55,7 +55,11 @@ export function useRingPointer({ coreRef, coreCenter, nav, selection, workshop, 
     }
     if (!picking || coreRef.current?.contains(e.target as Node)) return;
     const format = selection.resolve("click", pt);
-    if (!format) return;
+    if (!format) {
+      // Clicking a room (or "Back") opens it right away
+      selection.openWaiting();
+      return;
+    }
     const preset = selection.getPreset();
     selection.closeRing();
     execute(picking.paths, format, picking.image, preset);

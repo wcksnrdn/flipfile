@@ -35,7 +35,7 @@ export type Item = {
   label: string;
   sub?: string;
   disabled?: boolean;
-  nav?: RingId; // hovering switches to this ring instead of selecting a format
+  nav?: RingId; // pointing at it for a moment opens this ring instead of selecting a format
   preset?: boolean; // size/quality preset (Option/Alt ring), picked by hovering
 };
 

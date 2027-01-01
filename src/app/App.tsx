@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useCallback, useState, type CSSProperties } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { CORE_OPEN_SCALE, CORE_SIZE, STAGE_SIZE } from "../rings/dropTarget";
@@ -31,6 +31,7 @@ import { useNativeGlass } from "./hooks/useNativeGlass";
 import { useLook } from "./hooks/useLook";
 import { useRingNavigation } from "./hooks/useRingNavigation";
 import { useRingPointer } from "./hooks/useRingPointer";
+import { useRoomDwellTime } from "./hooks/useRoomDwell";
 import { useRingSelection } from "./hooks/useRingSelection";
 import { useScaleFactor } from "./hooks/useScaleFactor";
 import { useStatus } from "./hooks/useStatus";
@@ -65,11 +66,13 @@ export default function App() {
   const workspaces = useWorkspaces();
   const translate = useTranslateModels();
   const nav = useRingNavigation(workspaces.active, aiSupported, translate.supported);
-  const selection = useRingSelection({ nav, coreCenter, scale });
+  const [roomDwell, setRoomDwell] = useRoomDwellTime();
+  const selection = useRingSelection({ nav, coreCenter, scale, roomDwell });
   const workshop = useWorkshop({ workspaces, nav, clearHover: () => selection.setHovered(null) });
   const editor = useEditor();
   // A PDF was dropped on Translate before any model was downloaded
   const [translateAsked, setTranslateAsked] = useState(false);
+  const onTranslateSeen = useCallback(() => setTranslateAsked(false), []);
   const { chipDrag, startChipDrag } = useChipDrag({
     workspace: workspaces.active,
     ringToEdit: workshop.ringToEdit,
@@ -165,6 +168,7 @@ export default function App() {
     ringId: nav.ringId,
     rings: nav.built.rings,
     hovered: selection.hovered,
+    waiting: selection.waiting,
     preset: selection.preset,
     estimates,
     fileCount: selection.fileCount,
@@ -197,6 +201,7 @@ export default function App() {
             paths={nav.built.paths}
             current={nav.ringId}
             hovered={selection.hovered}
+            waiting={selection.waiting?.id ?? null}
             preset={selection.preset}
             subOf={sliceSub}
             snowy={christmas}
@@ -206,6 +211,8 @@ export default function App() {
             text={text}
             open={open}
             tone={!open && status ? status.tone : ""}
+            waiting={selection.waiting?.id ?? null}
+            roomDwell={roomDwell}
             busy={busy}
             aiBusy={aiBusy}
             progress={busy ? status?.progress : undefined}
@@ -230,16 +237,16 @@ export default function App() {
             onStartChipDrag={startChipDrag}
             onWindowResized={() => sendGlass(coreCenter(), GLASS_OPEN).catch(() => {})}
             onCheckUpdate={updater.checkNow}
-            onClose={() => {
-              setTranslateAsked(false);
-              workshop.toggle(false);
-            }}
+            onClose={() => workshop.toggle(false)}
             native={nativeGlass}
             look={nativeGlass ? { value: look, onChange: setLook } : undefined}
             size={uiSize}
             onSize={setUiSize}
+            roomDwell={roomDwell}
+            onRoomDwell={setRoomDwell}
             translate={translate}
             translateAsked={translateAsked}
+            onTranslateSeen={onTranslateSeen}
           />
         </ChristmasContext>
       )}

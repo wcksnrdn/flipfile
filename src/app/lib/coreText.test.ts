@@ -15,6 +15,7 @@ const input = (overrides: Partial<CoreTextInput> = {}): CoreTextInput => ({
   ringId: "category",
   rings: RINGS,
   hovered: null,
+  waiting: null,
   preset: null,
   estimates: {},
   fileCount: 0,
@@ -51,6 +52,12 @@ describe("coreText", () => {
     it("asks for a category in the lobby", () => {
       expect(coreText(aiming({}))).toMatchObject({ title: "Convert", hint: "Pick a category" });
       expect(coreText(aiming({ hovered: "cat-photo" })).hint).toBe("Pick a category");
+    });
+
+    it("names the room or Back slice about to open", () => {
+      const at = (ring: "category" | "photo", id: string) => RINGS[ring].items.find((i) => i.id === id)!;
+      expect(coreText(aiming({ waiting: at("category", "cat-photo") }))).toMatchObject({ title: "Photo", hint: "Hold to open" });
+      expect(coreText(aiming({ ringId: "photo", waiting: at("photo", "back") }))).toMatchObject({ title: "Back", hint: "Hold to go back" });
     });
 
     it("lets an action placed in the lobby speak for itself", () => {

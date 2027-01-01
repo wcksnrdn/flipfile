@@ -1,4 +1,4 @@
-// How the glass looks on macOS, set in the Ring Workshop's Ring Look section:
+// How the glass looks on macOS, set on the Ring Workshop's Look page:
 //   frost: how frosted the ring is, 0 (clear) to 100: its slices and the core in the middle
 //   shade: how dark the Workshop's card is over its glass, 0 (see-through) to 100 (solid)
 //   theme: a colour theme (themes.ts), and the two hues of the custom one

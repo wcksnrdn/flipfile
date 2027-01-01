@@ -1,5 +1,5 @@
 import { translateTarget } from "../../translate/models";
-import { COMPRESS_LEVELS, isCategoryRing, labelOf, type Ring, type RingId } from "../../rings/dropTarget";
+import { COMPRESS_LEVELS, isCategoryRing, labelOf, type Item, type Ring, type RingId } from "../../rings/dropTarget";
 import { formatBytes } from "../../toast/toast";
 import { AI_SUMMARY, PHOTO_EDITOR, type WorkspaceConfig } from "../../workshop/workshop";
 import { ALT_KEY, ALT_SUPPORTED, CATEGORY_LABELS, ON_DEVICE } from "./constants";
@@ -18,6 +18,8 @@ export type CoreTextInput = {
   ringId: RingId;
   rings: Record<RingId, Ring>;
   hovered: string | null;
+  /** The room or "Back" slice the cursor waits on until it opens */
+  waiting: Item | null;
   preset: string | null;
   estimates: Record<string, Estimate>;
   fileCount: number;
@@ -131,7 +133,7 @@ function presetRingText({ preset, dragging }: CoreTextInput): CoreText {
 
 // Files in hand (dragged in or pasted), aiming at a ring
 function aimingText(input: CoreTextInput): CoreText {
-  const { hovered, preset, dragging, picking, ringId, rings, fileCount, mergeable, settingsSummary } = input;
+  const { hovered, waiting, preset, dragging, picking, ringId, rings, fileCount, mergeable, settingsSummary } = input;
   const verb = dragging ? "Release" : "Click";
   const presetLabel = preset ? labelOf(preset) : undefined;
   const badge = isAiTool(hovered)
@@ -141,6 +143,11 @@ function aimingText(input: CoreTextInput): CoreText {
       : ALT_SUPPORTED
         ? `Hold ${ALT_KEY} to resize`
         : settingsSummary;
+
+  if (waiting?.nav) {
+    const back = waiting.id === "back";
+    return { title: back ? "Back" : (CATEGORY_LABELS[waiting.nav] ?? waiting.label), hint: `Hold to ${back ? "go back" : "open"}`, badge };
+  }
 
   // The lobby names its rooms; an action placed in it (AI Summary) speaks for itself
   const hoveredAction = !!hovered && !rings[ringId]?.items.find((i) => i.id === hovered)?.nav;

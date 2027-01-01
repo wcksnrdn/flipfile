@@ -60,37 +60,54 @@ export type CatalogEntry = Item & {
 export const CATALOG_CATEGORIES: { id: "all" | CatalogCategory; label: string }[] = [
   { id: "all", label: "All" },
   { id: "photo", label: "Photo" },
-  { id: "photo-tools", label: "Photo Tools" },
+  { id: "photo-tools", label: "Tools" },
   { id: "compress", label: "Compress" },
-  { id: "office", label: "Office & Docs" },
-  { id: "data", label: "Data & Sheets" },
+  { id: "office", label: "Office" },
+  { id: "data", label: "Data" },
   { id: "video", label: "Video" },
   { id: "music", label: "Music" },
-  { id: "speech", label: "Transcribe" },
-  { id: "files", label: "Archives" },
-  { id: "nav", label: "Sub-Rings" },
+  { id: "speech", label: "Speech" },
+  { id: "files", label: "Files" },
+  { id: "nav", label: "Rooms" },
 ];
 
-export const EDITABLE_RINGS: { id: RingId; label: string; group: string }[] = [
-  { id: "category", label: "Lobby (Rooms)", group: "Main" },
-  { id: "photo", label: "Photo Main", group: "Photo" },
-  { id: "photo-formats", label: "Photo Formats", group: "Photo" },
-  { id: "photo-pro", label: "Photo Pro / 3D", group: "Photo" },
-  { id: "photo-tools", label: "Photo Tools", group: "Photo" },
-  { id: "office", label: "Office Main", group: "Office" },
-  { id: "office-docs", label: "Office Docs", group: "Office" },
-  { id: "office-data", label: "Office Data", group: "Office" },
-  { id: "office-pdf", label: "Office PDF Tools", group: "Office" },
-  { id: "video", label: "Video Main", group: "Video" },
-  { id: "video-tools", label: "Video Tools", group: "Video" },
-  { id: "music", label: "Music Main", group: "Music" },
-  { id: "music-more", label: "Music More", group: "Music" },
-  { id: "music-transcribe", label: "Music Transcribe", group: "Music" },
-  { id: "video-transcribe", label: "Video Subtitles", group: "Video" },
-  { id: "files", label: "Files Main", group: "Files" },
-  { id: "files-more", label: "Files More", group: "Files" },
-  { id: "files-fonts", label: "Files Fonts", group: "Files" },
+/** The rooms as the Workshop groups them, in the lobby's order */
+export const RING_GROUPS = ["Lobby", "Photo", "Office", "Video", "Music", "Files"] as const;
+export type RingGroup = (typeof RING_GROUPS)[number];
+
+// A group's first ring is the room itself
+export const EDITABLE_RINGS: { id: RingId; label: string; group: RingGroup }[] = [
+  { id: "category", label: "Lobby", group: "Lobby" },
+  { id: "photo", label: "Main", group: "Photo" },
+  { id: "photo-formats", label: "Formats", group: "Photo" },
+  { id: "photo-pro", label: "Pro / 3D", group: "Photo" },
+  { id: "photo-tools", label: "Tools", group: "Photo" },
+  { id: "photo-compress", label: "Compress", group: "Photo" },
+  { id: "photo-upscale", label: "Upscale", group: "Photo" },
+  { id: "photo-transform", label: "Transform", group: "Photo" },
+  { id: "office", label: "Main", group: "Office" },
+  { id: "office-docs", label: "Docs", group: "Office" },
+  { id: "office-data", label: "Data", group: "Office" },
+  { id: "office-pdf", label: "PDF Tools", group: "Office" },
+  { id: "video", label: "Main", group: "Video" },
+  { id: "video-tools", label: "Tools", group: "Video" },
+  { id: "video-transcribe", label: "Subtitles", group: "Video" },
+  { id: "music", label: "Main", group: "Music" },
+  { id: "music-more", label: "More", group: "Music" },
+  { id: "music-transcribe", label: "Transcribe", group: "Music" },
+  { id: "files", label: "Main", group: "Files" },
+  { id: "files-more", label: "More", group: "Files" },
+  { id: "files-fonts", label: "Fonts", group: "Files" },
 ];
+
+export const groupOf = (ring: RingId): RingGroup => EDITABLE_RINGS.find((r) => r.id === ring)?.group ?? "Lobby";
+
+/** "Photo", "Photo, Tools" */
+export function ringName(ring: RingId): string {
+  const found = EDITABLE_RINGS.find((r) => r.id === ring);
+  if (!found) return ring;
+  return found.label === "Main" || found.group === "Lobby" ? found.group : `${found.group}, ${found.label}`;
+}
 
 export const CATALOG: CatalogEntry[] = [
   // ─── Photo Formats ────────────────────────────────────────────────────────
@@ -409,6 +426,9 @@ export function getSlotsForRing(ws: WorkspaceConfig, ringId: RingId): string[] {
   if (custom && custom.length > 0) return custom;
   return defaultSlots(ringId);
 }
+
+/** The slots of the ring a profile opens with */
+export const entrySlots = (ws: WorkspaceConfig) => getSlotsForRing(ws, ws.mode === "direct" ? "custom" : "category");
 
 /** A ring's default slots on this computer (without what can't run here) */
 export function defaultSlots(ringId: RingId): string[] {
