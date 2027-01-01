@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SnowTop } from "../../christmas/WorkshopDecor";
 import { cls } from "../../shared/cls";
 import { DEVICE_NAME } from "../../shared/platform";
 import { languageLabel, MODEL_INFO, percent, sizeLabel, suggested, timeLeft, type ModelStatus } from "../../translate/models";
@@ -18,10 +19,11 @@ export default function TranslateSection({ translate, asked }: Props) {
   const several = models.filter((m) => m.state === "ready").length > 1;
   const best = suggested(models);
   return (
-    <section className={cls("ws-translate", asked && !ready && "asked")} aria-label="Translate PDF">
-      <div className="ws-workbench-title-group">
+    <section className={cls("ws-card ws-translate", asked && !ready && "asked")} aria-label="Translate PDF">
+      <SnowTop from={0} />
+      <div className="ws-translate-head">
         <span className="ws-section-label">Translate PDF</span>
-        <span className="ws-workbench-hint">
+        <span className="ws-hint">
           {ready
             ? `Ready to use: Office, then PDF, then Translate. Runs on this ${DEVICE_NAME}, offline.`
             : `An optional download. Choose one; after that it runs on this ${DEVICE_NAME}, offline.`}

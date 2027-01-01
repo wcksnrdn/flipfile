@@ -1,0 +1,179 @@
+/* The Profiles page (ProfilesPage.tsx) */
+
+.ws-mini-ring {
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.ws-mini-ring path {
+  fill: rgba(255, 255, 255, 0.3);
+  transition: fill 0.16s ease;
+}
+
+.ws-mini-ring circle {
+  fill: rgba(255, 255, 255, 0.16);
+}
+
+.active > .ws-mini-ring path,
+.active > .ws-profile-pick .ws-mini-ring path {
+  fill: var(--accent);
+}
+
+.ws-profiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
+  gap: 8px;
+}
+
+.ws-profile {
+  position: relative;
+}
+
+.ws-profile-pick,
+.ws-profile-new {
+  width: 100%;
+  height: 100%;
+  min-height: 108px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 5px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.05);
+  font-family: inherit;
+  color: var(--text);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background 0.14s ease,
+    border-color 0.14s ease;
+}
+
+.ws-profile-pick:hover,
+.ws-mode:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.ws-profile.active .ws-profile-pick,
+.ws-mode.active {
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.ws-profile-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ws-profile-name {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ws-profile-desc,
+.ws-mode-desc {
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.ws-profile-name,
+.ws-profile-desc {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ws-profile-del {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.3);
+  font-size: 13px;
+  line-height: 1;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.ws-profile-del:hover {
+  color: #ffffff;
+  background: var(--err);
+}
+
+.ws-profile-new {
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.26);
+  background: none;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.ws-profile-new:not(.editing):hover {
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.ws-profile-new.editing {
+  cursor: default;
+}
+
+.ws-new-input {
+  width: calc(100% - 6px);
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.4);
+  font-family: inherit;
+  font-size: 11.5px;
+  color: var(--text);
+  outline: none;
+}
+
+.ws-new-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.ws-new-actions .ws-btn {
+  padding: 4px 8px;
+}
+
+.ws-new-actions .ws-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ws-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ws-mode {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.05);
+  font-family: inherit;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.14s ease,
+    border-color 0.14s ease;
+}

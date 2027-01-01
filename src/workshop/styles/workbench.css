@@ -1,69 +1,50 @@
-/* Step 2: the ring's slots */
+/* The ring's slots, in order */
+
+.ws-count {
+  margin-left: 7px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
 
 .ws-workbench {
-  background: rgba(0, 0, 0, 0.28);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 14px;
-  padding: 10px 13px;
-  display: flex;
-  flex-direction: column;
   gap: 9px;
+  padding-bottom: 11px;
 }
 
-.ws-workbench-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.ws-workbench-title-group {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.ws-workbench-hint {
-  font-size: 10px;
-  color: var(--muted);
-}
-
+/* One row however many there are: long names give way first */
 .ws-slot-list {
   display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
+  gap: 5px;
 }
 
 .ws-slot-chip {
-  display: inline-flex;
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 30px;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
+  justify-content: center;
+  padding: 0 7px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 9px;
   background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.24);
   font-size: 11px;
   font-weight: 600;
   cursor: grab;
-  transition: transform 0.12s ease, background 0.12s ease;
+  transition: background 0.12s ease;
 }
 
 .ws-slot-chip:hover {
   background: rgba(255, 255, 255, 0.22);
-  transform: translateY(-1px);
 }
 
-.ws-slot-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.3);
-  font-size: 9px;
-  font-weight: 600;
-  color: var(--muted);
+.ws-slot-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ws-slot-label small {
@@ -72,16 +53,27 @@
   color: var(--muted);
 }
 
+/* On the corner of the slot pointed at */
 .ws-slot-remove {
-  background: none;
+  position: absolute;
+  top: -6px;
+  right: -5px;
+  width: 17px;
+  height: 17px;
+  padding: 0;
   border: none;
-  padding: 0 0 0 3px;
-  color: var(--muted);
-  font-size: 13px;
+  border-radius: 50%;
+  background: var(--err);
+  font-size: 12px;
   line-height: 1;
+  color: #ffffff;
+  text-shadow: none;
   cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s ease;
 }
 
-.ws-slot-remove:hover {
-  color: var(--err);
+.ws-slot-chip:hover .ws-slot-remove,
+.ws-slot-remove:focus-visible {
+  opacity: 1;
 }

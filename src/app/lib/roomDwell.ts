@@ -1,12 +1,12 @@
 // How long to point at a slice that opens another ring (a room, "Back") before it opens
-// (Room opening in the Ring Workshop's Ring Look; the wait itself: hooks/useRoomDwell.ts)
+// (Hold before a room opens, on the Ring Workshop's Look page; the wait itself: hooks/useRoomDwell.ts)
 
 export const ROOM_DWELL_MIN = 200;
 export const ROOM_DWELL_MAX = 1500;
 export const ROOM_DWELL_STEP = 50;
 export const DEFAULT_ROOM_DWELL = 500;
 
-const STORAGE_KEY = "flipfile_room_dwell";
+const STORAGE_KEY = "flipfile.room-dwell.v1";
 
 /** A stored wait in ms; anything missing or out of range is the default */
 export function parseRoomDwell(raw: string | null): number {

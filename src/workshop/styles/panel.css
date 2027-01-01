@@ -53,8 +53,7 @@ main.workshop-open .stage-box {
 /* The selected controls take the theme's accent (src/app/lib/themes.ts); dark text on
    them needs no halo */
 .workshop.native .ws-btn-primary,
-.workshop.native .ws-cat-tab.active,
-.workshop.native .ws-preset-pill.active {
+.workshop.native .ws-cat-tab.active {
   background: var(--accent);
   border-color: var(--accent);
   text-shadow: none;
@@ -66,41 +65,11 @@ main.workshop-open .stage-box {
 }
 
 .workshop.native .ws-btn-primary,
-.workshop.native .ws-cat-tab.active,
-.workshop.native .ws-preset-pill.active .ws-preset-select,
-.workshop.native .ws-preset-pill.active .ws-preset-del {
+.workshop.native .ws-cat-tab.active {
   color: var(--accent-text);
 }
 
-.workshop.native .ws-preset-pill.active {
-  box-shadow: 0 2px 10px var(--accent-glow);
-}
-
 /* Cards inside: their own shade, set with the panel's in the Workshop (src/app/lib/look.ts) */
-.workshop.native .ws-workbench,
-.workshop.native .ws-catalog,
-.workshop.native .ws-look {
+.workshop.native .ws-card {
   background: rgba(var(--theme-tint-rgb, 16, 18, 26), var(--panel-card-shade, 0.29));
-}
-
-/* Single scrollable container below the header so nothing ever gets cut off */
-.ws-scroll-body {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-right: 4px;
-  padding-bottom: 12px;
-}
-
-.ws-scroll-body::-webkit-scrollbar {
-  width: 5px;
-}
-
-.ws-scroll-body::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.22);
-  border-radius: 5px;
 }

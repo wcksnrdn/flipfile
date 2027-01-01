@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePanelGlass } from "../app/hooks/usePanelGlass";
 import { useChristmas } from "../christmas/season";
 import { WorkshopDecor } from "../christmas/WorkshopDecor";
@@ -8,19 +8,20 @@ import type { RingId } from "../rings/dropTarget";
 import { cls } from "../shared/cls";
 import type { TranslateModels } from "../translate/useTranslateModels";
 import CatalogBrowser from "./components/CatalogBrowser";
-import ModeBar from "./components/ModeBar";
+import ProfilesPage from "./components/ProfilesPage";
 import RingLook from "./components/RingLook";
+import { RoomPicker, RoomRings } from "./components/RoomPicker";
 import SlotWorkbench from "./components/SlotWorkbench";
 import TranslateSection from "./components/TranslateSection";
 import WorkshopHeader from "./components/WorkshopHeader";
-import WorkspacePicker from "./components/WorkspacePicker";
+import WorkshopTabs, { tabButtonId, type Tab, type TabId } from "./components/WorkshopTabs";
 import { useChipPress } from "./hooks/useChipPress";
 import { useWindowResize } from "./hooks/useWindowResize";
 import { isDefaultLayout, removeSlot, toggleSlot } from "./slots";
 import {
-  EDITABLE_RINGS,
   editableRing,
   getSlotsForRing,
+  ringName,
   type CatalogEntry,
   type WorkspaceConfig,
   type WorkspacesState,
@@ -55,11 +56,13 @@ type Props = {
   /** Translate PDF's models, and whether a drop asked for them */
   translate: TranslateModels;
   translateAsked: boolean;
+  /** Its page is open: the ask is dealt with */
+  onTranslateSeen: () => void;
   /** On its way out, before the window shrinks (panel-out in styles/motion.css) */
   leaving?: boolean;
 };
 
-/** The Ring Workshop, beside the circle: workspaces, the ring's slots, and the catalog */
+/** The Ring Workshop, beside the circle, in pages: the ring and its catalog, profiles, the look, and Translate */
 export default function WorkshopPanel({
   state,
   activeWorkspace,
@@ -83,6 +86,7 @@ export default function WorkshopPanel({
   onRoomDwell,
   translate,
   translateAsked,
+  onTranslateSeen,
   leaving = false,
 }: Props) {
   const christmas = useChristmas();
@@ -98,53 +102,75 @@ export default function WorkshopPanel({
     onClick: (item) => updateSlots(toggleSlot(slots, item.id)),
   });
 
-  const ringName =
-    activeWorkspace.mode === "direct"
-      ? `Main Ring (${activeWorkspace.name})`
-      : (EDITABLE_RINGS.find((r) => r.id === editingRing)?.label ?? editingRing);
+  const rooms = activeWorkspace.mode === "rooms";
+  const [tab, setTab] = useState<TabId>("ring");
+  // A drop on Translate without a model opens its page (also when the Workshop already is open)
+  const [asked, setAsked] = useState(false);
+  if (translateAsked && !(asked && tab === "translate")) {
+    setAsked(true);
+    setTab("translate");
+  }
+  useEffect(() => {
+    if (translateAsked) onTranslateSeen();
+  }, [translateAsked, onTranslateSeen]);
+
+  const { models } = translate;
+  const tabs: Tab[] = [
+    { id: "ring", label: "Ring" },
+    { id: "profiles", label: "Profiles" },
+    { id: "look", label: "Look" },
+  ];
+  // Only where the translation engine runs
+  if (models.length > 0) {
+    tabs.push({ id: "translate", label: "Translate", dot: models.some((m) => m.state === "downloading") });
+  }
+  const page = tabs.some((t) => t.id === tab) ? tab : "ring";
 
   return (
     <section ref={cardRef} className={cls("workshop glass", native && "native", leaving && "leaving")} aria-label="Ring Workshop">
       {christmas && <WorkshopDecor />}
       <WorkshopHeader
+        profile={activeWorkspace.name}
+        onProfile={() => setTab("profiles")}
         sizePreset={resize.preset}
         onSizePreset={resize.applyPreset}
         onCheckUpdate={onCheckUpdate}
         onClose={onClose}
       />
+      <WorkshopTabs tabs={tabs} current={page} onSelect={setTab} />
 
-      {/* Single smooth scrollable body so nothing is ever cut off on smaller window sizes */}
-      <div className="ws-scroll-body">
-        <TranslateSection translate={translate} asked={translateAsked} />
-
-        <div className="ws-top-controls">
-          <WorkspacePicker
+      {/* Each page fits the card; what doesn't on a small one scrolls (the catalog by itself) */}
+      <div key={page} className="ws-page" role="tabpanel" aria-labelledby={tabButtonId(page)}>
+        {page === "ring" && (
+          <>
+            {rooms && <RoomPicker editing={editingRing} onSelect={onSelectEditingRing} />}
+            <SlotWorkbench slots={slots} onRemove={(index) => updateSlots(removeSlot(slots, index))} onPressChip={pressChip}>
+              {rooms && <RoomRings editing={editingRing} onSelect={onSelectEditingRing} />}
+            </SlotWorkbench>
+            <CatalogBrowser
+              key={ring}
+              ring={ring}
+              ringName={rooms ? ringName(editingRing) : activeWorkspace.name}
+              slots={slots}
+              onReset={isDefaultLayout(ring, slots) ? undefined : () => onResetRing(ring)}
+              onPressChip={pressChip}
+            />
+          </>
+        )}
+        {page === "profiles" && (
+          <ProfilesPage
             state={state}
-            activeId={activeWorkspace.id}
+            active={activeWorkspace}
             onSelect={onSelectWorkspace}
             onCreate={onCreateWorkspace}
             onDelete={onDeleteWorkspace}
-          />
-          <ModeBar
-            mode={activeWorkspace.mode}
-            editingRing={editingRing}
             onSetMode={onSetMode}
-            onSelectEditingRing={onSelectEditingRing}
           />
-        </div>
-
-        <SlotWorkbench
-          ringName={ringName}
-          slots={slots}
-          modified={!isDefaultLayout(ring, slots)}
-          onReset={() => onResetRing(ring)}
-          onRemove={(index) => updateSlots(removeSlot(slots, index))}
-          onPressChip={pressChip}
-        />
-
-        <CatalogBrowser ring={ring} slots={slots} onPressChip={pressChip} />
-
-        <RingLook look={look} size={size} onSize={onSize} roomDwell={roomDwell} onRoomDwell={onRoomDwell} />
+        )}
+        {page === "look" && (
+          <RingLook look={look} size={size} onSize={onSize} roomDwell={roomDwell} onRoomDwell={onRoomDwell} />
+        )}
+        {page === "translate" && <TranslateSection translate={translate} asked={asked} />}
       </div>
 
       <div className="ws-resize-grip" onPointerDown={resize.onGripDown} title="Drag corner to resize window">

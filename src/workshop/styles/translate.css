@@ -1,18 +1,14 @@
 /* Translate PDF: its models to download (TranslateSection.tsx) */
 
-.ws-translate {
+.ws-translate-head {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 14px;
-  background: rgba(0, 0, 0, 0.28);
+  gap: 2px;
 }
 
 /* A PDF was dropped on Translate before a model was here */
 .ws-translate.asked {
-  border-color: rgba(255, 255, 255, 0.5);
+  border-color: var(--accent);
 }
 
 .ws-translate-into {

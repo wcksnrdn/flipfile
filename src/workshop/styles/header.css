@@ -24,6 +24,7 @@
 }
 
 .ws-title {
+  white-space: nowrap;
   margin: 0;
   font-size: 16px;
   font-weight: 600;
@@ -38,6 +39,20 @@
   color: rgba(255, 255, 255, 0.8);
   background: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* The Workshop's: the active profile, which opens the Profiles page */
+.ws-profile-pill {
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.ws-profile-pill:hover {
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .ws-subtitle {

@@ -4,6 +4,9 @@ import { cls } from "../../shared/cls";
 import { WINDOW_PRESETS } from "../workshopWindow";
 
 type Props = {
+  /** The active profile's name, and going to where it is changed */
+  profile: string;
+  onProfile: () => void;
   sizePreset: string;
   onSizePreset: (id: string) => void;
   onCheckUpdate?: () => void;
@@ -17,18 +20,17 @@ const onHeaderMouseDown = (e: MouseEvent) => {
   }
 };
 
-/** Pinned top header: title, window size presets, Updates and Done */
-export default function WorkshopHeader({ sizePreset, onSizePreset, onCheckUpdate, onClose }: Props) {
+/** Pinned top header: title and profile, window size presets, Updates and Done */
+export default function WorkshopHeader({ profile, onProfile, sizePreset, onSizePreset, onCheckUpdate, onClose }: Props) {
   return (
     <header className="ws-header" onMouseDown={onHeaderMouseDown}>
       <div className="ws-title-group">
         <div className="ws-title-row">
           <h2 className="ws-title">Ring Workshop</h2>
-          <span className="ws-badge-pill">Customize</span>
+          <button type="button" className="ws-badge-pill ws-profile-pill" onClick={onProfile} title="Switch profile">
+            {profile}
+          </button>
         </div>
-        <span className="ws-subtitle">
-          Click formats below to add or remove, or drag them onto the ring slices on the left.
-        </span>
       </div>
 
       <div className="ws-header-actions">

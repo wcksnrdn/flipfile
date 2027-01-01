@@ -8,7 +8,7 @@ import { ringScale } from "../shared/uiSize";
 export type Size = { width: number; height: number };
 
 export const COMPACT_SIZE = 320; // the bare circle, square
-export const WORKSHOP_DEFAULT: Size = { width: 940, height: 620 };
+export const WORKSHOP_DEFAULT: Size = { width: 940, height: 690 };
 export const WORKSHOP_MIN: Size = { width: 720, height: 480 };
 export const WORKSHOP_MAX: Size = { width: 1800, height: 1200 };
 
@@ -26,9 +26,9 @@ export const preset = (id: string, label: string, name: string, size: Size): Win
 
 /** The S / M / L buttons in the Workshop header */
 export const WINDOW_PRESETS = [
-  preset("compact", "S", "Compact", { width: 820, height: 540 }),
+  preset("compact", "S", "Compact", { width: 820, height: 580 }),
   preset("comfort", "M", "Default", WORKSHOP_DEFAULT),
-  preset("large", "L", "Large", { width: 1120, height: 720 }),
+  preset("large", "L", "Large", { width: 1120, height: 800 }),
 ];
 export const DEFAULT_PRESET = "comfort";
 export const WORKSHOP_SIZING: PanelSizing = { presets: WINDOW_PRESETS, min: WORKSHOP_MIN, max: WORKSHOP_MAX };
@@ -45,7 +45,7 @@ export const ringBox = (scale = ringScale()) => Math.round(COMPACT_SIZE * scale)
 // The room a larger circle adds beside a panel: its stage and the padding left of it
 // (main in base.css). Panel sizes (the presets, the grip, the one remembered) are with the
 // circle at 100%; the window adds this, and is never lower than the circle.
-const PANEL_RING_SIDE = COMPACT_SIZE - 10;
+export const PANEL_RING_SIDE = COMPACT_SIZE - 10;
 const panelExtra = (scale: number) => Math.round(PANEL_RING_SIDE * (scale - 1));
 const withRing = (size: Size, scale: number): Size => ({
   width: size.width + panelExtra(scale),

@@ -30,3 +30,24 @@ export function filterCatalog(ring: RingId, category: "all" | CatalogCategory, q
     return [item.label, item.title, item.id, item.sub ?? ""].some((text) => text.toLowerCase().includes(q));
   });
 }
+
+/** The kind of formats a ring is about: what the catalog starts on */
+export function categoryForRing(ring: RingId): "all" | CatalogCategory {
+  switch (ring) {
+    case "category":
+      return "nav";
+    case "photo-tools":
+    case "photo-upscale":
+    case "photo-transform":
+      return "photo-tools";
+    case "photo-compress":
+      return "compress";
+    case "office-data":
+      return "data";
+    case "music-transcribe":
+    case "video-transcribe":
+      return "speech";
+  }
+  const room = ring.split("-")[0];
+  return room === "photo" || room === "office" || room === "video" || room === "music" || room === "files" ? room : "all";
+}

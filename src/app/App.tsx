@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useCallback, useState, type CSSProperties } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { CORE_OPEN_SCALE, CORE_SIZE, STAGE_SIZE } from "../rings/dropTarget";
@@ -72,6 +72,7 @@ export default function App() {
   const editor = useEditor();
   // A PDF was dropped on Translate before any model was downloaded
   const [translateAsked, setTranslateAsked] = useState(false);
+  const onTranslateSeen = useCallback(() => setTranslateAsked(false), []);
   const { chipDrag, startChipDrag } = useChipDrag({
     workspace: workspaces.active,
     ringToEdit: workshop.ringToEdit,
@@ -236,10 +237,7 @@ export default function App() {
             onStartChipDrag={startChipDrag}
             onWindowResized={() => sendGlass(coreCenter(), GLASS_OPEN).catch(() => {})}
             onCheckUpdate={updater.checkNow}
-            onClose={() => {
-              setTranslateAsked(false);
-              workshop.toggle(false);
-            }}
+            onClose={() => workshop.toggle(false)}
             native={nativeGlass}
             look={nativeGlass ? { value: look, onChange: setLook } : undefined}
             size={uiSize}
@@ -248,6 +246,7 @@ export default function App() {
             onRoomDwell={setRoomDwell}
             translate={translate}
             translateAsked={translateAsked}
+            onTranslateSeen={onTranslateSeen}
           />
         </ChristmasContext>
       )}
